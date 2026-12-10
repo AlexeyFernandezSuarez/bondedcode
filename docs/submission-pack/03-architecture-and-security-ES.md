@@ -170,12 +170,12 @@ librería.
 
 ## 7. Tests y evidencia
 
-- `on-chain/validators/campaign.ak`: **27 tests** (happy: enroll, close, close
+- `on-chain/validators/campaign.ak`: **32 tests** (happy: enroll, close, close
   con asignaciones, unlock; negativos: pausa, sin firma, después de `end`,
   budget agotado, lock incorrecto, vesting con beneficiario incorrecto, datum
   incorrecto, close antes de `end`, close con owner incorrecto, unlock antes de
   tiempo, unlock con user incorrecto).
-- `aiken check`: **34 checks, 0 errores, 0 warnings**.
+- `aiken check`: **39 checks, 0 errores, 0 warnings**.
 - `just test`: incluye el e2e del devnet del scaffold.
 - Evidencia de preprod: ver tabla en el README (se completa con la corrida
   final).

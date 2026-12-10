@@ -928,3 +928,107 @@ test fail_unlock_wrong_asset() fail {
     },
   )
 }
+
+// ---- config immutability, output uniqueness and Settings binding
+
+// The campaign configuration cannot change during enrollment: only the
+// allocated/participants counters advance.
+test fail_enroll_changes_reward_per_user() fail {
+  let c = campaign_datum()
+  let c2 = CampaignDatum {
+    ..c,
+    reward_per_user: c.reward_per_user + 1,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+  }
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [campaign_output(c2), position_output(p), vesting_output(v, c)],
+    },
+  )
+}
+
+// Exactly one position output per enrollment.
+test fail_enroll_two_positions() fail {
+  let c = campaign_datum()
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+  }
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [
+        campaign_output(c2),
+        position_output(p),
+        position_output(p),
+        vesting_output(v, c),
+      ],
+    },
+  )
+}
+
+// Exactly one vesting output per enrollment.
+test fail_enroll_two_vesting_outputs() fail {
+  let c = campaign_datum()
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+  }
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [
+        campaign_output(c2),
+        position_output(p),
+        vesting_output(v, c),
+        vesting_output(v, c),
+      ],
+    },
+  )
+}
+
+// The campaign cannot read a spoofed Settings UTxO: the reference input is
+// required to decode `pause_protocol`.
+test fail_enroll_without_settings_reference() fail {
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(campaign_datum()),
+      reference_inputs: [],
+    },
+  )
+}
+
+// The campaign state cannot hold two copies of the campaign NFT.
+test fail_enroll_duplicate_campaign_nft() fail {
+  let c = campaign_datum()
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+  }
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  let state_two_nfts = Output {
+    address: from_script(campaign_script),
+    value: campaign_value(c2)
+      |> add(c.nft_policy, c.nft_name, 1),
+    datum: InlineDatum(campaign_state_data(c2)),
+    reference_script: None,
+  }
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [state_two_nfts, position_output(p), vesting_output(v, c)],
+    },
+  )
+}

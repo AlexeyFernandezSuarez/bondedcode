@@ -5,6 +5,7 @@
 | `Traccion-Pitch-EN.pdf` | Deck de 13 slides, 16:9, en inglés (el que se sube al repo y se presenta). |
 | `pitch-en.html` | Fuente del deck (HTML + CSS, sin dependencias). |
 | `SPEAKER-NOTES-EN.md` | Guion de 20 minutos, demo paso a paso y respuestas de Q&A. |
+| `VIDEO-SHOT-LIST-EN.md` | Shot list de 3 minutos para grabar la pantalla: qué cliquear, qué decir (inglés) y plan B. |
 | `assets/dashboard.png` | Captura del dashboard en preprod (slide 5). |
 
 ## Regenerar el PDF

@@ -73,32 +73,37 @@
 
 ## 5. Threats and mitigations
 
-| Threat | Impact | Mitigation | Test |
+Every attack in this table has a named negative test in
+`on-chain/validators/campaign.ak`; `aiken check` runs all of them.
+
+| Threat | Impact | Mitigation | Test(s) |
 |---|---|---|---|
-| Fake campaign UTxO without the NFT | Drain a fake budget / confuse the dashboard | `Enroll`/`Close` require the campaign NFT in the input; the NFT is one-shot | `fail_enroll_without_nft`* |
-| Attacker changes the campaign config during enrollment | Redirect rewards or extend the campaign | `c2 == { ..c, allocated, participants }` full-record equality | `fail_enroll_wrong_*` |
-| Budget over-allocation | Campaign promises more than it holds | `allocated + reward_per_user <= budget` and exact state balance | `fail_enroll_budget_exhausted` |
-| Double allocation in one enrollment | Two rewards for one lock | `list.count` of position and vesting outputs == 1 | `fail_enroll_wrong_lock_amount` |
-| Wrong vesting terms | Reward unlocks to the wrong person/asset/time | Exact `VestingDatum` equality and exact reward amount | `fail_enroll_wrong_vesting_beneficiary` |
+| Fake campaign UTxO without the NFT | Drain a fake budget / confuse the dashboard | `Enroll`/`Close` require the campaign NFT in the input; the NFT is one-shot | `fail_enroll_without_campaign_nft` |
+| Campaign config changed during enrollment | Redirect rewards or extend the campaign | `c2 == { ..c, allocated, participants }` full-record equality | `fail_enroll_changes_reward_per_user` |
+| Budget over-allocation | Campaign promises more than it holds | `allocated + reward_per_user <= budget` and exact state balance | `fail_enroll_budget_exhausted`, `fail_enroll_state_keeps_extra_reward` |
+| Double allocation in one enrollment | Two rewards for one lock | `list.count` of position and vesting outputs == 1 | `fail_enroll_two_positions`, `fail_enroll_two_vesting_outputs`, `fail_enroll_without_vesting_output` |
+| Wrong vesting terms | Reward unlocks to the wrong person, asset or time | Exact `VestingDatum` equality and exact reward amount | `fail_enroll_wrong_vesting_beneficiary`, `fail_enroll_vesting_short_by_one` |
 | Unauthorized enrollment | Someone enrolls on behalf of a user | `is_authorized(user, signatories, withdrawals)` | `fail_enroll_without_user_signature` |
-| Enrollment after the deadline | Late users dilute the campaign | `is_entirely_before(validity_range, end)` and `lock_until` | `fail_enroll_after_end` |
+| Enrollment after the deadline | Late users dilute the campaign | `is_entirely_before(validity_range, end)` and `lock_until` | `fail_enroll_after_end`, `fail_enroll_position_wrong_unlock_at` |
 | Pause bypass | Enroll while the protocol is paused | Read the Settings reference input; require `!pause_protocol` | `fail_enroll_paused` |
+| Settings spoofing | Attacker supplies a fake Settings UTxO | Settings policy + token name are compile-time parameters; the reference input is required | `fail_enroll_without_settings_reference` |
 | Owner closes early | Participants lose the campaign window | `is_entirely_after(validity_range, end - 1)` | `fail_close_before_end` |
 | Non-owner closes | Budget theft | `is_authorized(owner, ...)` | `fail_close_wrong_owner` |
+| Close returns the wrong amount | Owner takes unallocated + allocated budget | The owner output must hold exactly the input's remaining reward | `fail_close_wrong_remaining` |
 | Participant unlocks early | Principal leaves before the lock | `is_entirely_after(validity_range, unlock_at - 1)` | `fail_unlock_before_time` |
 | Non-participant unlocks | Principal theft | `is_authorized(p.user, ...)` and user output check | `fail_unlock_wrong_user` |
+| Partial or wrong-asset unlock | Principal is short-changed | The output must hold `>= lock_amount` of the locked asset | `fail_unlock_partial_principal`, `fail_unlock_wrong_asset` |
 | Redeemer/datum confusion | Run `Unlock` on a campaign or `Enroll` on a position | `expect Campaign(c)` / `expect Position(p)` | `fail_enroll_with_position_datum` |
-| Settings spoofing | Attacker supplies a fake Settings UTxO | Settings policy + token name are compile-time parameters; the library reads the reference input by NFT | `fail_enroll_without_settings_reference`* |
-| NFT duplication | Two campaign states | Ledger uniqueness + state output must hold exactly one NFT | `fail_enroll_without_nft`* |
-| Min-ADA / rounding | Locked principal below the intended amount | `lovelace_of`/asset quantity `>= lock_amount`; exact reward quantities | `fail_enroll_wrong_lock_amount` |
-
-\* Covered by the campaign tests or by the scaffold's existing Settings tests;
-see `on-chain/validators/campaign.ak` and `on-chain/build/packages/.../settings/*.test.ak`.
+| NFT duplication | Two campaign states | Ledger uniqueness + state output must hold exactly one NFT | `fail_enroll_duplicate_campaign_nft` |
+| Skewed counters | Accounting diverges from activity | `allocated` and `participants` advance by exactly one reward | `fail_enroll_does_not_increment_participants`, `fail_enroll_budget_exhausted` |
+| Position hijack | Claim a position that is not yours / not this campaign | `p == expected_position(c, user)` | `fail_enroll_position_for_another_user`, `fail_enroll_position_wrong_campaign_nft` |
+| Zero-value campaign | Campaign that can never pay | `reward_per_user > 0` and `lock_amount > 0` | `fail_enroll_zero_reward` |
+| Min-ADA / rounding | Locked principal below the intended amount | Exact asset quantities and `>= lock_amount` | `fail_enroll_wrong_lock_amount` |
 
 ## 6. Test coverage
 
-`on-chain/validators/campaign.ak` ships 27 unit tests: 4 happy paths and 23
-negatives, one per attack in section 5.
+`on-chain/validators/campaign.ak` ships 32 unit tests: 4 happy paths and 28
+negatives, at least one per attack in section 5.
 
 | Attack (section 5) | Invariant | Tests |
 |---|---|---|
@@ -115,7 +120,7 @@ negatives, one per attack in section 5.
 | Wrong principal | the position locks exactly the campaign's amount | `fail_enroll_wrong_lock_amount` |
 | Datum confusion | a position datum cannot be spent as campaign state | `fail_enroll_with_position_datum` |
 
-`aiken check`: **34 checks, 0 errors, 0 warnings**. `just test` also runs the
+`aiken check`: **39 checks, 0 errors, 0 warnings**. `just test` also runs the
 scaffold's devnet end-to-end test. The final preprod run records the tx hashes as
 evidence.
 

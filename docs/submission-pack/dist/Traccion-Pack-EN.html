@@ -123,7 +123,7 @@ included</td>
 </tr>
 <tr>
 <td>Tests for own validators</td>
-<td>27 campaign tests</td>
+<td>32 campaign tests</td>
 </tr>
 <tr>
 <td>Validators on preprod; addresses/policy IDs in README</td>
@@ -452,13 +452,13 @@ balance</td>
 tests.</p>
 <h2 id="tests-and-evidence">7. Tests and evidence</h2>
 <ul>
-<li><code>on-chain/validators/campaign.ak</code>: <strong>27
+<li><code>on-chain/validators/campaign.ak</code>: <strong>32
 tests</strong> (happy: enroll, close, close after allocations, unlock;
 negative: paused, no signature, after <code>end</code>, budget
 exhausted, wrong lock, wrong vesting beneficiary, wrong datum variant,
 close before <code>end</code>, close wrong owner, unlock before time,
 unlock wrong user).</li>
-<li><code>aiken check</code>: <strong>34 checks, 0 errors, 0
+<li><code>aiken check</code>: <strong>39 checks, 0 errors, 0
 warnings</strong>.</li>
 <li><code>just test</code>: includes the scaffold’s devnet end-to-end
 test.</li>
@@ -922,7 +922,7 @@ paused state).</li>
 </ul>
 <h3 id="close-1">3:10–3:30 — Close</h3>
 <ul>
-<li>“27 own tests, 34 Aiken checks, devnet e2e, preprod with public txs.
+<li>“32 own tests, 39 Aiken checks, devnet e2e, preprod with public txs.
 ContractsLibrary reused: vesting and Settings. Business: 2% of budget +
 analytics SaaS. The gap: the audit asks for this engine and it does not
 exist on Cardano.”</li>
@@ -1074,8 +1074,8 @@ Argentina).</p>
 <code>.env</code>.</label></li>
 <li><label><input type="checkbox" checked></input>Validador
 <code>campaign.ak</code> + <code>test_token.ak</code>.</label></li>
-<li><label><input type="checkbox" checked></input>27 tests propios;
-<code>aiken check</code> 34 checks, 0 errores, 0 warnings.</label></li>
+<li><label><input type="checkbox" checked></input>32 tests propios;
+<code>aiken check</code> 39 checks, 0 errores, 0 warnings.</label></li>
 <li><label><input type="checkbox" checked></input>Off-chain
 <code>campaign.ts</code> + <code>campaign-cli.ts</code>; typecheck/build
 verdes.</label></li>
@@ -1169,7 +1169,7 @@ archivos del pack anterior.</label></li>
 <ul class="task-list">
 <li><label><input type="checkbox" checked></input>Public repo, first commit
 <code>cardano-init</code>.</label></li>
-<li><label><input type="checkbox" checked></input>Campaign validator + 27
+<li><label><input type="checkbox" checked></input>Campaign validator + 32
 tests; <code>aiken check</code> 34/0/0.</label></li>
 <li><label><input type="checkbox" checked></input>Off-chain campaign
 bindings + CLI.</label></li>

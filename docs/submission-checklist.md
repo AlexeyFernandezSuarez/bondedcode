@@ -33,8 +33,8 @@ Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [x] Gap documentado: AlphaGrowth §2.3, E1 28.8/100, cero motores en Cardano.
 - [x] Spec: `specs/features/002-vested-campaigns/spec.md`.
 - [x] Validador `on-chain/validators/campaign.ak` + `test_token.ak`.
-- [x] 27 tests propios del validador (happy + negativos + invariantes).
-- [x] `aiken check`: 34 checks, 0 errores, 0 warnings.
+- [x] 32 tests propios del validador (happy + negativos + invariantes).
+- [x] `aiken check`: 39 checks, 0 errores, 0 warnings.
 - [x] Off-chain `campaign.ts` + `campaign-cli.ts`; typecheck/build verdes.
 - [x] ContractsLibrary reutilizado y documentado (`linear_vesting`, `Settings`,
       `authorization`); nuevo: la capa de campaña.
@@ -61,9 +61,10 @@ Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [x] README: equipo, overview, arquitectura, cómo correr, deploy, demo.
 - [x] `.env.example` completo (sin valores reales) en `frontend/` y `off-chain/`.
 - [x] Un solo comando para el frontend (`just frontend`).
+- [ ] Video demo de 3 min grabado (shot list en `docs/pitch/VIDEO-SHOT-LIST-EN.md`).
 - [ ] Entrevista con Always True agendada/grabada.
 - [x] `just build` + `just test` desde un clon limpio del repo remoto (WSL):
-      build OK y "All tests passed" (34 checks, 9 off-chain, devnet 10/10).
+      build OK y "All tests passed" (39 checks, 9 off-chain, devnet 10/10).
 - [x] Commit final inmutable + tag `submission` (se mueve en cada push final).
 - [ ] **Hosted demo desplegado** (`Dockerfile` + `render.yaml`, ver
       `docs/DEPLOY.md`) y URL agregada al README.

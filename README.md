@@ -183,10 +183,15 @@ the repo.
 
 #### Notes
 
-- The demo server reads the **last** campaign in `off-chain/campaigns.json`;
-  `just demo` syncs it to the frontend. The committed `DEMO2` has a 2-hour
-  enrollment window from creation; create a fresh campaign with the CLI for a
-  live session (or use the CAMP3 lifecycle evidence).
+- The demo server serves the **3 most recent** campaigns in
+  `off-chain/campaigns.json` (`DEMO_CAMPAIGNS` changes the count) and
+  `just demo` syncs the same list to the frontend. The committed set is built
+  so every action can be exercised: `DEMO3` is **open for enrollment until
+  2026-12-15 19:46 UTC**, `DEMO2` is closed and starts vesting right after,
+  and `DEMO` is **fully vested**, so Claim and Unlock succeed there today.
+- Each card shows its real state (`Enrollment open` / `Enrollment closed`) and
+  the exact dates; an action that is not available yet stops at the real step
+  with the validator's reason instead of pretending to work.
 - The CIP-30 path remains for users with Eternl/Lace; the demo mode is the
   fallback for reviewers without extensions.
 - If the demo button does not appear, `/api/health` is not reachable: the
@@ -229,7 +234,13 @@ devnet. Never hand-edit the connection URLs.
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
 | Campaign script address | `addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a` |
-| Active campaign (DEMO) | `378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c44454d4f` |
+| Demo campaign (DEMO3) | `e662ab11c48e628895606dc2618cf15f4ba0180c6f43cfddffcac06b44454d4f33` |
+| DEMO3 create tx | `827458f386e6e73d4ff3539b92564cb064759accfbcecabb4b10b77715f2d368` |
+| DEMO3 enroll tx | `b17b499ac0665e343133de555cd7759e7935d2664a5df207859481bba2e0f00c` |
+| Recently closed campaign (DEMO2) | `3d647ea3e1d1748c98859c8d312701d4c357564ed9cdf0c81b62516244454d4f32` |
+| DEMO2 create tx | `8819b44bd5cbbdabc64436d201c7b00f0005b564efbdd4c99c3efcf78cd436f9` |
+| DEMO2 enroll tx | `fd5775c54e5754f08c6df24c72e5505fc28581a9ca93f6d61f7c8ababc7700e5` |
+| Fully vested campaign (DEMO) | `378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c44454d4f` |
 | DEMO create tx | `69f695aee23b55395a6670d782a2cbe94ed095236e2833a6eb675eedae3b04b8` |
 | DEMO enroll tx | `ec07dd6c6777519a16bb280e00bbc6e9d71e3f48ae896918fc56a0bd2b692104` |
 | Reward token (TIDE) policy | `28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf` |
@@ -241,8 +252,8 @@ devnet. Never hand-edit the connection URLs.
 | CAMP3 close tx | `5034a78421e25459cff8398d373c359fa7db080ebc39ada6fc861bdef51d1e84` |
 
 The CAMP3 lifecycle is the end-to-end evidence (create → enroll → claim →
-unlock → close); the DEMO campaign is left open with one participant so the
-frontend dashboard has live data. The Settings instance above is the
+unlock → close); the DEMO3/DEMO2/DEMO set gives the dashboard three live
+states: open, closing, and fully vested. The Settings instance above is the
 ContractsLibrary instance the campaign reads for `pause_protocol`.
 
 The final commit is the one submitted to the hackathon, so this table is

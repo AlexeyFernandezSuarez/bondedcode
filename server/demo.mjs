@@ -52,8 +52,16 @@ if (settingsDeployment === null) {
   process.exit(1);
 }
 
-const campaigns = JSON.parse(await readFile(join(offchain, "campaigns.json"), "utf8"));
-const campaign = Array.isArray(campaigns) ? campaigns.at(-1) : campaigns;
+const campaignsFile = JSON.parse(
+  await readFile(join(offchain, "campaigns.json"), "utf8"),
+);
+// The dashboard shows a list; the newest campaign is the default for /api/health
+// and for actions that do not name a policyId.
+const campaignList = (Array.isArray(campaignsFile) ? campaignsFile : [campaignsFile])
+  .filter(Boolean)
+  .slice(-Number(process.env.DEMO_CAMPAIGNS ?? "3"))
+  .reverse();
+const campaign = campaignList[0];
 if (!campaign) {
   console.error("No campaign in off-chain/campaigns.json. Run the campaign CLI create first.");
   process.exit(1);
@@ -154,7 +162,9 @@ async function runAction(job, signer) {
     note: null,
     detail: "Reading the campaign and building the transaction.",
   });
-  const built = await withRetry(job, "build", () => contract[job.kind](campaign));
+  const built = await withRetry(job, "build", () =>
+    contract[job.kind](job.deployment),
+  );
 
   update(job, {
     status: "signing",
@@ -196,7 +206,7 @@ async function runAction(job, signer) {
   return built.txHash;
 }
 
-async function startJob(kind) {
+async function startJob(kind, deployment) {
   const now = Date.now();
   const until = cooldowns.get(kind) ?? 0;
   if (now < until) {
@@ -214,6 +224,8 @@ async function startJob(kind) {
   const job = {
     id: randomUUID(),
     kind,
+    policyId: deployment.policyId,
+    deployment,
     status: "queued",
     step: "building",
     txHash: null,
@@ -257,10 +269,10 @@ async function startJob(kind) {
   return job;
 }
 
-async function withStatusRetry(signer) {
+async function withStatusRetry(signer, deployment) {
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      return await signer.contract.status(campaign);
+      return await signer.contract.status(deployment);
     } catch (error) {
       if (!isTransient(error) || attempt === 3) throw error;
       await sleep(1_000 * 2 ** (attempt - 1));
@@ -268,12 +280,26 @@ async function withStatusRetry(signer) {
   }
 }
 
-async function status() {
+async function status(deployment) {
   try {
-    return await withStatusRetry(primary);
+    return await withStatusRetry(primary, deployment);
   } catch (error) {
-    if (fallback && isTransient(error)) return withStatusRetry(fallback);
+    if (fallback && isTransient(error)) return withStatusRetry(fallback, deployment);
     throw error;
+  }
+}
+
+async function readBody(req) {
+  let raw = "";
+  for await (const chunk of req) {
+    raw += chunk;
+    if (raw.length > 10_000) break;
+  }
+  if (!raw.trim()) return {};
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return {};
   }
 }
 
@@ -315,6 +341,10 @@ const server = createServer(async (req, res) => {
       return json(res, 200, {
         ok: true,
         campaign: campaign.tokenName,
+        campaigns: campaignList.map((item) => ({
+          policyId: item.policyId,
+          tokenName: item.tokenName,
+        })),
         address: primary.address,
         network: env.env.network,
         fallback: Boolean(fallback),
@@ -323,14 +353,34 @@ const server = createServer(async (req, res) => {
     }
 
     if (url.pathname === "/api/status") {
-      try {
-        const view = await status();
-        return json(res, 200, { policyId: campaign.policyId, view: jsonSafe(view) });
-      } catch (error) {
+      const views = [];
+      for (const item of campaignList) {
+        try {
+          views.push({
+            policyId: item.policyId,
+            tokenName: item.tokenName,
+            view: jsonSafe(await status(item)),
+          });
+        } catch (error) {
+          views.push({
+            policyId: item.policyId,
+            tokenName: item.tokenName,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
+      }
+      const defaultView = views.find((item) => item.policyId === campaign.policyId);
+      if (!defaultView?.view) {
         return json(res, 503, {
-          error: error instanceof Error ? error.message : String(error),
+          error: defaultView?.error ?? "status unavailable",
+          campaigns: views,
         });
       }
+      return json(res, 200, {
+        policyId: campaign.policyId,
+        view: defaultView.view,
+        campaigns: views,
+      });
     }
 
     if (url.pathname.startsWith("/api/jobs/")) {
@@ -345,8 +395,12 @@ const server = createServer(async (req, res) => {
       const kind = url.pathname.slice("/api/".length);
       if (!ACTIONS.has(kind)) return json(res, 404, { error: "unknown action" });
       try {
-        const job = await startJob(kind);
-        return json(res, 202, { jobId: job.id, policyId: campaign.policyId });
+        const body = await readBody(req);
+        const deployment =
+          campaignList.find((item) => item.policyId === body.policyId) ?? campaign;
+        console.log(`[demo] ${kind} -> ${deployment.tokenName}`);
+        const job = await startJob(kind, deployment);
+        return json(res, 202, { jobId: job.id, policyId: job.policyId });
       } catch (error) {
         return json(res, 400, {
           error: error instanceof Error ? error.message : String(error),
@@ -390,6 +444,7 @@ const server = createServer(async (req, res) => {
 server.listen(port, host, () => {
   console.log(`Tracción demo (server-side signer): http://localhost:${port}`);
   console.log(`Campaign: ${campaign.tokenName} · ${campaign.campaignAddress}`);
+  console.log(`Campaigns served: ${campaignList.map((item) => item.tokenName).join(", ")}`);
   console.log(`Demo wallet: ${primary.address}`);
   console.log(`Fallback provider: ${fallback ? fallback.label : "not configured"}`);
   console.log("TESTNET ONLY. No browser wallet or extension required.");

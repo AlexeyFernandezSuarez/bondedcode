@@ -257,6 +257,17 @@ button:focus-visible,
   white-space: nowrap;
 }
 
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag.muted {
+  background: #eef1ef;
+  color: var(--muted);
+}
+
 .meta {
   color: var(--muted);
   font-size: 13px;

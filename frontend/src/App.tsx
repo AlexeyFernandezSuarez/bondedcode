@@ -256,7 +256,17 @@ export default function App() {
 
   const fmtAmount = (value: bigint, unit: string) =>
     `${value.toLocaleString(locale)} ${unit}`;
-  const fmtDate = (ms: number) => new Date(ms).toLocaleString(locale);
+  // Explicit 24-hour clock: some locales (es-AR) default to 12-hour without
+  // an AM/PM marker, which reads as the wrong time.
+  const fmtDate = (ms: number) =>
+    new Date(ms).toLocaleString(locale, {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -303,8 +313,16 @@ export default function App() {
         const response = await fetch("/api/status");
         if (response.ok) {
           const data = await response.json();
-          if (data?.policyId && data?.view) {
-            const next = { [data.policyId]: reviveView(data.view) };
+          const next: Record<string, CampaignView> = {};
+          for (const item of data?.campaigns ?? []) {
+            if (item?.policyId && item?.view) {
+              next[item.policyId] = reviveView(item.view);
+            }
+          }
+          if (Object.keys(next).length === 0 && data?.policyId && data?.view) {
+            next[data.policyId] = reviveView(data.view);
+          }
+          if (Object.keys(next).length > 0) {
             setViews(next);
             return next;
           }
@@ -406,7 +424,11 @@ export default function App() {
       setMsg("");
       setRun(makeRun(kind, deployment.policyId, true, t));
       try {
-        const response = await fetch(`/api/${kind}`, { method: "POST" });
+        const response = await fetch(`/api/${kind}`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ policyId: deployment.policyId }),
+        });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error ?? `HTTP ${response.status}`);
         await pollJob(data.jobId);
@@ -610,6 +632,7 @@ export default function App() {
       {active.map(({ deployment, view }) => {
         const reward = hexToText(deployment.rewardNameHex);
         const lock = deployment.lockPolicy ? hexToText(deployment.lockNameHex) : "ADA";
+        const open = Number(view.campaign.end) > Date.now();
         const isOwner =
           !demo &&
           deployment.owner.kind === "key" &&
@@ -618,11 +641,18 @@ export default function App() {
           <section key={deployment.policyId} className="campaign">
             <div className="campaign-head">
               <h2>{deployment.tokenName}</h2>
-              <span className="tag">
-                {t("campaign.participants", {
-                  n: view.campaign.participants.toLocaleString(locale),
-                })}
-              </span>
+              <div className="tags">
+                <span className={open ? "tag" : "tag muted"}>
+                  {open ? t("campaign.open") : t("campaign.closed")}
+                </span>
+                <span className="tag">
+                  {view.campaign.participants === 1n
+                    ? t("campaign.participantOne")
+                    : t("campaign.participants", {
+                        n: view.campaign.participants.toLocaleString(locale),
+                      })}
+                </span>
+              </div>
             </div>
 
             <div className="metrics">
@@ -709,7 +739,11 @@ export default function App() {
               </li>
               <li>
                 <strong>{t("action.claim")}:</strong>{" "}
-                {t("hint.claim", { rewardUnit: reward })}
+                {t("hint.claim", {
+                  rewardUnit: reward,
+                  vestStart: fmtDate(view.campaign.vestStart),
+                  vestEnd: fmtDate(view.campaign.vestEnd),
+                })}
               </li>
               <li>
                 <strong>{t("action.unlock")}:</strong>{" "}

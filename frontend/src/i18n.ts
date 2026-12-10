@@ -34,6 +34,9 @@ const en = {
   "campaign.noneHint":
     "Create a campaign with the CLI and copy off-chain/campaigns.json to frontend/public/campaigns.json.",
   "campaign.participants": "{n} participants",
+  "campaign.participantOne": "1 participant",
+  "campaign.open": "Enrollment open",
+  "campaign.closed": "Enrollment closed",
   "campaign.lock": "Lock",
   "campaign.until": "until",
   "campaign.vesting": "Vesting",
@@ -53,7 +56,7 @@ const en = {
   "hint.enroll":
     "Locks {amount} {lock} until {until}. In exchange it allocates {reward} {rewardUnit}, vested until {vestEnd}.",
   "hint.claim":
-    "Releases the {rewardUnit} already vested to your wallet. The rest keeps vesting; your position is untouched.",
+    "Releases the {rewardUnit} already vested to your wallet (vesting {vestStart} → {vestEnd}). The rest keeps vesting; your position is untouched.",
   "hint.unlock": "Returns your {amount} {lock}. Only possible after {until}.",
 
   "run.title": "{kind} progress",
@@ -120,6 +123,9 @@ const es: Record<MessageKey, string> = {
   "campaign.noneHint":
     "Generá una campaña con el CLI y copiá off-chain/campaigns.json a frontend/public/campaigns.json.",
   "campaign.participants": "{n} participantes",
+  "campaign.participantOne": "1 participante",
+  "campaign.open": "Inscripción abierta",
+  "campaign.closed": "Inscripción cerrada",
   "campaign.lock": "Lock",
   "campaign.until": "hasta",
   "campaign.vesting": "Vesting",
@@ -139,7 +145,7 @@ const es: Record<MessageKey, string> = {
   "hint.enroll":
     "Bloquea {amount} {lock} hasta {until}. A cambio asigna {reward} {rewardUnit}, con vesting hasta {vestEnd}.",
   "hint.claim":
-    "Libera a tu wallet el {rewardUnit} ya vestido. El resto sigue vistiendo; tu posición no se toca.",
+    "Libera a tu wallet el {rewardUnit} ya vestido (vesting {vestStart} → {vestEnd}). El resto sigue vistiendo; tu posición no se toca.",
   "hint.unlock": "Devuelve tus {amount} {lock}. Solo es posible después de {until}.",
 
   "run.title": "Progreso de {kind}",

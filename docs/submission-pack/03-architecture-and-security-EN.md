@@ -169,11 +169,11 @@ vest_recovery`, and enrollment must finish before `end` and `lock_until`.
 
 ## 7. Tests and evidence
 
-- `on-chain/validators/campaign.ak`: **15 tests** (happy: enroll, close, close
+- `on-chain/validators/campaign.ak`: **27 tests** (happy: enroll, close, close
   after allocations, unlock; negative: paused, no signature, after `end`, budget
   exhausted, wrong lock, wrong vesting beneficiary, wrong datum variant, close
   before `end`, close wrong owner, unlock before time, unlock wrong user).
-- `aiken check`: **22 checks, 0 errors, 0 warnings**.
+- `aiken check`: **34 checks, 0 errors, 0 warnings**.
 - `just test`: includes the scaffold's devnet end-to-end test.
 - Preprod evidence: see the README table (filled after the final run).
 

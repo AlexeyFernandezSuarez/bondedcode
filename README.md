@@ -331,12 +331,26 @@ available while paused, so users can always exit with what they have vested.
 
 ## Tests
 
-- `on-chain/validators/campaign.ak`: 15 unit tests (happy paths, pause, budget
-  exhaustion, wrong lock, wrong vesting, wrong datum, close timing/owner,
-  unlock timing/user).
+- `on-chain/validators/campaign.ak`: **27 unit tests** (4 happy paths, 23
+  negatives). Each attack in the threat model maps to at least one test:
+
+  | Attack | Tests |
+  |---|---|
+  | Fake campaign UTxO | `fail_enroll_without_campaign_nft` |
+  | Budget inflation | `fail_enroll_state_keeps_extra_reward`, `fail_close_wrong_remaining` |
+  | Skewed counters | `fail_enroll_does_not_increment_participants`, `fail_enroll_budget_exhausted` |
+  | Steal a reward | `fail_enroll_wrong_vesting_beneficiary`, `fail_enroll_vesting_short_by_one` |
+  | Position hijack | `fail_enroll_position_for_another_user`, `fail_enroll_position_wrong_campaign_nft` |
+  | Deadline bypass | `fail_enroll_after_end`, `fail_enroll_position_wrong_unlock_at` |
+  | Paused protocol | `fail_enroll_paused` |
+  | Unauthorized close | `fail_close_wrong_owner`, `fail_close_before_end` |
+  | Unauthorized unlock | `fail_unlock_wrong_user`, `fail_unlock_before_time`, `fail_unlock_partial_principal`, `fail_unlock_wrong_asset` |
+  | Zero-value campaign | `fail_enroll_zero_reward` |
+  | Wrong principal | `fail_enroll_wrong_lock_amount` |
+  | Datum confusion | `fail_enroll_with_position_datum` |
 - `on-chain/validators/giftcard.ak`: the scaffold's 7 tests (kept for the
   devnet end-to-end path).
-- `aiken check`: 22 checks, 0 errors, 0 warnings.
+- `aiken check`: 34 checks, 0 errors, 0 warnings.
 - `just test` includes the Yaci devnet end-to-end test.
 
 Run the security gate:

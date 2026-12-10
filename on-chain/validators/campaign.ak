@@ -692,3 +692,239 @@ test fail_unlock_wrong_user() fail {
     Transaction { ..unlock_tx_with(p), extra_signatories: [owner_key] },
   )
 }
+
+// ---- enroll: negative cases mapped to the threat model
+
+// A fake campaign UTxO without the identity NFT cannot be spent as a campaign.
+test fail_enroll_without_campaign_nft() fail {
+  let c = campaign_datum()
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+  }
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  let state_without_nft = Output {
+    address: from_script(campaign_script),
+    value: from_lovelace(2_000_000)
+      |> add(c.reward_policy, c.reward_name, c.budget - c.allocated),
+    datum: InlineDatum(campaign_state_data(c2)),
+    reference_script: None,
+  }
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [state_without_nft, position_output(p), vesting_output(v, c)],
+    },
+  )
+}
+
+// The state UTxO must hold exactly budget - allocated: no extra budget can be
+// parked there to fake the accounting.
+test fail_enroll_state_keeps_extra_reward() fail {
+  let c = campaign_datum()
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+  }
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  let state_with_extra = Output {
+    address: from_script(campaign_script),
+    value: campaign_value(c2)
+      |> add(c.reward_policy, c.reward_name, 1),
+    datum: InlineDatum(campaign_state_data(c2)),
+    reference_script: None,
+  }
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [state_with_extra, position_output(p), vesting_output(v, c)],
+    },
+  )
+}
+
+// Every enrollment creates exactly one vesting UTxO.
+test fail_enroll_without_vesting_output() fail {
+  let c = campaign_datum()
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+  }
+  let p = expected_position_for(c, VerificationKey(user_key))
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [campaign_output(c2), position_output(p)],
+    },
+  )
+}
+
+// The participants counter cannot stay flat while a position is created.
+test fail_enroll_does_not_increment_participants() fail {
+  let c = campaign_datum()
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants,
+  }
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [campaign_output(c2), position_output(p), vesting_output(v, c)],
+    },
+  )
+}
+
+// A position cannot be opened for someone else.
+test fail_enroll_position_for_another_user() fail {
+  let c = campaign_datum()
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+  }
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let p_other = PositionDatum { ..p, user: VerificationKey(owner_key) }
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [campaign_output(c2), position_output(p_other), vesting_output(v, c)],
+    },
+  )
+}
+
+// The unlock date of a position is fixed by the campaign, not by the caller.
+test fail_enroll_position_wrong_unlock_at() fail {
+  let c = campaign_datum()
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+  }
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let p_early = PositionDatum { ..p, unlock_at: p.unlock_at - 1 }
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [campaign_output(c2), position_output(p_early), vesting_output(v, c)],
+    },
+  )
+}
+
+// A position must reference the campaign NFT that paid for it.
+test fail_enroll_position_wrong_campaign_nft() fail {
+  let c = campaign_datum()
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+  }
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let p_wrong = PositionDatum { ..p, campaign_nft_policy: test_settings_policy }
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [campaign_output(c2), position_output(p_wrong), vesting_output(v, c)],
+    },
+  )
+}
+
+// The vesting UTxO must hold the full reward, not one unit less.
+test fail_enroll_vesting_short_by_one() fail {
+  let c = campaign_datum()
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+  }
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  let v_short = Output {
+    address: from_script(vesting_script),
+    value: from_lovelace(1_500_000)
+      |> add(c.reward_policy, c.reward_name, c.reward_per_user - 1),
+    datum: InlineDatum(vesting_data(v)),
+    reference_script: None,
+  }
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [campaign_output(c2), position_output(p), v_short],
+    },
+  )
+}
+
+// A campaign cannot pay zero rewards: the datum invariant rejects it.
+test fail_enroll_zero_reward() fail {
+  let c = CampaignDatum { ..campaign_datum(), reward_per_user: 0 }
+  run_enroll_with(c, enroll_tx_with(c))
+}
+
+// ---- close / unlock: negative cases
+
+// Close must return the remaining budget, not the original one.
+test fail_close_wrong_remaining() fail {
+  let c = CampaignDatum { ..campaign_datum(), allocated: 300, participants: 3 }
+  let owner_output = Output {
+    address: from_verification_key(owner_key),
+    value: from_lovelace(2_000_000)
+      |> add(c.nft_policy, c.nft_name, 1)
+      |> add(c.reward_policy, c.reward_name, c.budget),
+    datum: NoDatum,
+    reference_script: None,
+  }
+  run_close_with(
+    c,
+    Transaction {
+      ..close_tx_with(c),
+      outputs: [owner_output],
+    },
+  )
+}
+
+// Unlock returns the whole principal, not part of it.
+test fail_unlock_partial_principal() fail {
+  let p = expected_position_for(campaign_datum(), VerificationKey(user_key))
+  let short = Output {
+    address: from_verification_key(user_key),
+    value: from_lovelace(1_500_000)
+      |> add(p.lock_policy, p.lock_name, p.lock_amount - 1),
+    datum: NoDatum,
+    reference_script: None,
+  }
+  run_unlock_with(
+    p,
+    Transaction {
+      ..unlock_tx_with(p),
+      outputs: [short],
+    },
+  )
+}
+
+// Unlock returns the locked asset, not a different token.
+test fail_unlock_wrong_asset() fail {
+  let p = expected_position_for(campaign_datum(), VerificationKey(user_key))
+  let wrong = Output {
+    address: from_verification_key(user_key),
+    value: from_lovelace(1_500_000)
+      |> add(reward_policy, reward_name, p.lock_amount),
+    datum: NoDatum,
+    reference_script: None,
+  }
+  run_unlock_with(
+    p,
+    Transaction {
+      ..unlock_tx_with(p),
+      outputs: [wrong],
+    },
+  )
+}

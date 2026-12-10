@@ -79,7 +79,7 @@ público.
 - El UTxO de vesting debe coincidir en asset, monto, beneficiario, locker y
   schedule.
 - Un position y un vesting por enrollment; close preserva el NFT.
-- Tests: 15 unitarios del validador + 22 checks de `aiken check` + e2e devnet.
+- Tests: 27 unitarios del validador + 34 checks de `aiken check` + e2e devnet.
 
 ## Demo
 

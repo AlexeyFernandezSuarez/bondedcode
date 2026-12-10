@@ -78,7 +78,7 @@ campaign reporting.
 - Only the participant unlocks, and only after `unlock_at`.
 - The vesting UTxO must match asset, amount, beneficiary, locker and schedule.
 - One position and one vesting per enrollment; close preserves the NFT.
-- Tests: 15 validator unit tests + 22 `aiken check` checks + devnet e2e.
+- Tests: 27 validator unit tests + 34 `aiken check` checks + devnet e2e.
 
 ## Demo
 

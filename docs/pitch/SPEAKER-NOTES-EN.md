@@ -86,7 +86,7 @@ transactions are public; we can verify them together after the call.”
 
 > “The threat model lists what an attacker would try: fake campaign UTxOs, double
 > claim, budget inflation, unauthorized close, paused protocol. Each maps to a
-> validator rule and a test. 22 Aiken checks, 15 validator tests, the devnet e2e
+> validator rule and a test. 34 Aiken checks, 27 validator tests, the devnet e2e
 > suite. There is no admin key over user funds: the owner can close and recover
 > the unallocated budget, nothing else.”
 

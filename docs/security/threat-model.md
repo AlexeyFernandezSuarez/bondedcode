@@ -97,15 +97,25 @@ see `on-chain/validators/campaign.ak` and `on-chain/build/packages/.../settings/
 
 ## 6. Test coverage
 
-`on-chain/validators/campaign.ak` ships 15 unit tests:
+`on-chain/validators/campaign.ak` ships 27 unit tests: 4 happy paths and 23
+negatives, one per attack in section 5.
 
-- happy paths: `success_enroll`, `success_close`,
-  `success_close_after_allocations`, `success_unlock`;
-- negative: paused, no user signature, after end, budget exhausted, wrong lock
-  amount, wrong vesting beneficiary, wrong datum variant, close before end,
-  close wrong owner, unlock before time, unlock wrong user.
+| Attack (section 5) | Invariant | Tests |
+|---|---|---|
+| Fake campaign UTxO | the identity NFT is required in the state input and output | `fail_enroll_without_campaign_nft` |
+| Budget inflation | the state holds exactly `budget − allocated` | `fail_enroll_state_keeps_extra_reward`, `fail_close_wrong_remaining` |
+| Skewed counters | `allocated` and `participants` advance by exactly one reward | `fail_enroll_does_not_increment_participants`, `fail_enroll_budget_exhausted` |
+| Steal a reward | the vesting UTxO matches user, asset, amount and schedule | `fail_enroll_wrong_vesting_beneficiary`, `fail_enroll_vesting_short_by_one` |
+| Position hijack | the position belongs to the caller and to this campaign NFT | `fail_enroll_position_for_another_user`, `fail_enroll_position_wrong_campaign_nft` |
+| Deadline bypass | the validity range ends before `end` and `lock_until` | `fail_enroll_after_end`, `fail_enroll_position_wrong_unlock_at` |
+| Paused protocol | `pause_protocol` blocks enrollment | `fail_enroll_paused` |
+| Unauthorized close | owner only, after `end` | `fail_close_wrong_owner`, `fail_close_before_end` |
+| Unauthorized unlock | the participant only, after `unlock_at`, full principal | `fail_unlock_wrong_user`, `fail_unlock_before_time`, `fail_unlock_partial_principal`, `fail_unlock_wrong_asset` |
+| Zero-value campaign | `reward_per_user > 0` and `lock_amount > 0` | `fail_enroll_zero_reward` |
+| Wrong principal | the position locks exactly the campaign's amount | `fail_enroll_wrong_lock_amount` |
+| Datum confusion | a position datum cannot be spent as campaign state | `fail_enroll_with_position_datum` |
 
-`aiken check`: **22 checks, 0 errors, 0 warnings**. `just test` also runs the
+`aiken check`: **34 checks, 0 errors, 0 warnings**. `just test` also runs the
 scaffold's devnet end-to-end test. The final preprod run records the tx hashes as
 evidence.
 

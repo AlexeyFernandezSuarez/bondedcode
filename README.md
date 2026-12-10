@@ -83,15 +83,97 @@ under a subpath (e.g. `https://host/traccion/`). Any static server works:
 Nginx, Vercel. The provider key comes from `frontend/.env.example`; never commit
 `.env.local` or a `dist` built with a real key.
 
-### Demo without a browser wallet
+### Demo without a browser wallet (judges)
 
-`just demo` builds the frontend and starts `server/demo.mjs`, a small
-server-side signer that uses the **preprod deploy wallet** in
-`off-chain/.env.local` (or `DEMO_MNEMONIC`). Open the printed URL, click
-**“Probar en modo demo (sin wallet)”** and then Enroll/Claim/Unlock. No CIP-30
-extension is needed. The same server can be hosted for the judges: set
-`DEMETER_API_KEY` and `MNEMONIC` in the host environment. The mnemonic never
-reaches the browser and is never committed; **testnet only**.
+The dashboard has a **server-side demo mode**: the browser does not need a
+CIP-30 wallet. `server/demo.mjs` signs `enroll` / `claim` / `unlock` with a
+**preprod wallet** and returns the tx hash. The mnemonic stays on the server.
+
+#### Recommended: hosted demo
+
+Open the URL provided in the submission. Click **“Probar en modo demo (sin
+wallet)”**, then **Enroll**. No extension, no `.env`, no setup.
+
+#### Run it locally (or host it)
+
+1. **Root `.env`** (already committed): `CARDANO_NETWORK=preprod`; leave
+   `INDEXER_URL` empty so the server uses Demeter/preprod.
+2. **`off-chain/.env.local`** (gitignored; copy from `off-chain/.env.example`):
+
+   ```bash
+   cp off-chain/.env.example off-chain/.env.local
+   ```
+
+   Fill:
+
+   ```dotenv
+   DEMETER_API_KEY=<preprod Demeter key>
+   MNEMONIC=<preprod deploy wallet words>
+   # optional override for the demo signer:
+   # DEMO_MNEMONIC=<another preprod wallet>
+   ```
+
+   `MNEMONIC` must be a **preprod test wallet** with tADA (fees) and the
+   campaign tokens (TIDE/LOCK) if it will enroll. The committed demo uses the
+   deploy wallet.
+3. **`frontend/.env.local`** (gitignored; copy from `frontend/.env.example`):
+
+   ```bash
+   cp frontend/.env.example frontend/.env.local
+   ```
+
+   Fill one:
+
+   ```dotenv
+   VITE_BLOCKFROST_PROJECT_ID=<preprod project id>
+   # or
+   VITE_DEMETER_BLOCKFROST_URL=https://<key>.cardano-preprod.blockfrost-m1.demeter.run/api/v0
+   # or VITE_KOIOS_TOKEN=<token>
+   ```
+
+   This is for the dashboard's read-only status. The server uses the
+   off-chain key, not this one.
+4. Make sure `off-chain/settings.json` (ContractsLibrary Settings) and
+   `off-chain/campaigns.json` exist. They are committed; `just demo` copies the
+   **last campaign** to `frontend/public/campaigns.json`.
+5. Run:
+
+   ```bash
+   just demo
+   ```
+
+   Open `http://localhost:4173`, click **“Probar en modo demo (sin wallet)”**,
+   then Enroll/Claim/Unlock.
+
+#### Environment variables
+
+| Variable | File | Purpose |
+|---|---|---|
+| `CARDANO_NETWORK` | `.env` (root) | `preprod`. |
+| `INDEXER_URL` | `.env` (root) | Empty = Demeter/preprod; set = local Yaci. |
+| `DEMETER_API_KEY` | `off-chain/.env.local` | Provider key for the server signer. |
+| `MNEMONIC` | `off-chain/.env.local` | Preprod test wallet that signs demo txs. |
+| `DEMO_MNEMONIC` | host env | Optional override for the signer. |
+| `VITE_BLOCKFROST_PROJECT_ID` / `VITE_DEMETER_BLOCKFROST_URL` / `VITE_KOIOS_TOKEN` | `frontend/.env.local` | Read-only dashboard provider. |
+| `PORT` / `HOST` / `DEMO_LIMIT` | host env | Server bind/limit (optional; defaults `4173` / `0.0.0.0` / `60`). |
+
+#### Hosting
+
+Run `just demo` on the host (or `node server/demo.mjs` after the build) with
+the env above; bind `0.0.0.0:4173` behind HTTPS/reverse proxy. The judges use
+the URL. **Testnet only.** The mnemonic is server-side, never in the browser or
+the repo.
+
+#### Notes
+
+- The demo server reads the **last** campaign in `off-chain/campaigns.json`;
+  `just demo` syncs it to the frontend. The committed `DEMO2` has a 2-hour
+  enrollment window from creation; create a fresh campaign with the CLI for a
+  live session (or use the CAMP3 lifecycle evidence).
+- The CIP-30 path remains for users with Eternl/Lace; the demo mode is the
+  fallback for reviewers without extensions.
+- If the demo button does not appear, `/api/health` is not reachable: the
+  server is not running or the route is blocked.
 
 ### Preprod campaign flow
 

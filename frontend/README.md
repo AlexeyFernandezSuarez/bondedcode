@@ -73,6 +73,17 @@ El servidor también se puede hostear para los jueces: alcanza con setear
 `DEMETER_API_KEY` y `MNEMONIC` en el host. El mnemonic no viaja al navegador ni
 se commitea. **Testnet only.**
 
+### Configuración del demo (resumen)
+
+- `off-chain/.env.local` (gitignored): `DEMETER_API_KEY` + `MNEMONIC` de la
+  wallet de preprod que firma (o `DEMO_MNEMONIC` como override).
+- `frontend/.env.local` (gitignored): `VITE_BLOCKFROST_PROJECT_ID` o
+  `VITE_DEMETER_BLOCKFROST_URL` (o `VITE_KOIOS_TOKEN`) para el estado read-only.
+- `just demo` → `http://localhost:4173` → “Probar en modo demo (sin wallet)”.
+
+Los pasos completos, la tabla de variables y el hosting están en el README
+raíz, sección **“Demo without a browser wallet (judges)”**.
+
 ## Integración con el contrato
 
 El dashboard usa `CampaignContract` de `off-chain/src/campaign.ts` (el paquete

@@ -187,8 +187,9 @@ the repo.
   `off-chain/campaigns.json` (`DEMO_CAMPAIGNS` changes the count) and
   `just demo` syncs the same list to the frontend. The committed set is built
   so every action can be exercised: `DEMO3` is **open for enrollment until
-  2026-12-15 19:46 UTC**, `DEMO2` is closed and starts vesting right after,
-  and `DEMO` is **fully vested**, so Claim and Unlock succeed there today.
+  2026-12-15 19:46 UTC**, `DEMO2` is closed with a claimed and an unlocked
+  position on record, and `DEMO` is **fully vested** and untouched, so Claim
+  and Unlock succeed there live.
 - Each card shows its real state (`Enrollment open` / `Enrollment closed`) and
   the exact dates; an action that is not available yet stops at the real step
   with the validator's reason instead of pretending to work.
@@ -240,6 +241,8 @@ devnet. Never hand-edit the connection URLs.
 | Recently closed campaign (DEMO2) | `3d647ea3e1d1748c98859c8d312701d4c357564ed9cdf0c81b62516244454d4f32` |
 | DEMO2 create tx | `8819b44bd5cbbdabc64436d201c7b00f0005b564efbdd4c99c3efcf78cd436f9` |
 | DEMO2 enroll tx | `fd5775c54e5754f08c6df24c72e5505fc28581a9ca93f6d61f7c8ababc7700e5` |
+| DEMO2 claim tx | `ced557b039f78d8b4a5dd5f1ae68df46a584a9fc2000841a8a44ccd8b63ee9f6` |
+| DEMO2 unlock tx | `0a9f6eccf6cecaa8a7d795616e56440d15a08b33df6a9a1bedf5fcca3e206fc6` |
 | Fully vested campaign (DEMO) | `378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c44454d4f` |
 | DEMO create tx | `69f695aee23b55395a6670d782a2cbe94ed095236e2833a6eb675eedae3b04b8` |
 | DEMO enroll tx | `ec07dd6c6777519a16bb280e00bbc6e9d71e3f48ae896918fc56a0bd2b692104` |

@@ -79,6 +79,12 @@ The dashboard **auto-detects the browser language** (English/Spanish), has an
 ES/EN toggle persisted in `localStorage`, localizes dates/numbers, and is
 **responsive** (mobile/tablet/desktop, iOS safe areas). No runtime dependencies.
 
+Every action is **explained before and during**: a short line states what the
+transaction does (amount, token, dates) and a live timeline shows *building →
+signing → submitting → confirming → confirmed* with the tx hash and a
+Cardanoscan link. If a step fails (e.g. claiming before anything vested), the
+timeline stops at that step and shows the real reason — no invented progress.
+
 `npm run build` (in `frontend/`) produces `frontend/dist`, plain static
 HTML/CSS/JS. `vite.config.ts` uses `base: "./"` and the app fetches
 `./campaigns.json`, so the same `dist` works at the domain root (Vercel) and
@@ -115,7 +121,14 @@ wallet)”**, then **Enroll**. No extension, no `.env`, no setup.
    MNEMONIC=<preprod deploy wallet words>
    # optional override for the demo signer:
    # DEMO_MNEMONIC=<another preprod wallet>
+   # optional fallback if the primary provider rate-limits (HTTP 429):
+   # FALLBACK_BLOCKFROST_PROJECT_ID=<preprod Blockfrost project id or URL>
    ```
+
+   The demo server retries transient provider errors with exponential backoff
+   and jitter; when `FALLBACK_BLOCKFROST_PROJECT_ID` (or
+   `BLOCKFROST_PROJECT_ID`) is set, a rate-limited primary provider falls back
+   to Blockfrost. The API reports which signer served each step.
 
    `MNEMONIC` must be a **preprod test wallet** with tADA (fees) and the
    campaign tokens (TIDE/LOCK) if it will enroll. The committed demo uses the

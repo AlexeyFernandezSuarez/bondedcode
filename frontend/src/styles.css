@@ -275,6 +275,167 @@ button:focus-visible,
   word-break: break-word;
 }
 
+.message.error {
+  background: #fdf1f0;
+  border-color: #f0c3bd;
+  color: #8f2c20;
+}
+
+/* Action progress: shows exactly which step the transaction is on. */
+.run {
+  margin-top: 16px;
+  padding: clamp(14px, 3vw, 18px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fafcfb;
+}
+
+.run-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.run-head strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.run-provider {
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.run-head button {
+  margin-left: auto;
+  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.step-dot {
+  width: 14px;
+  height: 14px;
+  margin-top: 3px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: #fff;
+}
+
+.step strong {
+  display: block;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.step p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.step.done .step-dot {
+  border-color: var(--brand);
+  background: var(--brand);
+}
+
+.step.done strong {
+  color: var(--brand);
+}
+
+.step.active .step-dot {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 4px rgba(11, 107, 83, 0.12);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.step.active strong {
+  color: var(--ink);
+}
+
+.step.error .step-dot {
+  border-color: #8f2c20;
+  background: #f0c3bd;
+}
+
+.step.error strong {
+  color: #8f2c20;
+}
+
+.step-note {
+  margin-top: 6px !important;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #fff8e8;
+  border: 1px solid #eed9a6;
+  color: #6b5417 !important;
+  font-size: 12px !important;
+}
+
+.run-hash {
+  margin: 14px 0 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.run-hash a {
+  color: var(--brand);
+  word-break: break-all;
+}
+
+.hints {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.hints li {
+  overflow-wrap: anywhere;
+}
+
+.hints strong {
+  color: var(--ink);
+}
+
+.run .message {
+  margin: 12px 0 0;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px rgba(11, 107, 83, 0.12);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(11, 107, 83, 0.05);
+  }
+}
+
 pre {
   max-width: 100%;
   padding: 14px;

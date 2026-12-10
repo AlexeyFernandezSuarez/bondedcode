@@ -29,6 +29,10 @@ just frontend
 - **i18n ES/EN:** detecta el idioma del navegador (inglés por defecto para
   jueces; español para `es-*`), toggle ES/EN persistido en `localStorage`,
   fechas y números por locale.
+- **Transparencia:** cada acción muestra qué hace (monto, token, fechas) y un
+  timeline en vivo de *construir → firmar → enviar → confirmar → confirmado*
+  con hash y link a Cardanoscan. Si un paso falla, se detiene ahí con el motivo
+  real; no inventa progreso.
 - **Responsive:** móvil/tablet/desktop, botones full-width en teléfono, targets
   táctiles de 44px, `viewport-fit=cover` y safe areas de iPhone/iPad. Probado
   con emulación en 360 (Android), 390 (iPhone), 768 (iPad) y 1280 (desktop).

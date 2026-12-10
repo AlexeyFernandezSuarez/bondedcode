@@ -1,17 +1,23 @@
 // Demo server-side signer for Tracción.
 //
 // Solves the "judges won't install a CIP-30 extension" problem: serves the
-// built frontend and exposes POST /api/enroll|claim|unlock. The server signs
-// with a PREPROD-ONLY wallet (the deploy wallet in off-chain/.env.local, or
-// DEMO_MNEMONIC) and submits the transaction. No browser wallet is needed.
+// built frontend and exposes:
+//   POST /api/enroll|claim|unlock  -> { jobId } (202)
+//   GET  /api/jobs/:id             -> job progress (building/signing/...)
+//   GET  /api/status               -> campaign view for the dashboard
+//   GET  /api/health               -> { ok, campaign, address, fallback }
 //
-//   just demo
-//   # or: node server/demo.mjs
+// The server signs with a PREPROD-ONLY wallet (the deploy wallet in
+// off-chain/.env.local, or DEMO_MNEMONIC) and submits the transaction.
+// Transient provider errors (429/network) are retried with exponential backoff
+// and jitter; if BLOCKFROST_PROJECT_ID (or FALLBACK_BLOCKFROST_PROJECT_ID) is
+// set, a rate-limited primary provider falls back to Blockfrost.
 //
 // LOCAL/TESTNET ONLY. The mnemonic stays in off-chain/.env.local (gitignored)
 // or the host's environment; it is never returned by the API or committed.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -22,10 +28,7 @@ const host = process.env.HOST ?? "0.0.0.0";
 const port = Number(process.env.PORT ?? "4173");
 
 process.chdir(offchain);
-
-if (process.env.DEMO_MNEMONIC) {
-  process.env.MNEMONIC = process.env.DEMO_MNEMONIC;
-}
+if (process.env.DEMO_MNEMONIC) process.env.MNEMONIC = process.env.DEMO_MNEMONIC;
 
 const { loadEnv, createWalletFromEnv, resolveNetwork, loadDeployment, waitForTx } =
   await import(pathToFileURL(join(offchain, "dist/node.js")).href);
@@ -56,23 +59,56 @@ if (!campaign) {
   process.exit(1);
 }
 
-const { wallet, provider } = await createWalletFromEnv(env.env);
-const network = await resolveNetwork(env.env, provider);
 const settings = settingsRefFor(settingsDeployment, env.env.networkId);
-const contract = new CampaignContract({
-  provider,
-  wallet,
-  network,
-  settings,
-  networkId: env.env.networkId,
-});
-const address = await wallet.getChangeAddress();
+
+async function makeSigner(envConfig, label) {
+  const { wallet, provider } = await createWalletFromEnv(envConfig);
+  const network = await resolveNetwork(envConfig, provider);
+  const contract = new CampaignContract({
+    provider,
+    wallet,
+    network,
+    settings,
+    networkId: env.env.networkId,
+  });
+  const address = await wallet.getChangeAddress();
+  return { label, wallet, provider, contract, address };
+}
+
+const primary = await makeSigner(env.env, "demo server wallet (Demeter)");
+
+const fallbackKey = (
+  process.env.BLOCKFROST_PROJECT_ID ??
+  process.env.FALLBACK_BLOCKFROST_PROJECT_ID ??
+  ""
+).trim();
+let fallback = null;
+if (fallbackKey) {
+  try {
+    fallback = await makeSigner(
+      { ...env.env, provider: { kind: "blockfrost", url: fallbackKey } },
+      "demo server wallet (Blockfrost fallback)",
+    );
+  } catch (error) {
+    console.error("Fallback Blockfrost provider failed to initialize:", error);
+  }
+}
 
 const ACTIONS = new Set(["enroll", "claim", "unlock"]);
+const jobs = new Map();
 const cooldowns = new Map();
 let actions = 0;
 const DEMO_LIMIT = Number(process.env.DEMO_LIMIT ?? "60");
 const COOLDOWN_MS = 8_000;
+
+const sleep = (ms) => new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
+
+function isTransient(error) {
+  const message = String(error instanceof Error ? error.message : error);
+  return /429|rate.?limit|too many requests|ECONNRESET|ETIMEDOUT|fetch failed|network|timeout|ledger refused/i.test(
+    message,
+  );
+}
 
 function json(res, status, body) {
   res.writeHead(status, {
@@ -82,24 +118,171 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-async function run(kind) {
+function update(job, patch) {
+  Object.assign(job, patch, { updatedAt: Date.now() });
+}
+
+async function withRetry(job, label, fn, attempts = 4) {
+  let last;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await fn();
+    } catch (error) {
+      last = error;
+      if (!isTransient(error) || attempt === attempts) throw error;
+      update(job, {
+        note: "retry",
+        attempts: attempt,
+        detail: `${label}: retry ${attempt}/${attempts - 1} after a transient error.`,
+      });
+      console.warn(
+        `[demo] ${label} transient error (attempt ${attempt}/${attempts}):`,
+        error instanceof Error ? error.message : error,
+      );
+      await sleep(Math.min(20_000, 1_000 * 2 ** (attempt - 1)) + Math.floor(Math.random() * 400));
+    }
+  }
+  throw last;
+}
+
+async function runAction(job, signer) {
+  const { contract } = signer;
+  update(job, {
+    status: "building",
+    step: "building",
+    provider: signer.label,
+    note: null,
+    detail: "Reading the campaign and building the transaction.",
+  });
+  const built = await withRetry(job, "build", () => contract[job.kind](campaign));
+
+  update(job, {
+    status: "signing",
+    step: "signing",
+    detail: "Signing with the preprod demo wallet on the server.",
+  });
+  await built.sign();
+
+  update(job, {
+    status: "submitting",
+    step: "submitting",
+    detail: "Submitting the signed transaction to preprod.",
+  });
+  try {
+    await withRetry(job, "submit", () => built.submit());
+  } catch (error) {
+    const message = String(error instanceof Error ? error.message : error);
+    if (!/already|duplicate|mempool|not find|refused/i.test(message)) throw error;
+    update(job, {
+      note: "mempool",
+      detail: "The transaction may already be in the mempool; waiting for confirmation.",
+    });
+  }
+
+  update(job, {
+    status: "confirming",
+    step: "confirming",
+    txHash: built.txHash,
+    detail: "Waiting for the transaction to be included in a block.",
+  });
+  await waitForTx(signer.provider, built.txHash);
+
+  update(job, {
+    status: "confirmed",
+    step: "confirmed",
+    txHash: built.txHash,
+    detail: "Confirmed on preprod.",
+  });
+  return built.txHash;
+}
+
+async function startJob(kind) {
   const now = Date.now();
   const until = cooldowns.get(kind) ?? 0;
   if (now < until) {
-    throw new Error(`Esperá ${Math.ceil((until - now) / 1000)}s antes de reintentar.`);
+    throw new Error(`Wait ${Math.ceil((until - now) / 1000)}s before retrying.`);
   }
-  if (actions >= DEMO_LIMIT) {
-    throw new Error("Límite de acciones del demo alcanzado.");
-  }
+  if (actions >= DEMO_LIMIT) throw new Error("Demo action limit reached.");
   cooldowns.set(kind, now + COOLDOWN_MS);
   actions += 1;
 
-  const built = await contract[kind](campaign);
-  await built.sign();
-  await built.submit();
-  await waitForTx(provider, built.txHash);
-  return built.txHash;
+  // Keep the map small: drop jobs older than 10 minutes.
+  for (const [id, old] of jobs) {
+    if (now - old.createdAt > 600_000) jobs.delete(id);
+  }
+
+  const job = {
+    id: randomUUID(),
+    kind,
+    status: "queued",
+    step: "building",
+    txHash: null,
+    error: null,
+    note: null,
+    attempts: 0,
+    provider: primary.label,
+    detail: "Queued.",
+    createdAt: now,
+    updatedAt: now,
+  };
+  jobs.set(job.id, job);
+
+  void (async () => {
+    try {
+      try {
+        await runAction(job, primary);
+      } catch (error) {
+        if (fallback && isTransient(error)) {
+          update(job, {
+            note: "fallback",
+            provider: fallback.label,
+            detail: "The primary provider failed; retrying with the Blockfrost fallback.",
+          });
+          console.warn("[demo] primary failed, using fallback:", error);
+          await runAction(job, fallback);
+        } else {
+          throw error;
+        }
+      }
+    } catch (error) {
+      update(job, {
+        status: "error",
+        error: error instanceof Error ? error.message : String(error),
+        detail: "The action stopped at this step.",
+      });
+      console.error(`[demo] ${kind} failed:`, error);
+    }
+  })();
+
+  return job;
 }
+
+async function withStatusRetry(signer) {
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      return await signer.contract.status(campaign);
+    } catch (error) {
+      if (!isTransient(error) || attempt === 3) throw error;
+      await sleep(1_000 * 2 ** (attempt - 1));
+    }
+  }
+}
+
+async function status() {
+  try {
+    return await withStatusRetry(primary);
+  } catch (error) {
+    if (fallback && isTransient(error)) return withStatusRetry(fallback);
+    throw error;
+  }
+}
+
+const jsonSafe = (value) =>
+  JSON.parse(
+    JSON.stringify(value, (_key, item) =>
+      typeof item === "bigint" ? item.toString() : item,
+    ),
+  );
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -132,9 +315,29 @@ const server = createServer(async (req, res) => {
       return json(res, 200, {
         ok: true,
         campaign: campaign.tokenName,
-        address,
+        address: primary.address,
         network: env.env.network,
+        fallback: Boolean(fallback),
+        providers: [primary.label, fallback?.label].filter(Boolean),
       });
+    }
+
+    if (url.pathname === "/api/status") {
+      try {
+        const view = await status();
+        return json(res, 200, { policyId: campaign.policyId, view: jsonSafe(view) });
+      } catch (error) {
+        return json(res, 503, {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+
+    if (url.pathname.startsWith("/api/jobs/")) {
+      const id = url.pathname.slice("/api/jobs/".length);
+      const job = jobs.get(id);
+      if (!job) return json(res, 404, { error: "job not found" });
+      return json(res, 200, job);
     }
 
     if (url.pathname.startsWith("/api/")) {
@@ -142,8 +345,8 @@ const server = createServer(async (req, res) => {
       const kind = url.pathname.slice("/api/".length);
       if (!ACTIONS.has(kind)) return json(res, 404, { error: "unknown action" });
       try {
-        const txHash = await run(kind);
-        return json(res, 200, { txHash });
+        const job = await startJob(kind);
+        return json(res, 202, { jobId: job.id, policyId: campaign.policyId });
       } catch (error) {
         return json(res, 400, {
           error: error instanceof Error ? error.message : String(error),
@@ -187,6 +390,7 @@ const server = createServer(async (req, res) => {
 server.listen(port, host, () => {
   console.log(`Tracción demo (server-side signer): http://localhost:${port}`);
   console.log(`Campaign: ${campaign.tokenName} · ${campaign.campaignAddress}`);
-  console.log(`Demo wallet: ${address}`);
+  console.log(`Demo wallet: ${primary.address}`);
+  console.log(`Fallback provider: ${fallback ? fallback.label : "not configured"}`);
   console.log("TESTNET ONLY. No browser wallet or extension required.");
 });

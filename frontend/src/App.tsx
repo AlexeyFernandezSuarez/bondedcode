@@ -23,6 +23,36 @@ const NETWORK_ID: Record<NetworkName, 0 | 1> = {
   mainnet: 1,
 };
 
+type ActionKind = "enroll" | "claim" | "unlock" | "close";
+type StepKey = "building" | "signing" | "submitting" | "confirming" | "confirmed";
+type StepState = "pending" | "active" | "done" | "error";
+
+type RunStep = {
+  key: StepKey;
+  label: string;
+  detail: string;
+  state: StepState;
+  note?: string;
+};
+
+type ActionRun = {
+  kind: ActionKind;
+  policyId: string;
+  demo: boolean;
+  steps: RunStep[];
+  txHash?: string;
+  error?: string;
+  provider?: string;
+};
+
+const STEP_ORDER: StepKey[] = [
+  "building",
+  "signing",
+  "submitting",
+  "confirming",
+  "confirmed",
+];
+
 function hexToText(hex: string): string {
   try {
     const bytes = new Uint8Array(
@@ -33,6 +63,176 @@ function hexToText(hex: string): string {
     return hex;
   }
 }
+
+function makeRun(
+  kind: ActionKind,
+  policyId: string,
+  demo: boolean,
+  t: ReturnType<typeof translator>,
+): ActionRun {
+  return {
+    kind,
+    policyId,
+    demo,
+    steps: [
+      {
+        key: "building",
+        label: t("step.building"),
+        detail: t("step.detail.building"),
+        state: "active",
+      },
+      {
+        key: "signing",
+        label: demo ? t("step.signing") : t("step.signingWallet"),
+        detail: demo ? t("step.detail.signing") : t("step.detail.signingWallet"),
+        state: "pending",
+      },
+      {
+        key: "submitting",
+        label: t("step.submitting"),
+        detail: t("step.detail.submitting"),
+        state: "pending",
+      },
+      {
+        key: "confirming",
+        label: t("step.confirming"),
+        detail: t("step.detail.confirming"),
+        state: "pending",
+      },
+      {
+        key: "confirmed",
+        label: t("step.confirmed"),
+        detail: t("step.detail.confirmed"),
+        state: "pending",
+      },
+    ],
+  };
+}
+
+function reviveView(raw: any): CampaignView {
+  const campaign = raw?.campaign ?? {};
+  return {
+    ...raw,
+    tvl: BigInt(raw?.tvl ?? 0),
+    allocated: BigInt(raw?.allocated ?? 0),
+    remaining: BigInt(raw?.remaining ?? 0),
+    claimed: BigInt(raw?.claimed ?? 0),
+    costPerTvl: BigInt(raw?.costPerTvl ?? 0),
+    campaign: {
+      ...campaign,
+      rewardPerUser: BigInt(campaign.rewardPerUser ?? 0),
+      budget: BigInt(campaign.budget ?? 0),
+      allocated: BigInt(campaign.allocated ?? 0),
+      participants: BigInt(campaign.participants ?? 0),
+      lockAmount: BigInt(campaign.lockAmount ?? 0),
+    },
+  } as CampaignView;
+}
+
+function applyJob(
+  run: ActionRun,
+  job: any,
+  lang: Lang,
+  t: ReturnType<typeof translator>,
+): ActionRun {
+  const current =
+    job.status === "queued"
+      ? 0
+      : job.status === "error"
+        ? STEP_ORDER.indexOf(job.step)
+        : STEP_ORDER.indexOf(job.status);
+
+  const steps = run.steps.map((step, index) => {
+    let state: StepState = "pending";
+    if (job.status === "confirmed") state = "done";
+    else if (job.status === "error")
+      state = index < current ? "done" : index === current ? "error" : "pending";
+    else if (index < current) state = "done";
+    else if (index === current) state = "active";
+
+    const note =
+      index === current && job.note
+        ? t(`step.note.${job.note}` as MessageKey)
+        : undefined;
+    return { ...step, state, note };
+  });
+
+  return {
+    ...run,
+    steps,
+    txHash: job.txHash ?? run.txHash,
+    provider: job.provider ?? run.provider,
+    error:
+      job.status === "error"
+        ? translateError(job.error ?? job.detail ?? "", lang)
+        : run.error,
+  };
+}
+
+function ActionTimeline({
+  run,
+  t,
+  onDismiss,
+}: {
+  run: ActionRun;
+  t: ReturnType<typeof translator>;
+  onDismiss: () => void;
+}) {
+  const explorer = run.txHash
+    ? `https://preprod.cardanoscan.io/transaction/${run.txHash}`
+    : "";
+  return (
+    <div className="run">
+      <div className="run-head">
+        <strong>
+          {t("run.title", { kind: t(`action.${run.kind}` as MessageKey) })}
+        </strong>
+        {run.provider && (
+          <span className="run-provider">
+            {t("run.provider", { provider: run.provider })}
+          </span>
+        )}
+        <button className="secondary" onClick={onDismiss}>
+          {t("run.dismiss")}
+        </button>
+      </div>
+      <ol className="steps">
+        {run.steps.map((step) => (
+          <li key={step.key} className={`step ${step.state}`}>
+            <span className="step-dot" aria-hidden="true" />
+            <div>
+              <strong>{step.label}</strong>
+              <p>{step.detail}</p>
+              {step.note && <p className="step-note">{step.note}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+      {run.txHash && (
+        <p className="run-hash">
+          {t("run.hash")}:{" "}
+          <a href={explorer} target="_blank" rel="noreferrer">
+            {run.txHash}
+          </a>{" "}
+          ·{" "}
+          <a href={explorer} target="_blank" rel="noreferrer">
+            {t("run.explorer")}
+          </a>
+        </p>
+      )}
+      {run.error && <p className="message error">{run.error}</p>}
+    </div>
+  );
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// CampaignView holds BigInt amounts; plain JSON.stringify would throw.
+const serializeViews = (views: Record<string, CampaignView>) =>
+  JSON.stringify(views, (_key, value) =>
+    typeof value === "bigint" ? value.toString() : value,
+  );
+
 
 export default function App() {
   const [{ provider, network, label }] = useState(() => createProvider());
@@ -47,6 +247,7 @@ export default function App() {
   const [loadError, setLoadError] = useState("");
   const [demo, setDemo] = useState(false);
   const [demoAvailable, setDemoAvailable] = useState(false);
+  const [run, setRun] = useState<ActionRun | null>(null);
 
   const wallets = useMemo(() => BrowserWallet.getInstalledWallets(), []);
   const networkId = NETWORK_ID[network] ?? 0;
@@ -89,14 +290,30 @@ export default function App() {
     if (campaigns.length === 0) return;
     void refreshViews();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [campaigns]);
+  }, [campaigns, demoAvailable, demo]);
 
   function changeLang(next: Lang) {
     saveLang(next);
     setLang(next);
   }
 
-  async function refreshViews() {
+  async function refreshViews(): Promise<Record<string, CampaignView>> {
+    if (demoAvailable || demo) {
+      try {
+        const response = await fetch("/api/status");
+        if (response.ok) {
+          const data = await response.json();
+          if (data?.policyId && data?.view) {
+            const next = { [data.policyId]: reviveView(data.view) };
+            setViews(next);
+            return next;
+          }
+        }
+      } catch {
+        // fall through to the browser provider
+      }
+    }
+
     // `status` only reads the chain: a read-only dashboard works before a
     // CIP-30 wallet is connected. The actions still require a real wallet.
     const readOnly = (wallet ?? {}) as unknown as TxWallet;
@@ -116,6 +333,49 @@ export default function App() {
       }
     }
     setViews(next);
+    return next;
+  }
+
+  // The indexer can lag a few seconds behind the block. After a confirmed
+  // transaction, poll until the numbers actually change instead of showing the
+  // pre-transaction state next to "Confirmed".
+  async function refreshUntilChanged(before: string) {
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const next = await refreshViews();
+      if (serializeViews(next) !== before) return;
+      await sleep(2_000);
+    }
+  }
+
+  async function waitForTxHash(txHash: string): Promise<boolean> {
+    const started = Date.now();
+    while (Date.now() - started < 180_000) {
+      try {
+        const utxos = await provider.fetchUTxOs(txHash);
+        if (utxos.length > 0) return true;
+      } catch {
+        // indexer not ready or transient error; retry
+      }
+      await sleep(2_000);
+    }
+    return false;
+  }
+
+  async function pollJob(jobId: string) {
+    const started = Date.now();
+    while (Date.now() - started < 300_000) {
+      await sleep(1_000);
+      try {
+        const response = await fetch(`/api/jobs/${jobId}`);
+        if (!response.ok) continue;
+        const job = await response.json();
+        setRun((prev) => (prev ? applyJob(prev, job, lang, t) : prev));
+        if (job.status === "confirmed" || job.status === "error") return;
+      } catch {
+        // retry the poll
+      }
+    }
+    setRun((prev) => (prev ? { ...prev, error: t("run.timeout") } : prev));
   }
 
   async function connect(id: string) {
@@ -139,34 +399,52 @@ export default function App() {
     }
   }
 
-  async function act(
-    kind: "enroll" | "claim" | "unlock" | "close",
-    deployment: CampaignDeployment,
-  ) {
+  async function act(kind: ActionKind, deployment: CampaignDeployment) {
+    const before = serializeViews(views);
     if (demo) {
       setBusy(true);
       setMsg("");
+      setRun(makeRun(kind, deployment.policyId, true, t));
       try {
         const response = await fetch(`/api/${kind}`, { method: "POST" });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error ?? `HTTP ${response.status}`);
-        setMsg(
-          t("message.tx", {
-            kind: t(`action.${kind}` as MessageKey),
-            hash: data.txHash,
-          }),
-        );
-        await refreshViews();
+        await pollJob(data.jobId);
+        await refreshUntilChanged(before);
       } catch (e) {
-        setMsg(translateError(e instanceof Error ? e.message : String(e), lang));
+        setRun((prev) =>
+          prev
+            ? {
+                ...prev,
+                error: translateError(
+                  e instanceof Error ? e.message : String(e),
+                  lang,
+                ),
+              }
+            : prev,
+        );
       } finally {
         setBusy(false);
       }
       return;
     }
+
     if (!wallet) return;
     setBusy(true);
     setMsg("");
+    setRun(makeRun(kind, deployment.policyId, false, t));
+    const setStep = (key: StepKey, state: StepState) =>
+      setRun((prev) =>
+        prev
+          ? {
+              ...prev,
+              steps: prev.steps.map((step) =>
+                step.key === key ? { ...step, state } : step,
+              ),
+            }
+          : prev,
+      );
+
     try {
       const contract = new CampaignContract({
         provider,
@@ -183,17 +461,45 @@ export default function App() {
             : kind === "unlock"
               ? await contract.unlock(deployment)
               : await contract.close(deployment);
+      setStep("building", "done");
+      setStep("signing", "active");
       await built.sign();
+      setStep("signing", "done");
+      setStep("submitting", "active");
       await built.submit();
-      setMsg(
-        t("message.tx", {
-          kind: t(`action.${kind}` as MessageKey),
-          hash: built.txHash,
-        }),
-      );
-      await refreshViews();
+      setStep("submitting", "done");
+      setStep("confirming", "active");
+      setRun((prev) => (prev ? { ...prev, txHash: built.txHash } : prev));
+      const confirmed = await waitForTxHash(built.txHash);
+      setStep("confirming", "done");
+      if (confirmed) {
+        setStep("confirmed", "done");
+      } else {
+        setRun((prev) =>
+          prev
+            ? {
+                ...prev,
+                steps: prev.steps.map((step) =>
+                  step.key === "confirmed"
+                    ? { ...step, state: "active", detail: t("step.detail.timeout") }
+                    : step,
+                ),
+              }
+            : prev,
+        );
+      }
+      await refreshUntilChanged(before);
     } catch (e) {
-      setMsg(translateError(e instanceof Error ? e.message : String(e), lang));
+      setRun((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          steps: prev.steps.map((step) =>
+            step.state === "active" ? { ...step, state: "error" } : step,
+          ),
+          error: translateError(e instanceof Error ? e.message : String(e), lang),
+        };
+      });
     } finally {
       setBusy(false);
     }
@@ -235,7 +541,23 @@ export default function App() {
       {msg && <p className="message">{msg}</p>}
       {loadError && <p className="message">{loadError}</p>}
 
-      {!wallet ? (
+      {demo && !wallet ? (
+        <section className="demo-panel">
+          <h2>{t("wallet.demoTitle")}</h2>
+          <p>{t("wallet.demoActive")}</p>
+          <div className="row">
+            <button
+              className="secondary"
+              onClick={() => {
+                setDemo(false);
+                setRun(null);
+              }}
+            >
+              {t("wallet.demoExit")}
+            </button>
+          </div>
+        </section>
+      ) : !wallet ? (
         <section>
           <h2>{t("wallet.connect")}</h2>
           {wallets.length === 0 && <p>{t("wallet.none")}</p>}
@@ -246,20 +568,19 @@ export default function App() {
               </button>
             ))}
           </div>
-          {demoAvailable && !demo && (
+          {demoAvailable && (
             <div className="row">
               <button
                 className="secondary"
                 onClick={() => {
                   setDemo(true);
-                  setMsg(t("wallet.demoStarted"));
+                  setMsg("");
                 }}
               >
                 {t("wallet.demo")}
               </button>
             </div>
           )}
-          {demo && <p className="message">{t("wallet.demoActive")}</p>}
           {!demoAvailable && <p className="meta">{t("wallet.devHint")}</p>}
         </section>
       ) : (
@@ -373,6 +694,36 @@ export default function App() {
                 </button>
               )}
             </div>
+
+            <ul className="hints">
+              <li>
+                <strong>{t("action.enroll")}:</strong>{" "}
+                {t("hint.enroll", {
+                  amount: view.campaign.lockAmount.toLocaleString(locale),
+                  lock,
+                  until: fmtDate(view.campaign.lockUntil),
+                  reward: view.campaign.rewardPerUser.toLocaleString(locale),
+                  rewardUnit: reward,
+                  vestEnd: fmtDate(view.campaign.vestEnd),
+                })}
+              </li>
+              <li>
+                <strong>{t("action.claim")}:</strong>{" "}
+                {t("hint.claim", { rewardUnit: reward })}
+              </li>
+              <li>
+                <strong>{t("action.unlock")}:</strong>{" "}
+                {t("hint.unlock", {
+                  amount: view.campaign.lockAmount.toLocaleString(locale),
+                  lock,
+                  until: fmtDate(view.campaign.lockUntil),
+                })}
+              </li>
+            </ul>
+
+            {run && run.policyId === deployment.policyId && (
+              <ActionTimeline run={run} t={t} onDismiss={() => setRun(null)} />
+            )}
           </section>
         );
       })}

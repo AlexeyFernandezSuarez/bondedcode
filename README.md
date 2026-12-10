@@ -246,6 +246,13 @@ just -f off-chain/Justfile campaign "status"
 with `DEMETER_API_KEY`). `just -f devnet/Justfile dev` sets it for a local Yaci
 devnet. Never hand-edit the connection URLs.
 
+## Pitch
+
+`docs/pitch/Traccion-Pitch-EN.pdf` is the 13-slide deck (16:9, English) and
+`docs/pitch/SPEAKER-NOTES-EN.md` is the 20-minute script with the demo walkthrough
+and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
+`scripts/build-pitch.ps1`.
+
 ## Preprod deployment
 
 | Item | Value |

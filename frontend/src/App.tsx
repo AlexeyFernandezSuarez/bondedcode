@@ -243,7 +243,11 @@ export default function App() {
   const [providerSetup] = useState(() => tryCreateProvider());
   const provider = providerSetup?.provider ?? null;
   const network: NetworkName = providerSetup?.network ?? "preprod";
-  const [lang, setLang] = useState<Lang>(() => detectLang());
+  const [lang, setLang] = useState<Lang>(() => {
+    // `?lang=en` / `?lang=es` pins the language (shared links, screenshots).
+    const pinned = new URLSearchParams(window.location.search).get("lang");
+    return pinned === "en" || pinned === "es" ? pinned : detectLang();
+  });
   const [wallet, setWallet] = useState<BrowserWallet | null>(null);
   const [address, setAddress] = useState("");
   const [balance, setBalance] = useState("0");
@@ -252,7 +256,10 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [loadError, setLoadError] = useState("");
-  const [demo, setDemo] = useState(false);
+  // `?demo=1` opens the dashboard already in demo mode (pitch links, screenshots).
+  const [demo, setDemo] = useState(
+    () => new URLSearchParams(window.location.search).get("demo") === "1",
+  );
   // null = still checking /api/health; render the CTA meanwhile.
   const [demoAvailable, setDemoAvailable] = useState<boolean | null>(null);
   const [run, setRun] = useState<ActionRun | null>(null);

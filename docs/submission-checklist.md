@@ -67,7 +67,7 @@ Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [ ] **Hosted demo desplegado** (`Dockerfile` + `render.yaml`, ver
       `docs/DEPLOY.md`) y URL agregada al README.
 - [ ] Formulario final enviado con repo URL + SHA + frontend URL (opcional).
-- [ ] Pitch PDF incluido en el commit final (o listo para el 15 dic).
+- [x] Pitch deck PDF (13 slides) + guion de 20 min en `docs/pitch/` (incluido en el commit final).
 - [x] Verificar que el repo no tenga archivos del proyecto anterior (solo el
       nombre del repo y la nota histórica).
 

@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tracción — pitch</title>
+    <style>
+      :root {
+        --brand: #0b6b53;
+        --brand-2: #0f8a6b;
+        --ink: #0f1512;
+        --muted: #5d6a63;
+        --line: #dde5e0;
+        --soft: #eef6f2;
+        --warn: #8f2c20;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      @page {
+        size: 297mm 167mm;
+        margin: 0;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #fff;
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .slide {
+        position: relative;
+        width: 297mm;
+        height: 167mm;
+        padding: 16mm 18mm 14mm;
+        page-break-after: always;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+      }
+
+      .slide.alt {
+        background: linear-gradient(150deg, #ffffff 0%, #f1f8f5 100%);
+      }
+
+      .slide.dark {
+        background: #0c2f27;
+        color: #f2fbf7;
+      }
+
+      .slide.dark .muted,
+      .slide.dark .kicker {
+        color: #9fd3c2;
+      }
+
+      .slide.dark .card {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.18);
+      }
+
+      .brandbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6mm;
+        margin-bottom: 8mm;
+        font-size: 10pt;
+        color: var(--muted);
+      }
+
+      .brandbar strong {
+        color: var(--brand);
+        letter-spacing: -0.2pt;
+        font-size: 12pt;
+      }
+
+      .kicker {
+        margin: 0 0 3mm;
+        color: var(--brand);
+        font-size: 10pt;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 40pt;
+        line-height: 1.02;
+        letter-spacing: -1.6pt;
+      }
+
+      h2 {
+        margin: 0 0 4mm;
+        font-size: 26pt;
+        line-height: 1.08;
+        letter-spacing: -0.8pt;
+      }
+
+      h3 {
+        margin: 0 0 2mm;
+        font-size: 13pt;
+      }
+
+      p {
+        margin: 0 0 3mm;
+        font-size: 13pt;
+        line-height: 1.42;
+      }
+
+      .lead {
+        font-size: 15pt;
+        line-height: 1.45;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .small {
+        font-size: 10.5pt;
+        line-height: 1.45;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8mm;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5mm;
+      }
+
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4mm;
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 4mm;
+        padding: 4.5mm 5mm;
+        background: #fff;
+      }
+
+      .card h3 {
+        font-size: 11.5pt;
+      }
+
+      .card p {
+        margin: 0;
+        font-size: 10.5pt;
+        line-height: 1.42;
+        color: var(--muted);
+      }
+
+      .stat {
+        border: 1px solid var(--line);
+        border-radius: 4mm;
+        padding: 4mm 5mm;
+        background: var(--soft);
+      }
+
+      .stat strong {
+        display: block;
+        font-size: 22pt;
+        letter-spacing: -0.6pt;
+      }
+
+      .stat span {
+        display: block;
+        margin-top: 1mm;
+        font-size: 9.5pt;
+        color: var(--muted);
+      }
+
+      ul,
+      ol {
+        margin: 0;
+        padding-left: 5mm;
+      }
+
+      li {
+        margin-bottom: 2.2mm;
+        font-size: 12pt;
+        line-height: 1.4;
+      }
+
+      .tight li {
+        margin-bottom: 1.4mm;
+        font-size: 11pt;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10.5pt;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--line);
+        padding: 2.4mm 2mm;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 9.5pt;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 3mm;
+        align-items: stretch;
+        margin-top: 6mm;
+      }
+
+      .flow .step {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: 3mm;
+        padding: 3.5mm;
+        background: #fff;
+      }
+
+      .flow .step b {
+        display: block;
+        margin-bottom: 1.5mm;
+        font-size: 10.5pt;
+      }
+
+      .flow .step span {
+        display: block;
+        font-size: 9pt;
+        line-height: 1.35;
+        color: var(--muted);
+      }
+
+      .flow .n {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 5.5mm;
+        height: 5.5mm;
+        margin-bottom: 2mm;
+        border-radius: 50%;
+        background: var(--brand);
+        color: #fff;
+        font-size: 8.5pt;
+        font-weight: 700;
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 1mm 3mm;
+        border-radius: 999px;
+        background: var(--soft);
+        color: var(--brand);
+        font-size: 9.5pt;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .quote {
+        border-left: 1.2mm solid var(--brand);
+        padding: 2mm 0 2mm 5mm;
+        font-size: 15pt;
+        line-height: 1.4;
+      }
+
+      .shot {
+        display: block;
+        width: 100%;
+        height: 84mm;
+        object-fit: cover;
+        object-position: top center;
+        border: 1px solid var(--line);
+        border-radius: 3mm;
+      }
+
+      .shot-tall {
+        display: block;
+        width: 100%;
+        height: 104mm;
+        object-fit: cover;
+        object-position: top left;
+        border: 1px solid var(--line);
+        border-radius: 3mm;
+      }
+
+      .stack {
+        display: grid;
+        gap: 4mm;
+        align-content: start;
+      }
+
+      .foot {
+        position: absolute;
+        left: 18mm;
+        right: 18mm;
+        bottom: 6mm;
+        display: flex;
+        justify-content: space-between;
+        font-size: 8.5pt;
+        color: var(--muted);
+      }
+
+      .big-number {
+        font-size: 34pt;
+        letter-spacing: -1.4pt;
+        line-height: 1;
+      }
+
+      .brandmark {
+        font-size: 44pt;
+        letter-spacing: -2pt;
+        font-weight: 800;
+        color: var(--brand);
+      }
+
+      .rule {
+        height: 1px;
+        background: var(--line);
+        margin: 5mm 0;
+      }
+
+      .tag {
+        display: inline-block;
+        margin: 0 2mm 2mm 0;
+        padding: 1.2mm 3mm;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        font-size: 9pt;
+        color: var(--muted);
+      }
+
+      .dark .tag {
+        border-color: rgba(255, 255, 255, 0.25);
+        color: #cfe9df;
+      }
+
+      .link {
+        color: var(--brand);
+        font-size: 10.5pt;
+        text-decoration: none;
+        word-break: break-all;
+      }
+
+      .dark .link {
+        color: #8fe0c6;
+      }
+
+      .two-col-list {
+        columns: 2;
+        column-gap: 10mm;
+      }
+
+      .two-col-list li {
+        break-inside: avoid;
+      }
+
+      .slide.dense h2 {
+        font-size: 24pt;
+        margin-bottom: 3mm;
+      }
+
+      .slide.dense .lead {
+        font-size: 13pt;
+        margin-bottom: 2mm;
+      }
+
+      .slide.dense .flow {
+        margin-top: 4mm;
+      }
+
+      .slide.dense .flow .step {
+        padding: 3mm;
+      }
+
+      .slide.dense .flow .step span {
+        font-size: 8.6pt;
+      }
+
+      .slide.dense .card {
+        padding: 3.4mm 4mm;
+      }
+
+      .slide.dense .card p {
+        font-size: 10pt;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 1 -->
+    <section class="slide alt">
+      <div class="brandbar">
+        <strong>Tracción</strong>
+        <span>Cardano DevX Hackathon · December 2026</span>
+      </div>
+      <p class="kicker">Live on Cardano preprod</p>
+      <h1>Incentives that vest.<br />Liquidity that stays.</h1>
+      <p class="lead" style="max-width: 200mm; margin-top: 5mm">
+        An incentive campaign engine for Cardano: one on-chain campaign, vested
+        rewards, attributed TVL and public accounting — built on
+        <strong>cardano-init</strong> and <strong>ContractsLibrary</strong>.
+      </p>
+      <div class="grid-3" style="margin-top: 8mm">
+        <div class="stat"><strong>3</strong><span>live campaigns on preprod</span></div>
+        <div class="stat"><strong>15</strong><span>validator tests · 22 Aiken checks</span></div>
+        <div class="stat"><strong>0</strong><span>campaign engines on Cardano before this</span></div>
+      </div>
+      <div class="foot">
+        <span>github.com/AlexeyFernandezSuarez/bondedcode</span>
+        <span>1 / 13</span>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide">
+      <div class="brandbar"><strong>Tracción</strong><span>The problem</span></div>
+      <h2>Protocols spend tokens on incentives.<br />They cannot prove what they bought.</h2>
+      <div class="grid-2">
+        <div>
+          <ul class="tight">
+            <li><strong>Unattributable spend.</strong> A budget leaves the treasury; nobody can say which campaign, which participant or how much TVL it produced.</li>
+            <li><strong>Mercenary liquidity.</strong> Rewards land all at once; capital farms, dumps and leaves.</li>
+            <li><strong>No engine.</strong> Cardano has token dispensers, but no campaign configuration, on-chain attribution, verifiable reward accounting or public reporting.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="card">
+            <h3>What the ecosystem audit says</h3>
+            <p>
+              AlphaGrowth, September 2026 — Cardano DeFi scores <strong>51.3/100</strong>.
+              The lowest category is <strong>Incentives &amp; points: 28.8/100</strong>
+              (Ethereum 90, Sui 37.5), with <strong>zero</strong> independent
+              campaign/attribution engines.
+            </p>
+          </div>
+          <div class="card" style="margin-top: 5mm">
+            <h3>The question a budget owner asks</h3>
+            <p>
+              “I spent 100,000 tokens on liquidity incentives. What did I get,
+              and what do I tell my DAO?”
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>Source: AlphaGrowth Cardano DeFi audit §2.3</span><span>2 / 13</span></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide alt dense">
+      <div class="brandbar"><strong>Tracción</strong><span>The product</span></div>
+      <h2>One campaign = one NFT, one state UTxO,<br />one public record.</h2>
+      <p class="lead">
+        A protocol configures a campaign once. Participants lock the qualifying
+        asset. Rewards vest linearly. Every number is read from the chain.
+      </p>
+      <div class="flow">
+        <div class="step"><span class="n">1</span><b>Configure</b><span>Reward asset and budget, reward per participant, lock asset and amount, enrollment deadline, lock and vesting schedule.</span></div>
+        <div class="step"><span class="n">2</span><b>Lock</b><span>The participant locks the qualifying asset. The campaign records a position: attributed TVL.</span></div>
+        <div class="step"><span class="n">3</span><b>Vest</b><span>A ContractsLibrary linear vesting UTxO holds the reward and releases it over time.</span></div>
+        <div class="step"><span class="n">4</span><b>Claim</b><span>The participant claims only what vested. The rest keeps vesting.</span></div>
+        <div class="step"><span class="n">5</span><b>Unlock</b><span>After the lock period the principal returns; the owner closes and recovers the unallocated budget.</span></div>
+      </div>
+      <div class="grid-3" style="margin-top: 5mm">
+        <div class="card"><h3>Attribution</h3><p>The campaign NFT ties every position and vesting UTxO to the campaign that paid for it.</p></div>
+        <div class="card"><h3>Accounting</h3><p>The state UTxO holds exactly <strong>budget − allocated</strong>; the invariant is enforced on-chain.</p></div>
+        <div class="card"><h3>Reporting</h3><p>TVL, allocated, vested, claimed and cost per TVL, public and queryable.</p></div>
+      </div>
+      <div class="foot"><span>campaign.ak + ContractsLibrary linear_vesting</span><span>3 / 13</span></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide">
+      <div class="brandbar"><strong>Tracción</strong><span>On-chain design</span></div>
+      <h2>Small new layer, reused foundations.</h2>
+      <div class="grid-2">
+        <div>
+          <h3>New: the campaign layer</h3>
+          <ul class="tight">
+            <li><strong>Campaign state</strong> — config, counters, budget, identity NFT.</li>
+            <li><strong>Position</strong> — who locked what, until when.</li>
+            <li><strong>Enroll / Close / Unlock</strong> — the lifecycle, with the campaign invariants.</li>
+          </ul>
+          <div class="rule"></div>
+          <h3>Reused from ContractsLibrary</h3>
+          <ul class="tight">
+            <li><strong>linear_vesting</strong> — the vesting validator and <code>lockParts</code>/<code>claimParts</code>.</li>
+            <li><strong>Settings</strong> — protocol pause, read as a reference input.</li>
+            <li><strong>authorization</strong> — key or script credentials.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="card">
+            <h3>What the validator enforces</h3>
+            <ul class="tight" style="margin-top: 2mm">
+              <li>The campaign input holds the NFT and enough reward budget.</li>
+              <li>The state output holds exactly <code>budget − allocated</code>.</li>
+              <li>One position and one vesting UTxO per enrollment, with matching terms.</li>
+              <li>Enrollment only before <code>end</code> and <code>lock_until</code>, and not while paused.</li>
+              <li>The owner alone closes; participants alone unlock.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>Blueprint: blueprint/plutus.json → off-chain bindings</span><span>4 / 13</span></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide alt">
+      <div class="brandbar"><strong>Tracción</strong><span>Live demo</span></div>
+      <h2>It runs on preprod today.</h2>
+      <!-- Replace with a screenshot of the dashboard at docs/pitch/assets/dashboard.png when regenerating. -->
+      <div class="grid-2" style="align-items: start">
+        <img class="shot-tall" src="assets/dashboard.png" alt="Tracción dashboard on preprod" />
+        <div class="stack">
+          <div class="card"><h3>No wallet needed</h3><p>The demo server signs test transactions; judges click and watch the timeline.</p></div>
+          <div class="card"><h3>Real transactions</h3><p>Create, enroll, claim, unlock and close are on preprod with public hashes.</p></div>
+          <div class="card"><h3>Three states</h3><p>One campaign open, one closed with a claim and an unlock on record, one fully vested.</p></div>
+        </div>
+      </div>
+      <div class="foot"><span>Every number on the dashboard is read from preprod</span><span>5 / 13</span></div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide">
+      <div class="brandbar"><strong>Tracción</strong><span>Why this is defensible</span></div>
+      <h2>Not another dashboard: an attribution primitive.</h2>
+      <div class="grid-2">
+        <div>
+          <ul class="tight">
+            <li><strong>The unit is the campaign.</strong> Existing tools stream tokens or drop them; none says which campaign a unit of TVL belongs to, on-chain.</li>
+            <li><strong>Accounting is public.</strong> A treasury can audit spend against results without trusting an operator.</li>
+            <li><strong>Vesting changes behaviour.</strong> Rewards that unlock over time are harder to farm-and-dump than a lump sum.</li>
+            <li><strong>Composable.</strong> Any protocol can run a campaign without writing or auditing a contract.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Positioning</h3>
+            <table>
+              <tr><th>Tool</th><th>What it does</th><th>Attribution</th></tr>
+              <tr><td>Sablier / Streamflow</td><td>Token streaming</td><td>No</td></tr>
+              <tr><td>Merkle airdrops</td><td>One-off distribution</td><td>No</td></tr>
+              <tr><td>Points programs</td><td>Off-chain ledger</td><td>Off-chain</td></tr>
+              <tr><td><strong>Tracción</strong></td><td>Campaign + vesting</td><td><strong>On-chain</strong></td></tr>
+            </table>
+          </div>
+          <p class="small muted" style="margin-top: 3mm">
+            The novelty is the composition and the missing category on Cardano,
+            not a new cryptography.
+          </p>
+        </div>
+      </div>
+      <div class="foot"><span>Honest positioning: new layer, reused foundations</span><span>6 / 13</span></div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide alt">
+      <div class="brandbar"><strong>Tracción</strong><span>Security</span></div>
+      <h2>Invariants first, tests second.</h2>
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <h3>Threat model</h3>
+            <p>
+              Fake campaign UTxOs, double enrollment, double claim, budget
+              inflation, unauthorized close/unlock, paused protocol. Each one
+              maps to a validator rule and a test.
+            </p>
+          </div>
+          <div class="card" style="margin-top: 5mm">
+            <h3>Evidence</h3>
+            <p>
+              22 Aiken checks, 15 campaign validator tests (happy paths and
+              negatives), off-chain tests, and the cardano-init devnet
+              end-to-end suite (10/10).
+            </p>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h3>What an attacker cannot do</h3>
+            <ul class="tight" style="margin-top: 2mm">
+              <li>Mint a second campaign NFT for the same seed.</li>
+              <li>Spend the state UTxO without preserving the NFT, the address and the accounting.</li>
+              <li>Claim more than vested, or claim someone else's reward.</li>
+              <li>Enroll after the deadline or while the protocol is paused.</li>
+              <li>Close the campaign as a non-owner.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>docs/security/threat-model.md</span><span>7 / 13</span></div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide">
+      <div class="brandbar"><strong>Tracción</strong><span>Business model</span></div>
+      <h2>Who pays, and how much.</h2>
+      <table>
+        <tr>
+          <th>Customer</th>
+          <th>Pain</th>
+          <th>What they buy</th>
+          <th>Price</th>
+        </tr>
+        <tr>
+          <td>DEX / lending protocols with incentive budgets</td>
+          <td>Cannot attribute the TVL they attracted or justify the next budget</td>
+          <td>Campaign engine + public reporting</td>
+          <td><strong>2% of campaign budget</strong></td>
+        </tr>
+        <tr>
+          <td>DAOs and new protocol launches</td>
+          <td>Need distribution without mercenary liquidity</td>
+          <td>Templates + vesting + dashboard</td>
+          <td>2% + SaaS</td>
+        </tr>
+        <tr>
+          <td>Funds and analysts</td>
+          <td>No comparable incentive data</td>
+          <td>API / data subscription</td>
+          <td>$99–$499 / month</td>
+        </tr>
+      </table>
+      <div class="grid-4" style="margin-top: 7mm">
+        <div class="stat"><strong>$50k</strong><span>campaign budget → $1,000 fee</span></div>
+        <div class="stat"><strong>$250k</strong><span>campaign budget → $5,000 fee</span></div>
+        <div class="stat"><strong>$20k</strong><span>20 campaigns/quarter at $1k average</span></div>
+        <div class="stat"><strong>~$30k</strong><span>year one from 10 protocols at $250/mo SaaS</span></div>
+      </div>
+      <p class="small muted" style="margin-top: 4mm">
+        Illustrative pricing, not projections: the point is that the fee is a
+        fraction of a budget the protocol already spends, and it buys the
+        reporting needed to defend that spend.
+      </p>
+      <div class="foot"><span>Revenue: campaign fee + analytics SaaS</span><span>8 / 13</span></div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide alt">
+      <div class="brandbar"><strong>Tracción</strong><span>Go to market</span></div>
+      <h2>Start where incentive budgets already exist.</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Beachhead</h3>
+          <p>
+            Cardano DEXs, lending markets and token launches that already run
+            liquidity programs. One pilot campaign, measured cost per TVL.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Channel</h3>
+          <p>
+            Ecosystem partners (Cardano Foundation, IOG, alwaystrue), launchpads
+            and the protocols' own communities. The dashboard is the demo.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Expansion</h3>
+          <p>
+            Analytics API for funds, templates for DAOs, and a marketplace of
+            campaign designs once there is comparable data.
+          </p>
+        </div>
+      </div>
+      <div class="rule"></div>
+      <div class="grid-2">
+        <div>
+          <h3>Why a protocol switches</h3>
+          <ul class="tight">
+            <li>No bespoke contract, no audit: a campaign in minutes.</li>
+            <li>A public record to show the DAO and the community.</li>
+            <li>Cost per TVL to compare campaigns and negotiate the next budget.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Why now</h3>
+          <ul class="tight">
+            <li>The ecosystem audit names the gap and the Foundation is funding it.</li>
+            <li>ContractsLibrary makes the primitives cheap to compose.</li>
+            <li>Vesting is a known lever: it is how you stop paying mercenaries.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot"><span>Design partners first, product second</span><span>9 / 13</span></div>
+    </section>
+
+    <!-- 10 -->
+    <section class="slide">
+      <div class="brandbar"><strong>Tracción</strong><span>Evidence</span></div>
+      <h2>What exists today, not what is planned.</h2>
+      <div class="grid-2">
+        <div>
+          <ul class="tight">
+            <li><strong>Preprod:</strong> ContractsLibrary Settings deployed, TIDE and LOCK minted, three campaigns with open, closed and fully vested states.</li>
+            <li><strong>Full lifecycle:</strong> create → enroll → claim → unlock → close, each with a public transaction hash in the README.</li>
+            <li><strong>Reproducible:</strong> <code>just build</code> and <code>just test</code> from a clean clone, including the devnet end-to-end suite.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="card">
+            <h3>Numbers</h3>
+            <table>
+              <tr><td>Aiken checks</td><td><strong>22 / 0 warnings</strong></td></tr>
+              <tr><td>Campaign validator tests</td><td><strong>15</strong></td></tr>
+              <tr><td>Off-chain tests + devnet e2e</td><td><strong>9 + 10/10</strong></td></tr>
+              <tr><td>Live campaigns (preprod)</td><td><strong>3</strong></td></tr>
+              <tr><td>Frontend</td><td><strong>one command + hosted demo</strong></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>All hashes and policy IDs are in the README</span><span>10 / 13</span></div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide alt">
+      <div class="brandbar"><strong>Tracción</strong><span>Roadmap</span></div>
+      <h2>From a live prototype to a product.</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>30 days</h3>
+          <p>
+            One design-partner protocol, one real campaign on mainnet, and an
+            external review of the campaign validator.
+          </p>
+        </div>
+        <div class="card">
+          <h3>90 days</h3>
+          <p>
+            Ten campaigns, the analytics API, templates for DAOs and the first
+            paid pilot.
+          </p>
+        </div>
+        <div class="card">
+          <h3>12 months</h3>
+          <p>
+            The default campaign layer for Cardano protocols: comparable
+            incentive data and a marketplace of campaign designs.
+          </p>
+        </div>
+      </div>
+      <div class="rule"></div>
+      <h3>What we are asking for</h3>
+      <ul class="tight">
+        <li>Cardano Foundation's <strong>$5,000 to ship</strong>: mainnet deployment and the first pilot campaign.</li>
+        <li>Mainnet support from alwaystrue for the audit and launch.</li>
+        <li>Two design partners willing to run a campaign and publish the numbers.</li>
+      </ul>
+      <div class="foot"><span>Milestones tied to paid campaigns, not features</span><span>11 / 13</span></div>
+    </section>
+
+    <!-- 12 -->
+    <section class="slide">
+      <div class="brandbar"><strong>Tracción</strong><span>Why this team</span></div>
+      <h2>Solo, but shipping the whole stack.</h2>
+      <div class="grid-2">
+        <div>
+          <ul class="tight">
+            <li>On-chain (Aiken + tests), off-chain (MeshJS + CLI), frontend (React), devnet (Yaci) and the docs — built and deployed during the hackathon.</li>
+            <li>Product decisions grounded in the ecosystem audit, not in a tutorial.</li>
+            <li>Everything in the repo is reproducible: no private service, no missing step.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="card">
+            <h3>What is in the box</h3>
+            <p>
+              The campaign validator, its tests, the off-chain builders and CLI,
+              the dashboard, the hosted demo, the threat model and this pitch.
+            </p>
+          </div>
+          <div class="card" style="margin-top: 5mm">
+            <h3>What is not</h3>
+            <p>
+              No audit yet, no mainnet deployment, no paying customer. That is
+              what the next 90 days are for.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="foot"><span>Honest about the gap between prototype and product</span><span>12 / 13</span></div>
+    </section>
+
+    <!-- 13 -->
+    <section class="slide dark">
+      <div class="brandbar"><strong style="color: #8fe0c6">Tracción</strong><span>Thank you</span></div>
+      <h1 style="font-size: 34pt; max-width: 210mm">
+        Every campaign is a public record of what the liquidity cost.
+      </h1>
+      <p class="lead" style="margin-top: 6mm; color: #cfe9df">
+        Tracción — vested incentive campaigns on Cardano.
+      </p>
+      <div class="grid-3" style="margin-top: 10mm">
+        <div class="card">
+          <h3 style="color: #f2fbf7">Repository</h3>
+          <p style="color: #cfe9df">github.com/AlexeyFernandezSuarez/bondedcode</p>
+        </div>
+        <div class="card">
+          <h3 style="color: #f2fbf7">Live demo</h3>
+          <p style="color: #cfe9df">URL in the submission form</p>
+        </div>
+        <div class="card">
+          <h3 style="color: #f2fbf7">Contact</h3>
+          <p style="color: #cfe9df">Alexey Fernández Suárez<br />alexeyfernandezsuarez@gmail.com</p>
+        </div>
+      </div>
+      <div class="foot" style="color: #9fd3c2"><span>Cardano DevX Hackathon 2026</span><span>13 / 13</span></div>
+    </section>
+  </body>
+</html>

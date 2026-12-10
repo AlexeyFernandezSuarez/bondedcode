@@ -32,6 +32,9 @@ El script `scripts/build-submission-pack.ps1` genera, a partir de los Markdown:
 | `*.docx` | Word | Versión editable |
 | `Traccion-Submission-Pack-ES-EN.zip` | ZIP | Todo junto |
 
+El **pitch deck** (13 slides, 16:9, inglés) vive aparte: `docs/pitch/Traccion-Pitch-EN.pdf`,
+con guion de presentación en `docs/pitch/SPEAKER-NOTES-EN.md`.
+
 Los PDF/DOCX se regeneran después de la corrida final de preprod, cuando estén
 completos los addresses, policy IDs y tx hashes.
 

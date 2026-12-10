@@ -59,3 +59,12 @@ frontend:
 frontend-build:
     @cd frontend && if [ ! -d node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
     @cd frontend && npm run build
+
+# Demo without a browser wallet: build the frontend and serve it with a
+# server-side PREPROD signer (the deploy wallet in off-chain/.env.local).
+# The judge clicks Enroll/Claim/Unlock; no CIP-30 extension is needed.
+# TESTNET ONLY. The mnemonic stays in .env.local; never commit it.
+demo:
+    @node scripts/sync-demo-campaign.mjs
+    @cd frontend && npm run build
+    @node server/demo.mjs

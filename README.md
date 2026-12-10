@@ -83,6 +83,16 @@ under a subpath (e.g. `https://host/traccion/`). Any static server works:
 Nginx, Vercel. The provider key comes from `frontend/.env.example`; never commit
 `.env.local` or a `dist` built with a real key.
 
+### Demo without a browser wallet
+
+`just demo` builds the frontend and starts `server/demo.mjs`, a small
+server-side signer that uses the **preprod deploy wallet** in
+`off-chain/.env.local` (or `DEMO_MNEMONIC`). Open the printed URL, click
+**“Probar en modo demo (sin wallet)”** and then Enroll/Claim/Unlock. No CIP-30
+extension is needed. The same server can be hosted for the judges: set
+`DEMETER_API_KEY` and `MNEMONIC` in the host environment. The mnemonic never
+reaches the browser and is never committed; **testnet only**.
+
 ### Preprod campaign flow
 
 ```bash

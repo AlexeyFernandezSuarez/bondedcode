@@ -57,6 +57,22 @@ Cualquier host estático sirve `dist/` (Vercel, Netlify, Nginx, Apache, S3). El
 provider key se toma de `frontend/.env.local` (ver `.env.example`); no commitear
 `.env.local` ni un `dist` construido con una key real.
 
+## Modo demo (sin wallet)
+
+Para los jueces (o para probar sin instalar extensiones), `just demo` levanta un
+servidor que firma con la **wallet de preprod** configurada en
+`off-chain/.env.local` (`MNEMONIC` o `DEMO_MNEMONIC`). La UI muestra
+**“Probar en modo demo (sin wallet)”**; Enroll/Claim/Unlock llaman a
+`/api/enroll|claim|unlock` y el servidor firma y envía la transacción.
+
+```bash
+just demo          # sync de la última campaña + build + server-side signer
+```
+
+El servidor también se puede hostear para los jueces: alcanza con setear
+`DEMETER_API_KEY` y `MNEMONIC` en el host. El mnemonic no viaja al navegador ni
+se commitea. **Testnet only.**
+
 ## Integración con el contrato
 
 El dashboard usa `CampaignContract` de `off-chain/src/campaign.ts` (el paquete

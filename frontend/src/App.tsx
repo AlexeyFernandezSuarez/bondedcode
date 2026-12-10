@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BrowserWallet, resolvePaymentKeyHash } from "@meshsdk/core";
+import { BrowserWallet, resolvePaymentKeyHash, type TxWallet } from "@meshsdk/core";
 import {
   CampaignContract,
   type CampaignDeployment,
@@ -44,6 +44,8 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [loadError, setLoadError] = useState("");
+  const [demo, setDemo] = useState(false);
+  const [demoAvailable, setDemoAvailable] = useState(false);
 
   const wallets = useMemo(() => BrowserWallet.getInstalledWallets(), []);
   const networkId = NETWORK_ID[network] ?? 0;
@@ -56,6 +58,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    fetch("/api/health")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => setDemoAvailable(Boolean(data?.ok)))
+      .catch(() => setDemoAvailable(false));
+  }, []);
+
+  useEffect(() => {
     if (!wallet) return;
     void (async () => {
       setAddress(await wallet.getChangeAddress());
@@ -65,26 +74,29 @@ export default function App() {
   }, [wallet]);
 
   useEffect(() => {
-    if (!wallet || campaigns.length === 0) return;
+    if (campaigns.length === 0) return;
     void refreshViews();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wallet, campaigns]);
+  }, [campaigns]);
 
   async function refreshViews() {
-    if (!wallet) return;
+    // `status` only reads the chain: a read-only dashboard works before a
+    // CIP-30 wallet is connected. The actions still require a real wallet.
+    const readOnly = (wallet ?? {}) as unknown as TxWallet;
     const next: Record<string, CampaignView> = {};
     for (const deployment of campaigns) {
       try {
         const contract = new CampaignContract({
           provider,
-          wallet,
+          wallet: readOnly,
           network: network === "devnet" ? "preprod" : network,
           settings: deployment.settings,
           networkId,
         });
         next[deployment.policyId] = await contract.status(deployment);
-      } catch {
+      } catch (e) {
         // Closed campaign or no campaign UTxO; keep it out of the dashboard.
+        console.error("status failed", deployment.tokenName, e);
       }
     }
     setViews(next);
@@ -99,6 +111,7 @@ export default function App() {
         setMsg(`La wallet está en otra red (networkId ${wNetwork}); cambiá a ${network}.`);
         return;
       }
+      setDemo(false);
       setWallet(w);
     } catch (e) {
       setMsg(e instanceof Error ? e.message : String(e));
@@ -109,6 +122,22 @@ export default function App() {
     kind: "enroll" | "claim" | "unlock" | "close",
     deployment: CampaignDeployment,
   ) {
+    if (demo) {
+      setBusy(true);
+      setMsg("");
+      try {
+        const response = await fetch(`/api/${kind}`, { method: "POST" });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error ?? `HTTP ${response.status}`);
+        setMsg(`${kind} tx: ${data.txHash}`);
+        await refreshViews();
+      } catch (e) {
+        setMsg(e instanceof Error ? e.message : String(e));
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (!wallet) return;
     setBusy(true);
     setMsg("");
@@ -154,7 +183,7 @@ export default function App() {
           <h1>Tracción</h1>
           <p className="subtitle">Campañas de incentivos con recompensas vestidas</p>
         </div>
-        <span className="badge">{label}</span>
+        <span className="badge">{demo ? "Demo server-side (preprod)" : label}</span>
       </header>
 
       {!wallet ? (
@@ -170,6 +199,27 @@ export default function App() {
               </button>
             ))}
           </div>
+          {demoAvailable && !demo && (
+            <div className="row">
+              <button
+                className="secondary"
+                onClick={() => {
+                  setDemo(true);
+                  setMsg(
+                    "Modo demo activo: el servidor firma con una wallet de preprod. No hace falta instalar ninguna extensión.",
+                  );
+                }}
+              >
+                Probar en modo demo (sin wallet)
+              </button>
+            </div>
+          )}
+          {demo && (
+            <p className="message">
+              Modo demo activo: el servidor firma con una wallet de preprod. Las
+              acciones son transacciones reales en preprod, sin extensión.
+            </p>
+          )}
         </section>
       ) : (
         <section className="wallet">
@@ -201,7 +251,9 @@ export default function App() {
         const reward = hexToText(deployment.rewardNameHex);
         const lock = deployment.lockPolicy ? hexToText(deployment.lockNameHex) : "ADA";
         const isOwner =
-          deployment.owner.kind === "key" && deployment.owner.hash === ownerHash;
+          !demo &&
+          deployment.owner.kind === "key" &&
+          deployment.owner.hash === ownerHash;
         return (
           <section key={deployment.policyId} className="campaign">
             <div className="campaign-head">
@@ -248,17 +300,17 @@ export default function App() {
             </p>
 
             <div className="row">
-              <button disabled={busy} onClick={() => act("enroll", deployment)}>
+              <button disabled={busy || (!wallet && !demo)} onClick={() => act("enroll", deployment)}>
                 Enroll
               </button>
-              <button disabled={busy} onClick={() => act("claim", deployment)}>
+              <button disabled={busy || (!wallet && !demo)} onClick={() => act("claim", deployment)}>
                 Claim
               </button>
-              <button disabled={busy} onClick={() => act("unlock", deployment)}>
+              <button disabled={busy || (!wallet && !demo)} onClick={() => act("unlock", deployment)}>
                 Unlock
               </button>
               {isOwner && (
-                <button disabled={busy} onClick={() => act("close", deployment)}>
+                <button disabled={busy || !wallet} onClick={() => act("close", deployment)}>
                   Close
                 </button>
               )}

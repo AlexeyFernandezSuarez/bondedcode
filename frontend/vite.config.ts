@@ -8,6 +8,9 @@ import { nodePolyfills } from "vite-plugin-node-polyfills";
 const offchain = fileURLToPath(new URL("../off-chain/dist/index.js", import.meta.url));
 
 export default defineConfig({
+  // Relative asset URLs: the same `dist` works at the domain root (Vercel) and
+  // under a subpath (e.g. https://host/traccion/).
+  base: "./",
   plugins: [
     react(),
     nodePolyfills({

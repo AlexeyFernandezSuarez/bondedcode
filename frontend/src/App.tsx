@@ -49,7 +49,7 @@ export default function App() {
   const networkId = NETWORK_ID[network] ?? 0;
 
   useEffect(() => {
-    fetch("/campaigns.json")
+    fetch("./campaigns.json")
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => setCampaigns(Array.isArray(data) ? data : data ? [data] : []))
       .catch((e) => setLoadError(String(e)));

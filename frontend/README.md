@@ -39,6 +39,24 @@ just frontend
 
 Sólo claves de **testnet** en el frontend. Nunca mnemonics ni `*.skey`.
 
+## Hosting (raíz o subpath)
+
+`vite.config.ts` usa `base: "./"` y la app hace `fetch("./campaigns.json")`, así
+que el **mismo `dist`** funciona en la raíz del dominio (Vercel normal) y bajo un
+subpath (ej. `https://host/traccion/`).
+
+```bash
+npm run build
+# servidor estático de ejemplo, sin framework:
+python3 -m http.server 4173 --directory dist
+# o
+npx serve dist
+```
+
+Cualquier host estático sirve `dist/` (Vercel, Netlify, Nginx, Apache, S3). El
+provider key se toma de `frontend/.env.local` (ver `.env.example`); no commitear
+`.env.local` ni un `dist` construido con una key real.
+
 ## Integración con el contrato
 
 El dashboard usa `CampaignContract` de `off-chain/src/campaign.ts` (el paquete

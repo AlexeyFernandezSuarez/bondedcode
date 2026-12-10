@@ -73,6 +73,16 @@ just test     # Aiken checks + off-chain tests + Yaci devnet end-to-end
 just frontend # dashboard against preprod (needs frontend/.env.local)
 ```
 
+### Frontend hosting
+
+`npm run build` (in `frontend/`) produces `frontend/dist`, plain static
+HTML/CSS/JS. `vite.config.ts` uses `base: "./"` and the app fetches
+`./campaigns.json`, so the same `dist` works at the domain root (Vercel) and
+under a subpath (e.g. `https://host/traccion/`). Any static server works:
+`npx serve frontend/dist`, `python3 -m http.server 4173 --directory frontend/dist`,
+Nginx, Vercel. The provider key comes from `frontend/.env.example`; never commit
+`.env.local` or a `dist` built with a real key.
+
 ### Preprod campaign flow
 
 ```bash

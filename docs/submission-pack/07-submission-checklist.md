@@ -20,26 +20,26 @@ Fecha límite: **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 
 - [x] Settings desplegado:
       `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609`.
-- [ ] Token de recompensa minteado.
-- [ ] Campaña creada.
-- [ ] Enroll, claim, unlock y close ejecutados.
-- [ ] Address, policy IDs y tx hashes en el README.
+- [x] Token de recompensa (TIDE) y lock (LOCK) minteados.
+- [x] Campaña creada (CAMP3 lifecycle + DEMO activa).
+- [x] Enroll, claim, unlock y close ejecutados (CAMP3).
+- [x] Address, policy IDs y tx hashes en el README.
 
 ## Frontend
 
-- [ ] `just frontend` corre contra preprod con una provider key externa.
-- [ ] Dashboard: TVL, asignado, vestido, reclamado, costo por TVL.
-- [ ] Acciones: enroll, claim, unlock.
-- [ ] `.env.example` completo (sin valores reales).
+- [x] Frontend compila y está cableado al dashboard; smoke test con wallet pendiente.
+- [x] Dashboard: TVL, asignado, vestido, reclamado, costo por TVL.
+- [x] Acciones: enroll, claim, unlock, close (owner).
+- [x] `.env.example` completo (sin valores reales).
 
 ## README y docs
 
 - [x] README con overview, arquitectura, equipo y comandos.
 - [x] `docs/security/threat-model.md` nuevo.
 - [x] `docs/submission-pack/` nuevo (ES/EN).
-- [ ] README con la tabla de preprod completa.
+- [x] README con la tabla de preprod completa.
 - [ ] `docs/dx-log.md` actualizado.
-- [ ] Pack PDF/DOCX/ZIP generado en `docs/submission-pack/dist/`.
+- [x] Pack PDF/DOCX/ZIP generado en `docs/submission-pack/dist/`.
 
 ## Entrega
 

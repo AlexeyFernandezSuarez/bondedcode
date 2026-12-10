@@ -109,10 +109,22 @@ devnet. Never hand-edit the connection URLs.
 | Network | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign address | _filled after the final preprod run_ |
-| Campaign NFT policy ID | _filled after the final preprod run_ |
-| Reward token policy ID | _filled after the final preprod run_ |
-| Campaign create / enroll / claim / unlock / close tx | _filled after the final preprod run_ |
+| Campaign script address | `addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a` |
+| Active campaign (DEMO) | `378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c44454d4f` |
+| DEMO create tx | `69f695aee23b55395a6670d782a2cbe94ed095236e2833a6eb675eedae3b04b8` |
+| DEMO enroll tx | `ec07dd6c6777519a16bb280e00bbc6e9d71e3f48ae896918fc56a0bd2b692104` |
+| Reward token (TIDE) policy | `28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf` |
+| Lock token (LOCK) policy | `483126afd0064c940833bf272e336cb5a1bff2d439c47864dad77a03` |
+| CAMP3 create tx | `f42af6c429f4bfe3cc7d85117bbb3276d1c2fd41ccf6fa25bd9e89ed9dff334f` |
+| CAMP3 enroll tx | `143910450c53610cdc74b6c66de3fb87eef0744f1690a054042e44c668b8e373` |
+| CAMP3 claim tx | `b6a9ffd8be5dd87ae1e7c1d88b0648367271288ee7c18ff41ee54017ac8183b0` |
+| CAMP3 unlock tx | `eff1c6dffe394d0da179bb64a5f910e02348516c542dc02e7386ff7fc7d3379d` |
+| CAMP3 close tx | `5034a78421e25459cff8398d373c359fa7db080ebc39ada6fc861bdef51d1e84` |
+
+The CAMP3 lifecycle is the end-to-end evidence (create → enroll → claim →
+unlock → close); the DEMO campaign is left open with one participant so the
+frontend dashboard has live data. The Settings instance above is the
+ContractsLibrary instance the campaign reads for `pause_protocol`.
 
 The final commit is the one submitted to the hackathon, so this table is
 updated from the final preprod run.

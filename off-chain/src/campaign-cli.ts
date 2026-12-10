@@ -97,8 +97,13 @@ async function submitAndWait(
   address: string,
 ) {
   await built.sign();
-  await built.submit();
   console.log(`${label} tx: ${built.txHash}`);
+  try {
+    await built.submit();
+  } catch (e) {
+    console.error("SUBMIT_ERROR", e);
+    throw e;
+  }
   await waitForTx(provider, built.txHash, address);
 }
 
@@ -129,6 +134,11 @@ async function create() {
   const rewardPerUser = BigInt(arg("--reward-per-user", "100")!);
   const budget = BigInt(arg("--budget", "10000")!);
   const lockAmount = BigInt(arg("--lock-amount", "5000000")!);
+  const lockPolicy = arg("--lock-policy", "")!;
+  const lockName = arg("--lock-name", "")!;
+  const lockNameHex = lockName
+    ? Buffer.from(lockName, "utf8").toString("hex")
+    : "";
   const base = await chainTime(provider);
   const minutes = (name: string, fallback: number) =>
     base + Number(arg(name, String(fallback))!) * 60_000;
@@ -145,8 +155,8 @@ async function create() {
     rewardNameHex,
     rewardPerUser,
     budget,
-    lockPolicy: "",
-    lockNameHex: "",
+    lockPolicy,
+    lockNameHex,
     lockAmount,
     lockUntil,
     vestStart,
@@ -167,8 +177,8 @@ async function create() {
     settings,
     rewardPolicy,
     rewardNameHex,
-    lockPolicy: "",
-    lockNameHex: "",
+    lockPolicy,
+    lockNameHex,
     rewardPerUser: String(rewardPerUser),
     budget: String(budget),
     lockAmount: String(lockAmount),
@@ -188,7 +198,7 @@ async function create() {
   console.log(`campaign id: ${scripts.policyId}${scripts.tokenNameHex}`);
   console.log(`campaign address: ${scripts.campaignAddress}`);
   console.log(`reward: ${rewardPerUser} per user, budget ${budget}`);
-  console.log(`lock ${lockAmount} lovelace until ${new Date(lockUntil).toISOString()}`);
+  console.log(`lock ${lockAmount} ${lockName || "ADA"} until ${new Date(lockUntil).toISOString()}`);
   console.log(`vest ${new Date(vestStart).toISOString()} -> ${new Date(vestEnd).toISOString()}`);
   console.log(`saved to ${FILE}`);
 }
@@ -196,7 +206,13 @@ async function create() {
 async function enroll() {
   const { contract, provider, address } = await connect();
   const deployment = pickCampaign();
-  const built = await contract.enroll(deployment);
+  let built;
+  try {
+    built = await contract.enroll(deployment);
+  } catch (e) {
+    console.error("ENROLL_ERROR", e);
+    throw e;
+  }
   await submitAndWait(provider, "enroll", built, address);
 }
 

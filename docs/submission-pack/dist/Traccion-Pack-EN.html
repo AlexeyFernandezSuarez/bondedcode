@@ -129,7 +129,7 @@ included</td>
 </tr>
 <tr>
 <td>Validators on preprod; addresses/policy IDs in README</td>
-<td>Settings deployed; campaign flow finalizing</td>
+<td>Yes — CAMP3 lifecycle + active DEMO campaign; see README</td>
 </tr>
 <tr>
 <td>README with team and overview</td>
@@ -493,20 +493,30 @@ run).</li>
 <td><code>pause_protocol = false</code></td>
 </tr>
 <tr>
-<td>Campaign address</td>
-<td><em>pending final run</em></td>
+<td>Campaign script address</td>
+<td><code>addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a</code></td>
 </tr>
 <tr>
-<td>Campaign NFT policy</td>
-<td><em>pending</em></td>
+<td>Active campaign (DEMO)</td>
+<td><code>378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c44454d4f</code></td>
 </tr>
 <tr>
-<td>Reward token policy</td>
-<td><em>pending</em></td>
+<td>DEMO create / enroll tx</td>
+<td><code>69f695ae…04b8</code> / <code>ec07dd6c…2104</code></td>
 </tr>
 <tr>
-<td>Create / enroll / claim / unlock / close tx</td>
-<td><em>pending</em></td>
+<td>Reward token (TIDE) policy</td>
+<td><code>28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf</code></td>
+</tr>
+<tr>
+<td>Lock token (LOCK) policy</td>
+<td><code>483126afd0064c940833bf272e336cb5a1bff2d439c47864dad77a03</code></td>
+</tr>
+<tr>
+<td>CAMP3 lifecycle tx</td>
+<td>create <code>f42af6c4…334f</code>, enroll
+<code>14391045…e373</code>, claim <code>b6a9ffd8…83b0</code>, unlock
+<code>eff1c6df…379d</code>, close <code>5034a784…1e84</code></td>
 </tr>
 </tbody>
 </table>
@@ -1086,24 +1096,25 @@ versionados.</label></li>
 <ul class="task-list">
 <li><label><input type="checkbox" checked></input>Settings desplegado:
 <code>958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609</code>.</label></li>
-<li><label><input type="checkbox"></input>Token de recompensa
-minteado.</label></li>
-<li><label><input type="checkbox"></input>Campaña creada.</label></li>
-<li><label><input type="checkbox"></input>Enroll, claim, unlock y close
-ejecutados.</label></li>
-<li><label><input type="checkbox"></input>Address, policy IDs y tx hashes en
-el README.</label></li>
+<li><label><input type="checkbox" checked></input>Token de recompensa
+(TIDE) y lock (LOCK) minteados.</label></li>
+<li><label><input type="checkbox" checked></input>Campaña creada (CAMP3
+lifecycle + DEMO activa).</label></li>
+<li><label><input type="checkbox" checked></input>Enroll, claim, unlock y
+close ejecutados (CAMP3).</label></li>
+<li><label><input type="checkbox" checked></input>Address, policy IDs y tx
+hashes en el README.</label></li>
 </ul>
 <h2 id="frontend">Frontend</h2>
 <ul class="task-list">
-<li><label><input type="checkbox"></input><code>just frontend</code> corre
-contra preprod con una provider key externa.</label></li>
-<li><label><input type="checkbox"></input>Dashboard: TVL, asignado, vestido,
-reclamado, costo por TVL.</label></li>
-<li><label><input type="checkbox"></input>Acciones: enroll, claim,
-unlock.</label></li>
-<li><label><input type="checkbox"></input><code>.env.example</code> completo
-(sin valores reales).</label></li>
+<li><label><input type="checkbox" checked></input>Frontend compila y está
+cableado al dashboard; smoke test con wallet pendiente.</label></li>
+<li><label><input type="checkbox" checked></input>Dashboard: TVL, asignado,
+vestido, reclamado, costo por TVL.</label></li>
+<li><label><input type="checkbox" checked></input>Acciones: enroll, claim,
+unlock, close (owner).</label></li>
+<li><label><input type="checkbox" checked></input><code>.env.example</code>
+completo (sin valores reales).</label></li>
 </ul>
 <h2 id="readme-y-docs">README y docs</h2>
 <ul class="task-list">
@@ -1113,12 +1124,12 @@ arquitectura, equipo y comandos.</label></li>
 nuevo.</label></li>
 <li><label><input type="checkbox" checked></input><code>docs/submission-pack/</code> nuevo
 (ES/EN).</label></li>
-<li><label><input type="checkbox"></input>README con la tabla de preprod
-completa.</label></li>
+<li><label><input type="checkbox" checked></input>README con la tabla de
+preprod completa.</label></li>
 <li><label><input type="checkbox"></input><code>docs/dx-log.md</code>
 actualizado.</label></li>
-<li><label><input type="checkbox"></input>Pack PDF/DOCX/ZIP generado en
-<code>docs/submission-pack/dist/</code>.</label></li>
+<li><label><input type="checkbox" checked></input>Pack PDF/DOCX/ZIP
+generado en <code>docs/submission-pack/dist/</code>.</label></li>
 </ul>
 <h2 id="entrega">Entrega</h2>
 <ul class="task-list">

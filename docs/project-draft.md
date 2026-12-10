@@ -121,10 +121,11 @@ y [`docs/security/threat-model.md`](security/threat-model.md).
 - [x] Off-chain `campaign.ts` + `campaign-cli.ts`; typecheck/build verdes.
 - [x] Settings de ContractsLibrary desplegado en preprod:
       tx `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609`.
-- [ ] Crear campaña, enrolar, reclamar, desbloquear y cerrar en preprod.
-- [ ] Frontend contra preprod con el flujo completo.
-- [ ] README con addresses/policy IDs/tx hashes finales.
-- [ ] Pack de submission ES/EN y pitch de rentabilidad.
+- [x] Campaña CAMP3: create, enroll, claim, unlock y close en preprod.
+- [x] Campaña DEMO activa con un participante para el dashboard.
+- [x] Frontend compilando y cableado al dashboard (smoke test con wallet pendiente).
+- [x] README con addresses/policy IDs/tx hashes.
+- [x] Pack de submission ES/EN y pitch de rentabilidad.
 - [ ] Entrevista grabada con Always True.
 
 ## 9. Timeline

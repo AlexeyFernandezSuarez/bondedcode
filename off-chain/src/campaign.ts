@@ -37,6 +37,7 @@ import {
   type Data,
 } from "@meshsdk/core";
 import {
+  authorizationParts,
   claimParts,
   credentialToData,
   lockParts,
@@ -57,7 +58,7 @@ import {
 import { chainTime } from "./settings.js";
 
 const LANGUAGE_VERSION = "V3" as const;
-const MIN_ADA = 2_000_000n;
+const MIN_ADA = 3_000_000n;
 
 /** The chain surface the contract needs. A Mesh provider is both. */
 export type CampaignProvider = IFetcher & ISubmitter;
@@ -230,8 +231,8 @@ export function decodeVestingDatum(plutusData: string): VestingDatum {
   };
 }
 
-const bytesData = (hex: string): Data => builtinByteString(hex) as unknown as Data;
-const intData = (n: bigint | number): Data => integer(n) as unknown as Data;
+const bytesData = (hex: string): Data => hex as unknown as Data;
+const intData = (n: bigint | number): Data => n as unknown as Data;
 
 function campaignDatumData(c: CampaignDatum): Data {
   return mConStr0([
@@ -499,6 +500,14 @@ export class CampaignContract {
         ? { lovelace: c.lockAmount + MIN_ADA }
         : { lovelace: MIN_ADA, [c.lockPolicy + c.lockName]: c.lockAmount };
 
+    // The on-chain validator requires the enrollment interval to be entirely
+    // before `end` and `lock_until`. Use chain time and a 2s safety buffer.
+    const now = await chainTime(this.provider);
+    const until = Math.min(c.end, c.lockUntil) - 2_000;
+    if (until <= now) {
+      throw new Error("Campaign enrollment window is closed");
+    }
+
     return this.builder.build(
       [
         spend.plutus({
@@ -507,6 +516,7 @@ export class CampaignContract {
           redeemer: { data: enrollRedeemer(user) },
           label: "campaign",
         }),
+        ...authorizationParts(user, undefined),
         referenceInput({ utxo: settingsUtxo, label: "settings" }),
         output({
           address: scripts.campaignAddress,
@@ -525,6 +535,7 @@ export class CampaignContract {
           networkId: this.networkId,
           minUtxoLovelace: MIN_ADA,
         }),
+        validity({ from: now, until }),
       ],
       { payer: this.wallet },
     );
@@ -577,7 +588,7 @@ export class CampaignContract {
     );
     if (vested <= 0n) throw new Error("Nothing vested yet");
     return this.builder.build(
-      claimParts({ vestingUtxo: found.utxo, datum: found.datum, validFrom }),
+      claimParts({ vestingUtxo: found.utxo, datum: found.datum, validFrom, minUtxoLovelace: MIN_ADA }),
       { payer: this.wallet },
     );
   }
@@ -635,6 +646,7 @@ export class CampaignContract {
           redeemer: { data: mConStr2([]) },
           label: "position",
         }),
+        ...authorizationParts(p.user, undefined),
         output({ address, value, label: "unlock" }),
         validity({ from: p.unlockAt }),
       ],
@@ -665,6 +677,7 @@ export class CampaignContract {
           redeemer: { data: mConStr1([]) },
           label: "campaign",
         }),
+        ...authorizationParts(c.owner, undefined),
         output({ address: ownerAddress, value, label: "close" }),
         validity({ from: c.end }),
       ],

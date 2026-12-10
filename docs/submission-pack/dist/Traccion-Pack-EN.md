@@ -39,7 +39,7 @@
 | Public from creation | Yes |
 | `just build` / `just test`, devnet e2e included | Yes |
 | Tests for own validators | 15 campaign tests |
-| Validators on preprod; addresses/policy IDs in README | Settings deployed; campaign flow finalizing |
+| Validators on preprod; addresses/policy IDs in README | Yes — CAMP3 lifecycle + active DEMO campaign; see README |
 | README with team and overview | Yes |
 | Frontend against preprod with one command | `just frontend` |
 | `.env.example` and external provider key | Yes |
@@ -265,10 +265,12 @@ vest_recovery`, and enrollment must finish before `end` and `lock_until`.
 | Network | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign address | _pending final run_ |
-| Campaign NFT policy | _pending_ |
-| Reward token policy | _pending_ |
-| Create / enroll / claim / unlock / close tx | _pending_ |
+| Campaign script address | `addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a` |
+| Active campaign (DEMO) | `378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c44454d4f` |
+| DEMO create / enroll tx | `69f695ae…04b8` / `ec07dd6c…2104` |
+| Reward token (TIDE) policy | `28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf` |
+| Lock token (LOCK) policy | `483126afd0064c940833bf272e336cb5a1bff2d439c47864dad77a03` |
+| CAMP3 lifecycle tx | create `f42af6c4…334f`, enroll `14391045…e373`, claim `b6a9ffd8…83b0`, unlock `eff1c6df…379d`, close `5034a784…1e84` |
 
 ## 9. Limitations and residual risks
 
@@ -657,26 +659,26 @@ Fecha límite: **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 
 - [x] Settings desplegado:
       `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609`.
-- [ ] Token de recompensa minteado.
-- [ ] Campaña creada.
-- [ ] Enroll, claim, unlock y close ejecutados.
-- [ ] Address, policy IDs y tx hashes en el README.
+- [x] Token de recompensa (TIDE) y lock (LOCK) minteados.
+- [x] Campaña creada (CAMP3 lifecycle + DEMO activa).
+- [x] Enroll, claim, unlock y close ejecutados (CAMP3).
+- [x] Address, policy IDs y tx hashes en el README.
 
 ## Frontend
 
-- [ ] `just frontend` corre contra preprod con una provider key externa.
-- [ ] Dashboard: TVL, asignado, vestido, reclamado, costo por TVL.
-- [ ] Acciones: enroll, claim, unlock.
-- [ ] `.env.example` completo (sin valores reales).
+- [x] Frontend compila y está cableado al dashboard; smoke test con wallet pendiente.
+- [x] Dashboard: TVL, asignado, vestido, reclamado, costo por TVL.
+- [x] Acciones: enroll, claim, unlock, close (owner).
+- [x] `.env.example` completo (sin valores reales).
 
 ## README y docs
 
 - [x] README con overview, arquitectura, equipo y comandos.
 - [x] `docs/security/threat-model.md` nuevo.
 - [x] `docs/submission-pack/` nuevo (ES/EN).
-- [ ] README con la tabla de preprod completa.
+- [x] README con la tabla de preprod completa.
 - [ ] `docs/dx-log.md` actualizado.
-- [ ] Pack PDF/DOCX/ZIP generado en `docs/submission-pack/dist/`.
+- [x] Pack PDF/DOCX/ZIP generado en `docs/submission-pack/dist/`.
 
 ## Entrega
 

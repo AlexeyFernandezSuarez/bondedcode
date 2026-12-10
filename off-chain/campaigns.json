@@ -1,0 +1,138 @@
+[
+  {
+    "network": "preprod",
+    "tokenName": "CAMP1",
+    "tokenNameHex": "43414d5031",
+    "seed": {
+      "txHash": "58b3da582c4a3dbaaa922f40006112f6a996ab1488b3235e7ad466e07c57d9f0",
+      "outputIndex": 0
+    },
+    "policyId": "6be647f876c37d474ba462ce41bcd510e14cb4e8ccdf54dbfaf55423",
+    "campaignAddress": "addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a",
+    "settings": {
+      "policyId": "cb2986e41174237395f3c2c4a41f4fafb2650b83a1585ea72bca79cb",
+      "tokenName": "73657474696e6773",
+      "address": "addr_test1wr9jnphyz96zxuu470pvffqlf7hmyegtsws4sh489098njchvfxu2"
+    },
+    "rewardPolicy": "28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf",
+    "rewardNameHex": "54494445",
+    "lockPolicy": "483126afd0064c940833bf272e336cb5a1bff2d439c47864dad77a03",
+    "lockNameHex": "4c4f434b",
+    "rewardPerUser": "100",
+    "budget": "10000",
+    "lockAmount": "50",
+    "lockUntil": 1796916615000,
+    "vestStart": 1796916735000,
+    "vestEnd": 1796916975000,
+    "vestRecovery": 1796917155000,
+    "end": 1796916735000,
+    "owner": {
+      "kind": "key",
+      "hash": "455946880a253667533dc60d3be9816b27050182d8fba73d727776c5"
+    },
+    "ownerAddress": "addr_test1qpz4j35gpgjnve6n8hrq6wlfs94jwpgpstv0hfeawfmhd3dwr57f29aapfq0d55m9p6cnzp900rx265mjr2zfzsqqukqkpfgv3",
+    "createdAt": 1796916466453
+  },
+  {
+    "network": "preprod",
+    "tokenName": "CAMP2",
+    "tokenNameHex": "43414d5032",
+    "seed": {
+      "txHash": "0ec81b8452add4e4d1d67017507212245326cdfe51c89f2e0ca09ddb3272d6f9",
+      "outputIndex": 0
+    },
+    "policyId": "13db5f2231f9843fa98ae33d4cf88b42676f116f015fc4baf148232a",
+    "campaignAddress": "addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a",
+    "settings": {
+      "policyId": "cb2986e41174237395f3c2c4a41f4fafb2650b83a1585ea72bca79cb",
+      "tokenName": "73657474696e6773",
+      "address": "addr_test1wr9jnphyz96zxuu470pvffqlf7hmyegtsws4sh489098njchvfxu2"
+    },
+    "rewardPolicy": "28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf",
+    "rewardNameHex": "54494445",
+    "lockPolicy": "483126afd0064c940833bf272e336cb5a1bff2d439c47864dad77a03",
+    "lockNameHex": "4c4f434b",
+    "rewardPerUser": "100",
+    "budget": "10000",
+    "lockAmount": "50",
+    "lockUntil": 1796917121000,
+    "vestStart": 1796917181000,
+    "vestEnd": 1796917421000,
+    "vestRecovery": 1796917661000,
+    "end": 1796917541000,
+    "owner": {
+      "kind": "key",
+      "hash": "455946880a253667533dc60d3be9816b27050182d8fba73d727776c5"
+    },
+    "ownerAddress": "addr_test1qpz4j35gpgjnve6n8hrq6wlfs94jwpgpstv0hfeawfmhd3dwr57f29aapfq0d55m9p6cnzp900rx265mjr2zfzsqqukqkpfgv3",
+    "createdAt": 1796916969658
+  },
+  {
+    "network": "preprod",
+    "tokenName": "CAMP3",
+    "tokenNameHex": "43414d5033",
+    "seed": {
+      "txHash": "c7f2fbfb8bfaf467ed0056ab4ad70f86a6680451f56c5bccb1c603b4112b686d",
+      "outputIndex": 1
+    },
+    "policyId": "555246407afa34993351b8fd6d339c80fcb5df31ebe982a7e9370ffa",
+    "campaignAddress": "addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a",
+    "settings": {
+      "policyId": "cb2986e41174237395f3c2c4a41f4fafb2650b83a1585ea72bca79cb",
+      "tokenName": "73657474696e6773",
+      "address": "addr_test1wr9jnphyz96zxuu470pvffqlf7hmyegtsws4sh489098njchvfxu2"
+    },
+    "rewardPolicy": "28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf",
+    "rewardNameHex": "54494445",
+    "lockPolicy": "483126afd0064c940833bf272e336cb5a1bff2d439c47864dad77a03",
+    "lockNameHex": "4c4f434b",
+    "rewardPerUser": "100",
+    "budget": "10000",
+    "lockAmount": "50",
+    "lockUntil": 1796918029000,
+    "vestStart": 1796918029000,
+    "vestEnd": 1796918269000,
+    "vestRecovery": 1796918509000,
+    "end": 1796918029000,
+    "owner": {
+      "kind": "key",
+      "hash": "455946880a253667533dc60d3be9816b27050182d8fba73d727776c5"
+    },
+    "ownerAddress": "addr_test1qpz4j35gpgjnve6n8hrq6wlfs94jwpgpstv0hfeawfmhd3dwr57f29aapfq0d55m9p6cnzp900rx265mjr2zfzsqqukqkpfgv3",
+    "createdAt": 1796917474781
+  },
+  {
+    "network": "preprod",
+    "tokenName": "DEMO",
+    "tokenNameHex": "44454d4f",
+    "seed": {
+      "txHash": "b6a9ffd8be5dd87ae1e7c1d88b0648367271288ee7c18ff41ee54017ac8183b0",
+      "outputIndex": 0
+    },
+    "policyId": "378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c",
+    "campaignAddress": "addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a",
+    "settings": {
+      "policyId": "cb2986e41174237395f3c2c4a41f4fafb2650b83a1585ea72bca79cb",
+      "tokenName": "73657474696e6773",
+      "address": "addr_test1wr9jnphyz96zxuu470pvffqlf7hmyegtsws4sh489098njchvfxu2"
+    },
+    "rewardPolicy": "28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf",
+    "rewardNameHex": "54494445",
+    "lockPolicy": "483126afd0064c940833bf272e336cb5a1bff2d439c47864dad77a03",
+    "lockNameHex": "4c4f434b",
+    "rewardPerUser": "100",
+    "budget": "10000",
+    "lockAmount": "50",
+    "lockUntil": 1796922458000,
+    "vestStart": 1796926058000,
+    "vestEnd": 1796929658000,
+    "vestRecovery": 1796933258000,
+    "end": 1796926058000,
+    "owner": {
+      "kind": "key",
+      "hash": "455946880a253667533dc60d3be9816b27050182d8fba73d727776c5"
+    },
+    "ownerAddress": "addr_test1qpz4j35gpgjnve6n8hrq6wlfs94jwpgpstv0hfeawfmhd3dwr57f29aapfq0d55m9p6cnzp900rx265mjr2zfzsqqukqkpfgv3",
+    "createdAt": 1796918882847
+  }
+]

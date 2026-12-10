@@ -1,0 +1,12 @@
+{
+  "TIDE": {
+    "policyId": "28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf",
+    "quantity": "1000000",
+    "unit": "28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf54494445"
+  },
+  "LOCK": {
+    "policyId": "483126afd0064c940833bf272e336cb5a1bff2d439c47864dad77a03",
+    "quantity": "1000000",
+    "unit": "483126afd0064c940833bf272e336cb5a1bff2d439c47864dad77a034c4f434b"
+  }
+}

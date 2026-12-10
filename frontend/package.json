@@ -13,7 +13,9 @@
     "buffer": "^6.0.3",
     "process": "^0.11.10",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "campaign-engine-off-chain": "file:../off-chain",
+    "@contracts-library/meshjs": "0.2.0"
   },
   "devDependencies": {
     "@types/react": "^19.2.0",

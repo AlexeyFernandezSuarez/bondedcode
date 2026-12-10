@@ -184,10 +184,12 @@ vest_recovery`, and enrollment must finish before `end` and `lock_until`.
 | Network | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign address | _pending final run_ |
-| Campaign NFT policy | _pending_ |
-| Reward token policy | _pending_ |
-| Create / enroll / claim / unlock / close tx | _pending_ |
+| Campaign script address | `addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a` |
+| Active campaign (DEMO) | `378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c44454d4f` |
+| DEMO create / enroll tx | `69f695ae…04b8` / `ec07dd6c…2104` |
+| Reward token (TIDE) policy | `28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf` |
+| Lock token (LOCK) policy | `483126afd0064c940833bf272e336cb5a1bff2d439c47864dad77a03` |
+| CAMP3 lifecycle tx | create `f42af6c4…334f`, enroll `14391045…e373`, claim `b6a9ffd8…83b0`, unlock `eff1c6df…379d`, close `5034a784…1e84` |
 
 ## 9. Limitations and residual risks
 

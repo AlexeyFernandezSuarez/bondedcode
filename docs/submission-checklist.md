@@ -47,11 +47,11 @@ Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [x] Settings de ContractsLibrary desplegado en preprod:
       tx `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609`
       (`pause_protocol = false`).
-- [ ] Token de recompensa de prueba minteado en preprod.
-- [ ] Campaña creada en preprod.
-- [ ] Enroll, claim, unlock y close ejecutados en preprod.
-- [ ] Script address, policy IDs y tx hashes copiados al README.
-- [ ] Frontend probado contra preprod con una provider key externa.
+- [x] Token de recompensa (TIDE) y lock (LOCK) minteados en preprod.
+- [x] Campaña CAMP3 creada en preprod.
+- [x] Enroll, claim, unlock y close ejecutados en preprod (CAMP3).
+- [x] Script address, policy IDs y tx hashes copiados al README.
+- [x] Frontend compila y está cableado; smoke test con wallet pendiente.
 
 ## Antes de entregar
 

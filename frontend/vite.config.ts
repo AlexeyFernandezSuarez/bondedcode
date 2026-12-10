@@ -1,9 +1,12 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
 
 // Mesh uses Node APIs (crypto, buffer, process, stream). This plugin is the
 // maintained Vite equivalent of the MeshJS polyfill guide.
+const offchain = fileURLToPath(new URL("../off-chain/dist/index.js", import.meta.url));
+
 export default defineConfig({
   plugins: [
     react(),
@@ -12,5 +15,12 @@ export default defineConfig({
       protocolImports: true,
     }),
   ],
+  resolve: {
+    // The off-chain package is linked from ../off-chain; make its MeshJS and
+    // ContractsLibrary imports resolve to the frontend's copies so the
+    // polyfill shims are found.
+    dedupe: ["@meshsdk/core", "@contracts-library/meshjs"],
+    alias: { "campaign-engine-off-chain": offchain },
+  },
   server: { port: 5173 },
 });

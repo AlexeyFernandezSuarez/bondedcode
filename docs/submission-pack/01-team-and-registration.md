@@ -39,7 +39,7 @@
 | Public from creation | Yes |
 | `just build` / `just test`, devnet e2e included | Yes |
 | Tests for own validators | 15 campaign tests |
-| Validators on preprod; addresses/policy IDs in README | Settings deployed; campaign flow finalizing |
+| Validators on preprod; addresses/policy IDs in README | Yes — CAMP3 lifecycle + active DEMO campaign; see README |
 | README with team and overview | Yes |
 | Frontend against preprod with one command | `just frontend` |
 | `.env.example` and external provider key | Yes |

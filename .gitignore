@@ -36,3 +36,8 @@ wallet/
 .env.local
 *.skey
 *.mnemonic
+
+# Local build/dev artifacts
+*.tsbuildinfo
+devnet/.yaci-devnet.log
+devnet/yaci-cli.history

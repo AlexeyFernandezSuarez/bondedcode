@@ -1,43 +1,102 @@
 import { useEffect, useMemo, useState } from "react";
-import { BrowserWallet, TxBuilder, output } from "@meshsdk/core";
+import { BrowserWallet, resolvePaymentKeyHash } from "@meshsdk/core";
+import {
+  CampaignContract,
+  type CampaignDeployment,
+  type CampaignView,
+} from "campaign-engine-off-chain";
 import { createProvider, type NetworkName } from "./provider";
 
-const NETWORK_ID: Record<NetworkName, number | null> = {
+const NETWORK_ID: Record<NetworkName, 0 | 1> = {
   devnet: 0,
   preview: 0,
   preprod: 0,
   mainnet: 1,
 };
 
+function hexToText(hex: string): string {
+  try {
+    const bytes = new Uint8Array(
+      (hex.match(/../g) ?? []).map((byte) => parseInt(byte, 16)),
+    );
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return hex;
+  }
+}
+
+function fmtAmount(value: bigint, unit: string): string {
+  const n = Number(value);
+  return `${Number.isSafeInteger(n) ? n.toLocaleString() : value.toString()} ${unit}`;
+}
+
+function fmtDate(ms: number): string {
+  return new Date(ms).toLocaleString();
+}
+
 export default function App() {
   const [{ provider, network, label }] = useState(() => createProvider());
   const [wallet, setWallet] = useState<BrowserWallet | null>(null);
   const [address, setAddress] = useState("");
-  const [lovelace, setLovelace] = useState("0");
-  const [to, setTo] = useState("");
-  const [amount, setAmount] = useState("2");
+  const [balance, setBalance] = useState("0");
+  const [campaigns, setCampaigns] = useState<CampaignDeployment[]>([]);
+  const [views, setViews] = useState<Record<string, CampaignView>>({});
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   const wallets = useMemo(() => BrowserWallet.getInstalledWallets(), []);
+  const networkId = NETWORK_ID[network] ?? 0;
+
+  useEffect(() => {
+    fetch("/campaigns.json")
+      .then((r) => (r.ok ? r.json() : []))
+      .then((data) => setCampaigns(Array.isArray(data) ? data : data ? [data] : []))
+      .catch((e) => setLoadError(String(e)));
+  }, []);
 
   useEffect(() => {
     if (!wallet) return;
     void (async () => {
       setAddress(await wallet.getChangeAddress());
-      const balance = await wallet.getBalance();
-      const ada = balance.find((a) => a.unit === "lovelace");
-      setLovelace(ada?.quantity ?? "0");
+      const bal = await wallet.getBalance();
+      setBalance(bal.find((a) => a.unit === "lovelace")?.quantity ?? "0");
     })();
   }, [wallet]);
+
+  useEffect(() => {
+    if (!wallet || campaigns.length === 0) return;
+    void refreshViews();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wallet, campaigns]);
+
+  async function refreshViews() {
+    if (!wallet) return;
+    const next: Record<string, CampaignView> = {};
+    for (const deployment of campaigns) {
+      try {
+        const contract = new CampaignContract({
+          provider,
+          wallet,
+          network: network === "devnet" ? "preprod" : network,
+          settings: deployment.settings,
+          networkId,
+        });
+        next[deployment.policyId] = await contract.status(deployment);
+      } catch {
+        // Closed campaign or no campaign UTxO; keep it out of the dashboard.
+      }
+    }
+    setViews(next);
+  }
 
   async function connect(id: string) {
     setMsg("");
     try {
       const w = await BrowserWallet.enable(id);
-      const networkId = await w.getNetworkId();
-      if (NETWORK_ID[network] !== null && networkId !== NETWORK_ID[network]) {
-        setMsg(`La wallet está en otra red (networkId ${networkId}). Cambiala a ${network}.`);
+      const wNetwork = await w.getNetworkId();
+      if (wNetwork !== networkId) {
+        setMsg(`La wallet está en otra red (networkId ${wNetwork}); cambiá a ${network}.`);
         return;
       }
       setWallet(w);
@@ -46,19 +105,33 @@ export default function App() {
     }
   }
 
-  async function send() {
+  async function act(
+    kind: "enroll" | "claim" | "unlock" | "close",
+    deployment: CampaignDeployment,
+  ) {
     if (!wallet) return;
     setBusy(true);
     setMsg("");
     try {
-      const builder = new TxBuilder({ network: network === "devnet" ? "preprod" : network, provider });
-      const built = await builder.build(
-        output({ address: to, value: { lovelace: BigInt(Math.round(Number(amount) * 1_000_000)) } }),
-        { payer: wallet },
-      );
+      const contract = new CampaignContract({
+        provider,
+        wallet,
+        network: network === "devnet" ? "preprod" : network,
+        settings: deployment.settings,
+        networkId,
+      });
+      const built =
+        kind === "enroll"
+          ? await contract.enroll(deployment)
+          : kind === "claim"
+            ? await contract.claim(deployment)
+            : kind === "unlock"
+              ? await contract.unlock(deployment)
+              : await contract.close(deployment);
       await built.sign();
       await built.submit();
-      setMsg(`Tx enviada: ${built.txHash}`);
+      setMsg(`${kind} tx: ${built.txHash}`);
+      await refreshViews();
     } catch (e) {
       setMsg(e instanceof Error ? e.message : String(e));
     } finally {
@@ -66,17 +139,30 @@ export default function App() {
     }
   }
 
+  const ownerHash = address ? resolvePaymentKeyHash(address) : "";
+  const active = campaigns
+    .map((deployment) => ({ deployment, view: views[deployment.policyId] }))
+    .filter(
+      (item): item is { deployment: CampaignDeployment; view: CampaignView } =>
+        Boolean(item.view),
+    );
+
   return (
     <main>
       <header>
-        <h1>Cardano DevX</h1>
+        <div>
+          <h1>Tracción</h1>
+          <p className="subtitle">Campañas de incentivos con recompensas vestidas</p>
+        </div>
         <span className="badge">{label}</span>
       </header>
 
       {!wallet ? (
         <section>
           <h2>Conectar wallet</h2>
-          {wallets.length === 0 && <p>No hay wallets CIP-30 instaladas (Eternl, Lace, Vespr...).</p>}
+          {wallets.length === 0 && (
+            <p>No hay wallets CIP-30 instaladas (Eternl, Lace, Vespr...).</p>
+          )}
           <div className="row">
             {wallets.map((w) => (
               <button key={w.id} onClick={() => connect(w.id)}>
@@ -86,11 +172,10 @@ export default function App() {
           </div>
         </section>
       ) : (
-        <section>
-          <h2>Wallet</h2>
+        <section className="wallet">
           <p className="mono">{address}</p>
           <p>
-            Balance: <strong>{(Number(lovelace) / 1_000_000).toFixed(2)} ADA</strong>
+            Balance: <strong>{(Number(balance) / 1_000_000).toFixed(2)} ADA</strong>
           </p>
           <button className="secondary" onClick={() => setWallet(null)}>
             Desconectar
@@ -98,24 +183,89 @@ export default function App() {
         </section>
       )}
 
-      {wallet && (
+      {loadError && <p className="message">{loadError}</p>}
+      {msg && <p className="message">{msg}</p>}
+
+      {campaigns.length === 0 && (
         <section>
-          <h2>Enviar ADA</h2>
-          <label>
-            Dirección destino
-            <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="addr_test1..." />
-          </label>
-          <label>
-            Monto (ADA)
-            <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" />
-          </label>
-          <button disabled={busy || !to} onClick={send}>
-            {busy ? "Enviando..." : "Enviar"}
-          </button>
+          <h2>Sin campañas cargadas</h2>
+          <p>
+            Generá una campaña con el CLI y copiá <code>off-chain/campaigns.json</code>{" "}
+            a <code>frontend/public/campaigns.json</code>.
+          </p>
+          <pre>{`just -f off-chain/Justfile campaign "create --reward-policy <id> --reward-name TIDE ..."`}</pre>
         </section>
       )}
 
-      {msg && <p className="message">{msg}</p>}
+      {active.map(({ deployment, view }) => {
+        const reward = hexToText(deployment.rewardNameHex);
+        const lock = deployment.lockPolicy ? hexToText(deployment.lockNameHex) : "ADA";
+        const isOwner =
+          deployment.owner.kind === "key" && deployment.owner.hash === ownerHash;
+        return (
+          <section key={deployment.policyId} className="campaign">
+            <div className="campaign-head">
+              <h2>{deployment.tokenName}</h2>
+              <span className="tag">
+                {view.campaign.participants.toString()} participantes
+              </span>
+            </div>
+
+            <div className="metrics">
+              <div>
+                <span>TVL atribuido</span>
+                <strong>{fmtAmount(view.tvl, lock)}</strong>
+              </div>
+              <div>
+                <span>Asignado</span>
+                <strong>{fmtAmount(view.allocated, reward)}</strong>
+              </div>
+              <div>
+                <span>En vesting</span>
+                <strong>{fmtAmount(view.remaining, reward)}</strong>
+              </div>
+              <div>
+                <span>Reclamado</span>
+                <strong>{fmtAmount(view.claimed, reward)}</strong>
+              </div>
+              <div>
+                <span>Costo por TVL</span>
+                <strong>
+                  {(Number(view.costPerTvl) / 1_000_000).toFixed(2)} {reward}/{lock}
+                </strong>
+              </div>
+              <div>
+                <span>Budget</span>
+                <strong>{fmtAmount(view.campaign.budget, reward)}</strong>
+              </div>
+            </div>
+
+            <p className="meta">
+              Lock {fmtAmount(view.campaign.lockAmount, lock)} hasta{" "}
+              {fmtDate(view.campaign.lockUntil)} · Vesting{" "}
+              {fmtDate(view.campaign.vestStart)} → {fmtDate(view.campaign.vestEnd)} ·
+              Cierre {fmtDate(view.campaign.end)}
+            </p>
+
+            <div className="row">
+              <button disabled={busy} onClick={() => act("enroll", deployment)}>
+                Enroll
+              </button>
+              <button disabled={busy} onClick={() => act("claim", deployment)}>
+                Claim
+              </button>
+              <button disabled={busy} onClick={() => act("unlock", deployment)}>
+                Unlock
+              </button>
+              {isOwner && (
+                <button disabled={busy} onClick={() => act("close", deployment)}>
+                  Close
+                </button>
+              )}
+            </div>
+          </section>
+        );
+      })}
     </main>
   );
 }

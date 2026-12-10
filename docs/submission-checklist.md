@@ -62,7 +62,8 @@ Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [x] `.env.example` completo (sin valores reales) en `frontend/` y `off-chain/`.
 - [x] Un solo comando para el frontend (`just frontend`).
 - [ ] Entrevista con Always True agendada/grabada.
-- [ ] `just build` + `just test` desde un clon limpio del repo remoto (WSL).
+- [x] `just build` + `just test` desde un clon limpio del repo remoto (WSL):
+      build OK y "All tests passed" (34 checks, 9 off-chain, devnet 10/10).
 - [x] Commit final inmutable + tag `submission` (se mueve en cada push final).
 - [ ] **Hosted demo desplegado** (`Dockerfile` + `render.yaml`, ver
       `docs/DEPLOY.md`) y URL agregada al README.

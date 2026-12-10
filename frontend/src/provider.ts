@@ -71,3 +71,22 @@ export function createProvider(): { provider: Provider; network: NetworkName; la
     "Configurá un provider en .env.local: VITE_BLOCKFROST_PROJECT_ID, VITE_DEMETER_BLOCKFROST_URL o VITE_INDEXER_URL.",
   );
 }
+
+export type ProviderSetup = {
+  provider: Provider;
+  network: NetworkName;
+  label: string;
+};
+
+/**
+ * `createProvider` throws when no key is configured. The hosted demo does not
+ * need a browser-side provider (it reads `/api/status`), so the app must still
+ * render without one instead of crashing on boot.
+ */
+export function tryCreateProvider(): ProviderSetup | null {
+  try {
+    return createProvider();
+  } catch {
+    return null;
+  }
+}

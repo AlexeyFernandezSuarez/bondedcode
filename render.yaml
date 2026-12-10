@@ -1,0 +1,27 @@
+# One-click deploy of the hosted demo (Render Blueprint).
+# https://render.com/docs/blueprint-spec
+#
+# Secrets are marked `sync: false`: Render asks for them in the dashboard and
+# never reads them from this file.
+services:
+  - type: web
+    name: traccion-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: CARDANO_NETWORK
+        value: preprod
+      - key: DEMO_CAMPAIGNS
+        value: "3"
+      - key: DEMO_LIMIT
+        value: "200"
+      - key: DEMETER_API_KEY
+        sync: false
+      - key: DEMO_MNEMONIC
+        sync: false
+      - key: FALLBACK_BLOCKFROST_PROJECT_ID
+        sync: false

@@ -11,9 +11,39 @@ const STORAGE_KEY = "traccion.lang";
 
 const en = {
   "app.title": "Tracción",
-  "app.subtitle": "Incentive campaigns with vested rewards",
+  "app.subtitle": "Vested incentive campaigns on Cardano",
   "app.documentTitle": "Tracción — incentive campaigns",
   "nav.language": "Language",
+
+  "hero.eyebrow": "Live on Cardano preprod",
+  "hero.title": "Incentives that vest. Liquidity that stays.",
+  "hero.sub":
+    "Tracción turns a token budget into an on-chain campaign: participants lock the qualifying asset, rewards vest over time, and every unit of TVL is attributed and publicly verifiable.",
+  "hero.ctaDemo": "Try it — no wallet needed",
+  "hero.ctaEnroll": "See the open campaign",
+  "hero.how": "How a campaign works",
+  "hero.step1": "Configure",
+  "hero.step1.text":
+    "Budget, reward per participant, lock asset and amount, deadline and vesting schedule.",
+  "hero.step2": "Lock & vest",
+  "hero.step2.text":
+    "The participant locks the asset; the campaign creates a position and a ContractsLibrary vesting UTxO.",
+  "hero.step3": "Claim & verify",
+  "hero.step3.text":
+    "Rewards vest linearly. The dashboard reads the chain: allocated, vested, claimed and cost per TVL.",
+  "stats.participants": "Participants",
+  "stats.tvl": "TVL attributed",
+  "stats.allocated": "Rewards allocated",
+  "verify.campaign": "Campaign address",
+  "verify.nft": "Campaign NFT",
+  "verify.note": "Every number on this page is read from preprod.",
+  "progress.allocated": "allocated",
+  "progress.claimed": "claimed",
+  "progress.unallocated": "unallocated",
+  "metrics.costNote":
+    "Reward tokens allocated per unit of locked TVL: the price of the liquidity a campaign bought.",
+  "wallet.noProvider":
+    "No chain provider configured. Set VITE_BLOCKFROST_PROJECT_ID in frontend/.env.local for wallet mode; the demo server does not need it.",
 
   "wallet.connect": "Connect wallet",
   "wallet.none": "No CIP-30 wallets installed (Eternl, Lace, Vespr...).",
@@ -100,9 +130,39 @@ export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
   "app.title": "Tracción",
-  "app.subtitle": "Campañas de incentivos con recompensas vestidas",
+  "app.subtitle": "Campañas de incentivos con vesting on-chain",
   "app.documentTitle": "Tracción — campañas de incentivos",
   "nav.language": "Idioma",
+
+  "hero.eyebrow": "En vivo en Cardano preprod",
+  "hero.title": "Incentivos que visten. Liquidez que se queda.",
+  "hero.sub":
+    "Tracción convierte un presupuesto en tokens en una campaña on-chain: el participante bloquea el activo, la recompensa viste en el tiempo y cada unidad de TVL queda atribuida y verificable públicamente.",
+  "hero.ctaDemo": "Probalo — sin wallet",
+  "hero.ctaEnroll": "Ver la campaña abierta",
+  "hero.how": "Cómo funciona una campaña",
+  "hero.step1": "Configurar",
+  "hero.step1.text":
+    "Budget, recompensa por participante, activo y monto a bloquear, fecha límite y vesting.",
+  "hero.step2": "Bloquear y vestir",
+  "hero.step2.text":
+    "El participante bloquea el activo; la campaña crea una posición y un UTxO de vesting de ContractsLibrary.",
+  "hero.step3": "Reclamar y verificar",
+  "hero.step3.text":
+    "La recompensa viste linealmente. El dashboard lee la cadena: asignado, vestido, reclamado y costo por TVL.",
+  "stats.participants": "Participantes",
+  "stats.tvl": "TVL atribuido",
+  "stats.allocated": "Recompensas asignadas",
+  "verify.campaign": "Dirección de campaña",
+  "verify.nft": "NFT de campaña",
+  "verify.note": "Cada número de esta página se lee de preprod.",
+  "progress.allocated": "asignado",
+  "progress.claimed": "reclamado",
+  "progress.unallocated": "sin asignar",
+  "metrics.costNote":
+    "Tokens de recompensa asignados por unidad de TVL bloqueado: el precio de la liquidez que compró la campaña.",
+  "wallet.noProvider":
+    "No hay provider configurado. Poné VITE_BLOCKFROST_PROJECT_ID en frontend/.env.local para el modo wallet; el demo server no lo necesita.",
 
   "wallet.connect": "Conectar wallet",
   "wallet.none": "No hay wallets CIP-30 instaladas (Eternl, Lace, Vespr...).",

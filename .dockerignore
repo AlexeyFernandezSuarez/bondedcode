@@ -1,0 +1,13 @@
+.git
+.gitignore
+**/node_modules
+**/dist
+target
+frontend/dist
+docs
+wallet
+off-chain/.env.local
+off-chain/.env
+.env.local
+*.pdf
+*.zip

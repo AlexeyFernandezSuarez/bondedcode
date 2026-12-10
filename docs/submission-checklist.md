@@ -51,19 +51,24 @@ Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [x] Campaña CAMP3 creada en preprod.
 - [x] Enroll, claim, unlock y close ejecutados en preprod (CAMP3).
 - [x] Script address, policy IDs y tx hashes copiados al README.
-- [x] Frontend compila y está cableado; smoke test con wallet pendiente.
+- [x] Frontend compila y está cableado; demo server-side probado contra preprod
+      (enroll, claim, unlock reales).
+- [x] Campaña abierta para jueces: `DEMO3` hasta el 15 dic 19:46 UTC; `DEMO`
+      queda 100% vestida para probar Claim/Unlock.
 
 ## Antes de entregar
 
-- [ ] README: equipo, overview, arquitectura, cómo correr, deploy, demo.
-- [ ] `.env.example` completo (sin valores reales) en `frontend/` y `off-chain/`.
-- [ ] Un solo comando para el frontend (`just frontend`).
+- [x] README: equipo, overview, arquitectura, cómo correr, deploy, demo.
+- [x] `.env.example` completo (sin valores reales) en `frontend/` y `off-chain/`.
+- [x] Un solo comando para el frontend (`just frontend`).
 - [ ] Entrevista con Always True agendada/grabada.
 - [ ] `just build` + `just test` desde un clon limpio del repo remoto (WSL).
-- [ ] Commit final inmutable + tag `submission`.
+- [x] Commit final inmutable + tag `submission` (se mueve en cada push final).
+- [ ] **Hosted demo desplegado** (`Dockerfile` + `render.yaml`, ver
+      `docs/DEPLOY.md`) y URL agregada al README.
 - [ ] Formulario final enviado con repo URL + SHA + frontend URL (opcional).
 - [ ] Pitch PDF incluido en el commit final (o listo para el 15 dic).
-- [ ] Verificar que el repo no tenga archivos del proyecto anterior (solo el
+- [x] Verificar que el repo no tenga archivos del proyecto anterior (solo el
       nombre del repo y la nota histórica).
 
 ## Business Phase (14–15 dic)

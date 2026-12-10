@@ -5,7 +5,7 @@ import {
   type CampaignDeployment,
   type CampaignView,
 } from "campaign-engine-off-chain";
-import { createProvider, type NetworkName } from "./provider";
+import { tryCreateProvider, type NetworkName } from "./provider";
 import {
   detectLang,
   LOCALE,
@@ -228,6 +228,11 @@ function ActionTimeline({
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // CampaignView holds BigInt amounts; plain JSON.stringify would throw.
+const short = (value: string, head = 10, tail = 6) =>
+  value.length <= head + tail + 1
+    ? value
+    : `${value.slice(0, head)}…${value.slice(-tail)}`;
+
 const serializeViews = (views: Record<string, CampaignView>) =>
   JSON.stringify(views, (_key, value) =>
     typeof value === "bigint" ? value.toString() : value,
@@ -235,7 +240,9 @@ const serializeViews = (views: Record<string, CampaignView>) =>
 
 
 export default function App() {
-  const [{ provider, network, label }] = useState(() => createProvider());
+  const [providerSetup] = useState(() => tryCreateProvider());
+  const provider = providerSetup?.provider ?? null;
+  const network: NetworkName = providerSetup?.network ?? "preprod";
   const [lang, setLang] = useState<Lang>(() => detectLang());
   const [wallet, setWallet] = useState<BrowserWallet | null>(null);
   const [address, setAddress] = useState("");
@@ -246,12 +253,14 @@ export default function App() {
   const [msg, setMsg] = useState("");
   const [loadError, setLoadError] = useState("");
   const [demo, setDemo] = useState(false);
-  const [demoAvailable, setDemoAvailable] = useState(false);
+  // null = still checking /api/health; render the CTA meanwhile.
+  const [demoAvailable, setDemoAvailable] = useState<boolean | null>(null);
   const [run, setRun] = useState<ActionRun | null>(null);
 
   const wallets = useMemo(() => BrowserWallet.getInstalledWallets(), []);
   const networkId = NETWORK_ID[network] ?? 0;
   const t = useMemo(() => translator(lang), [lang]);
+  const label = providerSetup?.label ?? "preprod";
   const locale = LOCALE[lang];
 
   const fmtAmount = (value: bigint, unit: string) =>
@@ -334,6 +343,10 @@ export default function App() {
 
     // `status` only reads the chain: a read-only dashboard works before a
     // CIP-30 wallet is connected. The actions still require a real wallet.
+    if (!provider) {
+      setViews({});
+      return {};
+    }
     const readOnly = (wallet ?? {}) as unknown as TxWallet;
     const next: Record<string, CampaignView> = {};
     for (const deployment of campaigns) {
@@ -366,6 +379,7 @@ export default function App() {
   }
 
   async function waitForTxHash(txHash: string): Promise<boolean> {
+    if (!provider) return false;
     const started = Date.now();
     while (Date.now() - started < 180_000) {
       try {
@@ -398,6 +412,10 @@ export default function App() {
 
   async function connect(id: string) {
     setMsg("");
+    if (!provider) {
+      setMsg(t("wallet.noProvider"));
+      return;
+    }
     try {
       const w = await BrowserWallet.enable(id);
       const walletNetwork = await w.getNetworkId();
@@ -452,6 +470,10 @@ export default function App() {
     }
 
     if (!wallet) return;
+    if (!provider) {
+      setMsg(t("wallet.noProvider"));
+      return;
+    }
     setBusy(true);
     setMsg("");
     setRun(makeRun(kind, deployment.policyId, false, t));
@@ -535,6 +557,28 @@ export default function App() {
         Boolean(item.view),
     );
 
+  // Aggregate only when every campaign uses the same assets (the demo set does).
+  const totals = (() => {
+    if (active.length === 0) return null;
+    const rewardUnitOf = (d: CampaignDeployment) => hexToText(d.rewardNameHex);
+    const lockUnitOf = (d: CampaignDeployment) =>
+      d.lockPolicy ? hexToText(d.lockNameHex) : "ADA";
+    const rewardUnit = rewardUnitOf(active[0].deployment);
+    const lockUnit = lockUnitOf(active[0].deployment);
+    const homogeneous = active.every(
+      ({ deployment }) =>
+        rewardUnitOf(deployment) === rewardUnit &&
+        lockUnitOf(deployment) === lockUnit,
+    );
+    if (!homogeneous) return null;
+    return {
+      tvl: active.reduce((sum, item) => sum + item.view.tvl, 0n),
+      allocated: active.reduce((sum, item) => sum + item.view.allocated, 0n),
+      rewardUnit,
+      lockUnit,
+    };
+  })();
+
   return (
     <main>
       <header>
@@ -560,24 +604,78 @@ export default function App() {
         </div>
       </header>
 
+      <section className="hero">
+        <p className="eyebrow">
+          <span className="live-dot" aria-hidden="true" /> {t("hero.eyebrow")}
+        </p>
+        <h2 className="hero-title">{t("hero.title")}</h2>
+        <p className="hero-sub">{t("hero.sub")}</p>
+
+        {totals && (
+          <div className="hero-stats">
+            <div>
+              <strong>
+                {active
+                  .reduce((sum, item) => sum + item.view.campaign.participants, 0n)
+                  .toLocaleString(locale)}
+              </strong>
+              <span>{t("stats.participants")}</span>
+            </div>
+            <div>
+              <strong>{fmtAmount(totals.tvl, totals.lockUnit)}</strong>
+              <span>{t("stats.tvl")}</span>
+            </div>
+            <div>
+              <strong>{fmtAmount(totals.allocated, totals.rewardUnit)}</strong>
+              <span>{t("stats.allocated")}</span>
+            </div>
+          </div>
+        )}
+
+        <div className="row hero-actions">
+          {demoAvailable !== false && !demo && (
+            <button
+              onClick={() => {
+                setDemo(true);
+                setMsg("");
+              }}
+            >
+              {t("hero.ctaDemo")}
+            </button>
+          )}
+          <a className="button secondary" href="#campaigns">
+            {t("hero.ctaEnroll")}
+          </a>
+        </div>
+
+        <p className="hero-note">{t("verify.note")}</p>
+
+        <ol className="how">
+          {(["1", "2", "3"] as const).map((n) => (
+            <li key={n}>
+              <span className="how-num">{n}</span>
+              <strong>{t(`hero.step${n}` as MessageKey)}</strong>
+              <p>{t(`hero.step${n}.text` as MessageKey)}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {msg && <p className="message">{msg}</p>}
       {loadError && <p className="message">{loadError}</p>}
 
       {demo && !wallet ? (
-        <section className="demo-panel">
-          <h2>{t("wallet.demoTitle")}</h2>
-          <p>{t("wallet.demoActive")}</p>
-          <div className="row">
-            <button
-              className="secondary"
-              onClick={() => {
-                setDemo(false);
-                setRun(null);
-              }}
-            >
-              {t("wallet.demoExit")}
-            </button>
-          </div>
+        <section className="demo-strip">
+          <span>{t("wallet.demoActive")}</span>
+          <button
+            className="secondary"
+            onClick={() => {
+              setDemo(false);
+              setRun(null);
+            }}
+          >
+            {t("wallet.demoExit")}
+          </button>
         </section>
       ) : !wallet ? (
         <section>
@@ -590,7 +688,7 @@ export default function App() {
               </button>
             ))}
           </div>
-          {demoAvailable && (
+          {demoAvailable !== false && (
             <div className="row">
               <button
                 className="secondary"
@@ -603,7 +701,7 @@ export default function App() {
               </button>
             </div>
           )}
-          {!demoAvailable && <p className="meta">{t("wallet.devHint")}</p>}
+          {demoAvailable === false && <p className="meta">{t("wallet.devHint")}</p>}
         </section>
       ) : (
         <section className="wallet">
@@ -628,6 +726,8 @@ export default function App() {
           <pre>{`just -f off-chain/Justfile campaign "create --reward-policy <id> --reward-name TIDE ..."`}</pre>
         </section>
       )}
+
+      <div id="campaigns" />
 
       {active.map(({ deployment, view }) => {
         const reward = hexToText(deployment.rewardNameHex);
@@ -654,6 +754,47 @@ export default function App() {
                 </span>
               </div>
             </div>
+
+            {(() => {
+              const budget = view.campaign.budget;
+              const pct = (value: bigint) =>
+                budget > 0n
+                  ? Math.min(100, Number((value * 10_000n) / budget) / 100)
+                  : 0;
+              return (
+                <>
+                  <div className="progress" aria-hidden="true">
+                    <span
+                      className="fill allocated"
+                      style={{ width: `${pct(view.allocated)}%` }}
+                    />
+                    <span
+                      className="fill claimed"
+                      style={{ width: `${pct(view.claimed)}%` }}
+                    />
+                  </div>
+                  <p className="progress-legend">
+                    <span>
+                      <i className="sw allocated" />
+                      {fmtAmount(view.allocated, reward)} {t("progress.allocated")}{" "}
+                      ({pct(view.allocated).toLocaleString(locale, {
+                        maximumFractionDigits: 1,
+                      })}
+                      %)
+                    </span>
+                    <span>
+                      <i className="sw claimed" />
+                      {fmtAmount(view.claimed, reward)} {t("progress.claimed")}
+                    </span>
+                    <span>
+                      <i className="sw free" />
+                      {fmtAmount(budget - view.allocated, reward)}{" "}
+                      {t("progress.unallocated")}
+                    </span>
+                  </p>
+                </>
+              );
+            })()}
 
             <div className="metrics">
               <div>
@@ -688,12 +829,27 @@ export default function App() {
               </div>
             </div>
 
+            <p className="note">{t("metrics.costNote")}</p>
+
             <p className="meta">
               {t("campaign.lock")} {fmtAmount(view.campaign.lockAmount, lock)}{" "}
               {t("campaign.until")} {fmtDate(view.campaign.lockUntil)} ·{" "}
               {t("campaign.vesting")} {fmtDate(view.campaign.vestStart)} →{" "}
               {fmtDate(view.campaign.vestEnd)} · {t("campaign.close")}{" "}
               {fmtDate(view.campaign.end)}
+            </p>
+
+            <p className="verify">
+              <a
+                href={`https://preprod.cardanoscan.io/address/${deployment.campaignAddress}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t("verify.campaign")}:{" "}
+                <span className="mono">{short(deployment.campaignAddress)}</span>
+              </a>{" "}
+              · {t("verify.nft")}:{" "}
+              <span className="mono">{short(deployment.policyId)}</span>
             </p>
 
             <div className="row">

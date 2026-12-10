@@ -73,6 +73,18 @@ just test     # Aiken checks + off-chain tests + Yaci devnet end-to-end
 just frontend # dashboard against preprod (needs frontend/.env.local)
 ```
 
+### Judge tour (60 seconds)
+
+1. Open the **hosted demo** (link in the submission form) or run `just demo` and
+   open `http://localhost:4173`.
+2. Click **Try it — no wallet needed**.
+3. `DEMO3` is **open**: press **Enroll**. The timeline shows build → sign →
+   submit → confirm and ends with the tx hash on Cardanoscan; the numbers
+   refresh from the chain.
+4. `DEMO` is closed and fully vested: **Claim** and **Unlock** succeed there.
+5. Every card states its state and dates. An action that cannot run stops at the
+   real step with the validator's reason — no invented progress.
+
 ### Frontend hosting
 
 The dashboard **auto-detects the browser language** (English/Spanish), has an
@@ -86,7 +98,10 @@ Cardanoscan link. If a step fails (e.g. claiming before anything vested), the
 timeline stops at that step and shows the real reason — no invented progress.
 
 `npm run build` (in `frontend/`) produces `frontend/dist`, plain static
-HTML/CSS/JS. `vite.config.ts` uses `base: "./"` and the app fetches
+HTML/CSS/JS. For a live URL there is a `Dockerfile` (dashboard + demo signer)
+and a `render.yaml` Blueprint; see `docs/DEPLOY.md`. The image builds the
+frontend **without** any `VITE_*` key, so no provider key or mnemonic ever
+reaches the browser bundle. `vite.config.ts` uses `base: "./"` and the app fetches
 `./campaigns.json`, so the same `dist` works at the domain root (Vercel) and
 under a subpath (e.g. `https://host/traccion/`). Any static server works:
 `npx serve frontend/dist`, `python3 -m http.server 4173 --directory frontend/dist`,
@@ -101,8 +116,12 @@ CIP-30 wallet. `server/demo.mjs` signs `enroll` / `claim` / `unlock` with a
 
 #### Recommended: hosted demo
 
-Open the URL provided in the submission. Click **“Probar en modo demo (sin
-wallet)”**, then **Enroll**. No extension, no `.env`, no setup.
+Open the URL from the submission form, click **“Try it — no wallet needed”**
+(“Probar en modo demo”), then **Enroll** on `DEMO3`. No extension, no `.env`,
+no setup. The free host may sleep: the first load can take ~1 minute.
+
+`docs/DEPLOY.md` has the full recipe (Render Blueprint, Railway or plain
+Docker), the exact environment variables and the security notes.
 
 #### Run it locally (or host it)
 

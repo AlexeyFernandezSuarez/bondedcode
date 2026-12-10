@@ -220,6 +220,14 @@ export default function App() {
               acciones son transacciones reales en preprod, sin extensión.
             </p>
           )}
+          {!demoAvailable && (
+            <p className="meta">
+              Para probar sin wallet, abrí el demo server en{" "}
+              <code>http://localhost:4173</code> (se inicia con{" "}
+              <code>just demo</code>). Esta URL de desarrollo no tiene el API de
+              firma.
+            </p>
+          )}
         </section>
       ) : (
         <section className="wallet">

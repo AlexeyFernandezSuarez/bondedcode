@@ -1,0 +1,56 @@
+# Frontend — Tracción campaign dashboard
+
+Dashboard de campañas de incentivos con recompensas vestidas, contra **preprod**.
+Cumple el requisito del hackathon: **un solo comando** y una **provider key
+externa** (Blockfrost, Demeter o Koios).
+
+## Correr
+
+```bash
+cp .env.example .env.local   # completar una opción de provider
+npm install
+npm run dev
+```
+
+Desde la raíz:
+
+```bash
+just frontend
+```
+
+## Qué muestra
+
+- Lista de campañas (desde `campaigns.json`, generado por el CLI de off-chain).
+- Por campaña: budget, asignado, participantes, TVL atribuido, recompensas
+  vestidas/reclamadas y costo por TVL.
+- Acciones del participante: enroll (lockear el asset), claim (recompensa
+  vestida) y unlock (principal).
+- Estado del protocolo: `pause_protocol` del Settings de ContractsLibrary.
+
+## Provider
+
+`src/provider.ts` elige, en orden:
+
+1. Yaci devnet (`VITE_INDEXER_URL`).
+2. Demeter Blockfrost (`VITE_DEMETER_BLOCKFROST_URL`).
+3. Blockfrost (`VITE_BLOCKFROST_PROJECT_ID`).
+4. Demeter UTxO RPC (`VITE_UTXORPC_URL` + `VITE_UTXORPC_KEY`).
+5. Koios (`VITE_KOIOS_TOKEN`).
+
+Sólo claves de **testnet** en el frontend. Nunca mnemonics ni `*.skey`.
+
+## Integración con el contrato
+
+El dashboard usa `CampaignContract` de `off-chain/src/campaign.ts` (el paquete
+off-chain). Para el demo:
+
+```bash
+# 1. construir el off-chain (genera dist/)
+just -f off-chain/Justfile build
+
+# 2. copiar la campaña creada por el CLI
+cp off-chain/campaigns.json frontend/public/campaigns.json
+```
+
+`campaigns.json` contiene sólo datos públicos (address, policy IDs, seed UTxO,
+schedule); no incluye secretos.

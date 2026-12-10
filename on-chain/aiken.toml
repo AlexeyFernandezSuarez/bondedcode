@@ -1,12 +1,12 @@
-name = "bondedcode/on-chain"
+name = "campaign-engine/on-chain"
 version = "0.0.0"
 compiler = "v1.1.24"
 plutus = "v3"
 license = "Apache-2.0"
-description = "On-chain validators for bondedcode"
+description = "On-chain validators for the vested campaign engine"
 
 [repository]
-user = "bondedcode"
+user = "AlexeyFernandezSuarez"
 project = "on-chain"
 platform = "github"
 

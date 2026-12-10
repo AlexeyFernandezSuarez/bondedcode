@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Tracción — Traccion-Summary-EN</title>
+  <style>
+
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+</style>
+  <style type="text/css">@page { size: A4; margin: 18mm 16mm; }html { font-size: 11pt; }body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #111; line-height: 1.45; }h1 { font-size: 24pt; margin: 0 0 6pt; letter-spacing: -0.4pt; }h2 { font-size: 13pt; margin: 14pt 0 4pt; border-bottom: 1px solid #ddd; padding-bottom: 2pt; }h3 { font-size: 11.5pt; margin: 10pt 0 3pt; }p, li { font-size: 10.5pt; }table { width: 100%; border-collapse: collapse; margin: 6pt 0; font-size: 9.5pt; }th, td { border: 1px solid #ccc; padding: 3pt 4pt; text-align: left; vertical-align: top; }th { background: #f3f3f3; }blockquote { border-left: 3px solid #999; margin: 8pt 0; padding: 2pt 8pt; color: #444; background: #fafafa; }code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 9pt; background: #f4f4f4; padding: 0 2pt; }a { color: #0b57d0; text-decoration: none; }</style>
+</head>
+<body>
+<h1 id="tracción-incentives-that-stay">Tracción — incentives that
+stay</h1>
+<p><strong>Tagline:</strong> <em>Incentive campaigns with vested
+rewards, on-chain attribution and public accounting.</em></p>
+<h2 id="the-problem">The problem</h2>
+<p>Cardano protocols spend tokens on incentives but cannot:</p>
+<ul>
+<li>configure a campaign as a campaign;</li>
+<li>attribute, on-chain, the capital (TVL) that the campaign
+attracted;</li>
+<li>account verifiably for how much was allocated, vested and
+claimed;</li>
+<li>report it publicly to justify the spend.</li>
+</ul>
+<p><strong>AlphaGrowth’s</strong> September 2026 Cardano DeFi audit
+records this as gap <strong>§2.3 Advanced incentive campaign
+engine</strong>: category <strong>Incentives &amp; points
+28.8/100</strong> (Ethereum 90, Sui 37.5), with <strong>zero</strong>
+independent campaign/attribution engines on Cardano. The result is
+mercenary liquidity: pay, don’t measure, can’t defend the budget.</p>
+<h2 id="the-solution">The solution</h2>
+<p><strong>Tracción</strong> is the missing campaign engine:</p>
+<ol type="1">
+<li>The protocol/DAO configures a campaign: reward asset and budget,
+reward per participant, qualifying asset, lock amount, enrollment
+deadline, lock period and vesting schedule.</li>
+<li>The participant enrolls by locking the qualifying asset.</li>
+<li>The campaign creates a <strong>position</strong> with the principal
+(on-chain attributed TVL) and a ContractsLibrary <strong>linear
+vesting</strong> UTxO for the reward.</li>
+<li>The reward unlocks over time; the participant claims vested rewards
+and unlocks the principal after the lock.</li>
+<li>The owner closes the campaign and recovers the unallocated
+budget.</li>
+<li>The public dashboard shows attributed TVL, rewards allocated, vested
+and claimed, and <strong>cost per TVL</strong>.</li>
+</ol>
+<p>The four capabilities the audit found missing are covered: campaign
+configuration, on-chain attribution, verifiable reward accounting and
+public campaign reporting.</p>
+<h2 id="what-is-on-chain">What is on-chain</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>Role</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>campaign</code></td>
+<td>Campaign state, positions, enroll, close, unlock</td>
+<td><strong>New</strong> (Aiken)</td>
+</tr>
+<tr>
+<td>Campaign NFT</td>
+<td>Unique identity; the attribution key</td>
+<td><code>policy_nft</code> one-shot (scaffold)</td>
+</tr>
+<tr>
+<td><code>linear_vesting</code></td>
+<td>Vested rewards</td>
+<td><strong>ContractsLibrary</strong>, reused</td>
+</tr>
+<tr>
+<td><code>Settings</code></td>
+<td>Protocol pause</td>
+<td><strong>ContractsLibrary</strong></td>
+</tr>
+<tr>
+<td><code>test_token</code></td>
+<td>Demo reward token</td>
+<td>Dev tooling</td>
+</tr>
+</tbody>
+</table>
+<h2 id="why-now-why-this-is-not-a-clone">Why now / why this is not a
+clone</h2>
+<ul>
+<li>The audit the judges use explicitly asks for this class of engine
+and records that <strong>none exists on Cardano</strong>.</li>
+<li>The kickoff deck’s first category is <strong>“Vested reward
+campaigns”</strong> (Vesting · Event-triggered assets).</li>
+<li>Merkl/Turtle exist on EVM; our differentiator is <strong>vesting +
+on-chain TVL attribution + verifiable accounting + public
+reporting</strong>, implemented Cardano-native on ContractsLibrary.</li>
+<li>We do not compete with DEXs, lending or stablecoins: we are the
+incentive layer those protocols need.</li>
+</ul>
+<h2 id="business-model">Business model</h2>
+<ul>
+<li><strong>2% of the campaign budget</strong> (campaign fee).</li>
+<li><strong>Analytics SaaS:</strong> $99/month per campaign or
+$499/month per protocol.</li>
+<li><strong>Distribution partnerships</strong> (phase 2).</li>
+<li>Unit economics: a $100k campaign yields $2k; 20 campaigns/year =
+$40k+; 20 protocols on SaaS = $120k ARR; low marginal cost.</li>
+<li>Initial customer: Cardano protocols with active incentives (Minswap,
+Sundae, Liqwid, Indigo) and new token launches.</li>
+</ul>
+<h2 id="security">Security</h2>
+<ul>
+<li>Unique, required campaign NFT; immutable configuration.</li>
+<li><code>allocated + reward_per_user &lt;= budget</code>; the state
+holds exactly <code>budget - allocated</code>.</li>
+<li>Only the owner closes, and only after <code>end</code>.</li>
+<li>Only the participant unlocks, and only after
+<code>unlock_at</code>.</li>
+<li>The vesting UTxO must match asset, amount, beneficiary, locker and
+schedule.</li>
+<li>One position and one vesting per enrollment; close preserves the
+NFT.</li>
+<li>Tests: 15 validator unit tests + 22 <code>aiken check</code> checks
++ devnet e2e.</li>
+</ul>
+<h2 id="demo">Demo</h2>
+<p>Create a campaign → enroll (lock 5 ADA) → see TVL/vested reward on
+the dashboard → claim vested rewards → unlock the principal → close the
+campaign → pause Settings and show that it blocks new enrollments
+without blocking claims.</p>
+<h2 id="team">Team</h2>
+<p><strong>Alexey Fernández Suárez</strong> — solo. 20 years in
+software; AI Engineering and Data Science; Python/JavaScript/SQL. New to
+Cardano; built with the official tooling (Aiken, MeshJS,
+ContractsLibrary, Yaci).</p>
+<h2 id="links">Links</h2>
+<ul>
+<li>Repository: <a href="https://github.com/AlexeyFernandezSuarez/bondedcode" class="uri">https://github.com/AlexeyFernandezSuarez/bondedcode</a></li>
+<li>Event: <a href="https://alwaystrue.io/hackathon" class="uri">https://alwaystrue.io/hackathon</a></li>
+</ul>
+<blockquote>
+<p>Testnet prototype. Not a regulated product, not financial advice.</p>
+</blockquote>
+</body>
+</html>

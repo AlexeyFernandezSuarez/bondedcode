@@ -1,6 +1,6 @@
-# Off-chain component (MeshJS + contracts-library, beta) — GiftCard gated by
-# the Settings protocol's pause flag
-# Part of bondedcode
+# Off-chain component (MeshJS + contracts-library, beta)
+# Campaign engine + the scaffold gift-card Settings/e2e path
+# Part of Tracción (repo: bondedcode)
 #
 # @meshsdk/core is pinned exactly in package.json, within the Mesh 2 peer
 # range of @contracts-library/meshjs, whose Settings parts src/settings.ts
@@ -55,6 +55,13 @@ create token lovelace: _install
 # the protocol is paused.
 redeem txhash: _install
     npx tsx src/cli.ts redeem {{txhash}}
+
+# Vested campaign engine CLI. Pass the subcommand and flags as one argument:
+#   just -f off-chain/Justfile campaign "mint-test --token TIDE"
+#   just -f off-chain/Justfile campaign "create --reward-policy <id> --reward-name TIDE"
+#   just -f off-chain/Justfile campaign "enroll|claim|unlock|close|status"
+campaign args="status": _install
+    npx tsx src/campaign-cli.ts {{args}}
 
 clean:
     @rm -rf node_modules dist

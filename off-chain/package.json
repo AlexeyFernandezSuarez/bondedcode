@@ -1,7 +1,7 @@
 {
-  "name": "bondedcode-off-chain",
+  "name": "campaign-engine-off-chain",
   "version": "0.0.0",
-  "description": "Off-chain GiftCard + contracts-library Settings bindings for bondedcode — importable as a library",
+  "description": "Off-chain campaign engine + contracts-library vesting/Settings bindings",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",

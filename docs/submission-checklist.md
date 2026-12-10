@@ -1,0 +1,82 @@
+# Checklist de submission — Tracción
+
+Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
+
+## Antes del kickoff (10 dic, 12:00 UTC)
+
+- [x] Registro en Luma (<https://luma.com/nbz5nwo6>).
+- [x] Equipo definido: Alexey Fernández Suárez (solo), contacto
+      `alexeyfernandezsuarez@gmail.com`.
+- [x] Wallet de testnet preprod creada y fondeada (sin fondos reales).
+- [x] Provider preprod listo: Demeter Blockfrost + `DEMETER_API_KEY`.
+- [x] Entorno validado: `aiken`, `cardano-init`, `just`, `yaci-devkit`, Docker
+      OK en WSL2.
+
+## Minuto 0 del hackathon
+
+- [x] `cardano-init --name bondedcode --contracts-library --devnet yaci`.
+- [x] `CARDANO_NETWORK=preprod` en `.env`.
+- [x] Primer commit **solo** con el scaffold generado (`31fd804`).
+- [x] Repo público `https://github.com/AlexeyFernandezSuarez/bondedcode`
+      creado después de las 12:00 UTC y pusheado.
+- [x] Kickoff form enviado (10 dic, ~13:00 UTC): team `Alexey Fernández Suárez`,
+      repo `https://github.com/AlexeyFernandezSuarez/bondedcode`,
+      contacto `alexeyfernandezsuarez@gmail.com`. Confirmación de Google Forms
+      recibida.
+- [x] El organizador confirmó que se mantiene el repo `bondedcode` con el
+      proyecto nuevo adentro.
+
+## Implementación
+
+- [x] Producto definido: **Tracción**, motor de campañas de incentivos con
+      recompensas vestidas (categoría “Vested reward campaigns”).
+- [x] Gap documentado: AlphaGrowth §2.3, E1 28.8/100, cero motores en Cardano.
+- [x] Spec: `specs/features/002-vested-campaigns/spec.md`.
+- [x] Validador `on-chain/validators/campaign.ak` + `test_token.ak`.
+- [x] 15 tests propios del validador (happy + negativos + invariantes).
+- [x] `aiken check`: 22 checks, 0 errores, 0 warnings.
+- [x] Off-chain `campaign.ts` + `campaign-cli.ts`; typecheck/build verdes.
+- [x] ContractsLibrary reutilizado y documentado (`linear_vesting`, `Settings`,
+      `authorization`); nuevo: la capa de campaña.
+- [x] Sin secretos versionados (`wallet/`, `.env.local`, `.env.demeter` fuera de
+      Git).
+- [ ] `docs/dx-log.md` actualizado con las fricciones del proyecto nuevo.
+
+## Preprod
+
+- [x] Settings de ContractsLibrary desplegado en preprod:
+      tx `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609`
+      (`pause_protocol = false`).
+- [ ] Token de recompensa de prueba minteado en preprod.
+- [ ] Campaña creada en preprod.
+- [ ] Enroll, claim, unlock y close ejecutados en preprod.
+- [ ] Script address, policy IDs y tx hashes copiados al README.
+- [ ] Frontend probado contra preprod con una provider key externa.
+
+## Antes de entregar
+
+- [ ] README: equipo, overview, arquitectura, cómo correr, deploy, demo.
+- [ ] `.env.example` completo (sin valores reales) en `frontend/` y `off-chain/`.
+- [ ] Un solo comando para el frontend (`just frontend`).
+- [ ] Entrevista con Always True agendada/grabada.
+- [ ] `just build` + `just test` desde un clon limpio del repo remoto (WSL).
+- [ ] Commit final inmutable + tag `submission`.
+- [ ] Formulario final enviado con repo URL + SHA + frontend URL (opcional).
+- [ ] Pitch PDF incluido en el commit final (o listo para el 15 dic).
+- [ ] Verificar que el repo no tenga archivos del proyecto anterior (solo el
+      nombre del repo y la nota histórica).
+
+## Business Phase (14–15 dic)
+
+- [ ] Pitch de ~20 min: problema, demo, arquitectura, seguridad, modelo de
+      negocio/rentabilidad.
+- [ ] Si no quedamos shortlisted: subir el PDF al repo antes del **15 dic
+      18:00 UTC** (15:00 AR).
+- [ ] Si quedamos shortlisted: presentar en la llamada grabada del 15 dic.
+
+## Evidencia para la entrevista
+
+- [ ] `docs/dx-log.md` con las fricciones concretas (Aiken/MeshJS/Settings/
+      Yaci/Windows).
+- [ ] `docs/security/threat-model.md` y tests.
+- [ ] Tx hashes de preprod en el README.

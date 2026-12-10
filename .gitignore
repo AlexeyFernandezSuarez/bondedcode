@@ -2,6 +2,12 @@
 /target/
 build/
 dist/
+on-chain/plutus.json
+logs/
+
+# The submission pack is a deliverable, not a build artifact
+!docs/submission-pack/dist/
+!docs/submission-pack/dist/**
 # Generated code (e.g. blueprint bundled into the off-chain library)
 *.generated.ts
 
@@ -23,3 +29,10 @@ off-chain/.env
 # OS
 .DS_Store
 Thumbs.db
+
+# Hackathon secrets (never commit)
+.env.demeter
+wallet/
+.env.local
+*.skey
+*.mnemonic

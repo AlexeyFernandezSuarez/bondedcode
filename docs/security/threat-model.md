@@ -1,0 +1,134 @@
+# Threat model — Tracción campaign engine
+
+> Scope: `on-chain/validators/campaign.ak`, the campaign NFT (`policy_nft.ak`),
+> the ContractsLibrary `linear_vesting` and `Settings` validators it composes,
+> and the off-chain/frontend that build the transactions.
+
+## 1. Assets
+
+1. **Campaign reward budget** — the reward asset locked in the campaign state
+   UTxO. Must only leave through a valid enrollment (to a matching vesting UTxO)
+   or the owner's `Close`.
+2. **Participant principal** — the qualifying asset locked in a `Position` UTxO.
+   Must only return to the participant after `unlock_at`.
+3. **Campaign NFT** — the unique campaign identity. Must not be duplicated,
+   burned by an attacker, or moved out of the campaign state except by `Close`.
+4. **Settings UTxO** — the contracts-library `pause_protocol` flag. Must be the
+   instance the campaign was parameterised with; must not be spoofed.
+5. **Vesting rewards** — the ContractsLibrary vesting UTxO. Must match the
+   campaign's reward asset, amount, beneficiary, locker and schedule.
+
+## 2. Actors
+
+- **Campaign owner** — protocol/DAO credential (key or script). Creates the
+  campaign, funds the budget, closes after `end`.
+- **Participant** — user credential (key or script). Enrolls, claims vested
+  rewards, unlocks the principal.
+- **Observer / dashboard** — reads chain state; no privileges.
+- **Attacker** — may submit arbitrary transactions, create fake UTxOs at the
+  script address, spoof datums/redeemers, reorder inputs/outputs, and try to
+  reuse another campaign's NFT/vesting.
+
+## 3. Trust assumptions
+
+- The Cardano ledger enforces value conservation and NFT uniqueness.
+- The contracts-library Settings validator (precompiled in
+  `@contracts-library/meshjs`) correctly controls the `pause_protocol` flag and
+  the Settings NFT.
+- The contracts-library `linear_vesting` validator correctly enforces its
+  schedule and remainder rules.
+- The campaign owner is honest about the *business* terms it configures; the
+  on-chain code enforces the terms it wrote, not their fairness.
+- Preprod only. The library is pre-release and not audited.
+
+## 4. Invariants
+
+- **I1 — Campaign identity.** The campaign state UTxO carries exactly one
+  campaign NFT. The NFT is unique (one-shot mint) and is preserved on every
+  state transition; only `Close` moves it to the owner.
+- **I2 — Immutable configuration.** On `Enroll`, every configuration field
+  (owner, NFT, reward asset/amount, budget, lock asset/amount, times) is
+  unchanged; only `allocated` and `participants` increase.
+- **I3 — Budget conservation.** `allocated + reward_per_user <= budget`. The
+  state UTxO holds exactly `budget - allocated` of the reward asset.
+- **I4 — Participant authorization.** `Enroll` requires the participant's
+  credential: a key signature or a script withdraw-0 (via
+  `authorization.is_authorized`).
+- **I5 — One allocation per enrollment.** Exactly one new `Position` output and
+  exactly one vesting output are created; the vesting output is at the
+  ContractsLibrary vesting script address and matches the campaign schedule.
+- **I6 — Close is owner-only and late.** Only the owner credential can close,
+  and only when the validity range is at/after `end`. The owner receives the
+  remaining reward budget and the campaign NFT.
+- **I7 — Unlock is participant-only and late.** Only the position's participant
+  can unlock, and only at/after `unlock_at`; the principal goes to the
+  participant.
+- **I8 — Pause.** `Settings.pause_protocol = true` blocks new enrollments. It
+  does not block claims or unlocks (users can always exit with what vested).
+- **I9 — No double satisfaction.** The campaign state and the position are
+  separate datum variants at the same script address, distinguished by their
+  `CampaignState` constructor; each redeemer only accepts its variant.
+- **I10 — Time sanity.** `end <= vest_start < vest_end < vest_recovery` and the
+  enrollment interval is strictly before `end` and `lock_until`.
+
+## 5. Threats and mitigations
+
+| Threat | Impact | Mitigation | Test |
+|---|---|---|---|
+| Fake campaign UTxO without the NFT | Drain a fake budget / confuse the dashboard | `Enroll`/`Close` require the campaign NFT in the input; the NFT is one-shot | `fail_enroll_without_nft`* |
+| Attacker changes the campaign config during enrollment | Redirect rewards or extend the campaign | `c2 == { ..c, allocated, participants }` full-record equality | `fail_enroll_wrong_*` |
+| Budget over-allocation | Campaign promises more than it holds | `allocated + reward_per_user <= budget` and exact state balance | `fail_enroll_budget_exhausted` |
+| Double allocation in one enrollment | Two rewards for one lock | `list.count` of position and vesting outputs == 1 | `fail_enroll_wrong_lock_amount` |
+| Wrong vesting terms | Reward unlocks to the wrong person/asset/time | Exact `VestingDatum` equality and exact reward amount | `fail_enroll_wrong_vesting_beneficiary` |
+| Unauthorized enrollment | Someone enrolls on behalf of a user | `is_authorized(user, signatories, withdrawals)` | `fail_enroll_without_user_signature` |
+| Enrollment after the deadline | Late users dilute the campaign | `is_entirely_before(validity_range, end)` and `lock_until` | `fail_enroll_after_end` |
+| Pause bypass | Enroll while the protocol is paused | Read the Settings reference input; require `!pause_protocol` | `fail_enroll_paused` |
+| Owner closes early | Participants lose the campaign window | `is_entirely_after(validity_range, end - 1)` | `fail_close_before_end` |
+| Non-owner closes | Budget theft | `is_authorized(owner, ...)` | `fail_close_wrong_owner` |
+| Participant unlocks early | Principal leaves before the lock | `is_entirely_after(validity_range, unlock_at - 1)` | `fail_unlock_before_time` |
+| Non-participant unlocks | Principal theft | `is_authorized(p.user, ...)` and user output check | `fail_unlock_wrong_user` |
+| Redeemer/datum confusion | Run `Unlock` on a campaign or `Enroll` on a position | `expect Campaign(c)` / `expect Position(p)` | `fail_enroll_with_position_datum` |
+| Settings spoofing | Attacker supplies a fake Settings UTxO | Settings policy + token name are compile-time parameters; the library reads the reference input by NFT | `fail_enroll_without_settings_reference`* |
+| NFT duplication | Two campaign states | Ledger uniqueness + state output must hold exactly one NFT | `fail_enroll_without_nft`* |
+| Min-ADA / rounding | Locked principal below the intended amount | `lovelace_of`/asset quantity `>= lock_amount`; exact reward quantities | `fail_enroll_wrong_lock_amount` |
+
+\* Covered by the campaign tests or by the scaffold's existing Settings tests;
+see `on-chain/validators/campaign.ak` and `on-chain/build/packages/.../settings/*.test.ak`.
+
+## 6. Test coverage
+
+`on-chain/validators/campaign.ak` ships 15 unit tests:
+
+- happy paths: `success_enroll`, `success_close`,
+  `success_close_after_allocations`, `success_unlock`;
+- negative: paused, no user signature, after end, budget exhausted, wrong lock
+  amount, wrong vesting beneficiary, wrong datum variant, close before end,
+  close wrong owner, unlock before time, unlock wrong user.
+
+`aiken check`: **22 checks, 0 errors, 0 warnings**. `just test` also runs the
+scaffold's devnet end-to-end test. The final preprod run records the tx hashes as
+evidence.
+
+## 7. Residual risks
+
+- **Owner discretion.** The owner chooses the campaign terms and can close after
+  `end`; participants rely on the terms being fair. The dashboard makes them
+  public before enrollment.
+- **Pause scope.** `pause_protocol` only blocks enrollments; claims/unlocks stay
+  open by design. A protocol that wants a full stop must use its own wrapper.
+- **Indexer trust.** The dashboard reads preprod through Demeter/Blockfrost; a
+  malicious indexer could display stale data, but the transactions are verified
+  on-chain.
+- **Pre-release dependencies.** `contracts-library-aiken v0.1.0` and
+  `@contracts-library/meshjs 0.2.0` are beta and unaudited. Versions are pinned;
+  the vesting/Settings risk is inherited.
+- **No formal verification.** The invariants are tested, not proven.
+- **Preprod only.** Not mainnet-ready; no audit.
+
+## 8. Out of scope
+
+- Mainnet deployment and economic parameters.
+- Pro-rata reward weighting by TVL (stretch).
+- Early-exit clawback of unvested rewards (stretch).
+- CIP-113 transferable campaign certificates (stretch).
+- Legal/regulatory characterization of the reward asset.

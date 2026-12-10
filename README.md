@@ -75,6 +75,10 @@ just frontend # dashboard against preprod (needs frontend/.env.local)
 
 ### Frontend hosting
 
+The dashboard **auto-detects the browser language** (English/Spanish), has an
+ES/EN toggle persisted in `localStorage`, localizes dates/numbers, and is
+**responsive** (mobile/tablet/desktop, iOS safe areas). No runtime dependencies.
+
 `npm run build` (in `frontend/`) produces `frontend/dist`, plain static
 HTML/CSS/JS. `vite.config.ts` uses `base: "./"` and the app fetches
 `./campaigns.json`, so the same `dist` works at the domain root (Vercel) and

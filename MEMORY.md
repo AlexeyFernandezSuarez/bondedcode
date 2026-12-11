@@ -58,3 +58,4 @@ Working memory across sessions. Max ~60 lines. No secrets.
 - Pitch: `docs/pitch/Traccion-Pitch-EN.pdf` · Notes: `docs/pitch/SPEAKER-NOTES-EN.md`
 - Deploy: `docs/DEPLOY.md` · Security: `docs/security/threat-model.md`
 - Submission checklist: `docs/submission-checklist.md`
+- Last session: `docs/memory/sessions/2026-12-10.md`

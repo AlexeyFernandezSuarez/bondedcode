@@ -6,9 +6,12 @@ once on `DEMO3` (enroll) and `DEMO4` (claim/unlock), then record.
 
 ## Before you hit record (5 minutes)
 
-- [ ] Demo server running: `just demo` (or `node server/demo.mjs`), then open
-      `http://localhost:4173/?demo=1&lang=en`
-      (`?demo=1` starts in demo mode, `?lang=en` pins English).
+- [ ] Demo server running: `node server/demo.mjs` **inside WSL** (on Windows,
+      `just demo` fails: the `node_modules` are Linux). Wait for
+      `Campaigns served: DEMO4, DEMO3, DEMO2` (≈2 min), then open
+      `http://localhost:4173/?lang=en`. With no CIP-30 wallet the page starts
+      **already in demo mode**; `?demo=1` forces it if you have one installed.
+- [ ] Or use the hosted Render URL (same behaviour, no local setup).
 - [ ] Browser at 100% zoom, 1920×1080 or 1440×900, bookmarks bar hidden
       (`Ctrl+Shift+B`), notifications off, only this tab open.
 - [ ] Test one full enroll and confirm the tx hash appears (then reload; the
@@ -16,6 +19,9 @@ once on `DEMO3` (enroll) and `DEMO4` (claim/unlock), then record.
 - [ ] Have `https://preprod.cardanoscan.io` ready in a second tab only if you
       plan to show it (optional, see 1:20).
 - [ ] Say the first line out loud once to check the mic level.
+- [ ] Record at 1080p / 30 fps. Confirmations take 30–60 s: plan to **speed up
+      the waiting 2–3x in the edit** or cut it, keeping the confirmed state and
+      the hash on screen.
 
 **Campaigns on screen**
 
@@ -101,7 +107,7 @@ confirmation.
 > transactions with their own hashes — the participant is never forced to choose
 > between rewards and principal.”
 
-## 2:20 – 2:38 · Honest failure
+## 2:20 – 2:38 · Guardrails, not surprises
 
 **Do:** scroll back to `DEMO3`. Hover **Claim** (disabled) so the tooltip shows,
 then point at the hint line with the vesting dates.
@@ -114,9 +120,8 @@ then point at the hint line with the vesting dates.
 
 ## 2:38 – 2:52 · The evidence
 
-**Do:** open the repo README and show the preprod table (campaign, create, enroll,
-claim, unlock, close hashes) and the test counts. Keep it to one screen; do not
-scroll fast.
+**Do:** open the repo README and show the preprod table (DEMO4/DEMO3/DEMO2
+hashes) and the test counts. Keep it to one screen; do not scroll fast.
 
 **Say:**
 > “The full lifecycle is public: create, enroll, claim, unlock, close. The
@@ -187,6 +192,15 @@ scroll fast.
 | Provider rate limit (429) | The server retries with backoff; the step shows a retry note. Say: “the demo retries transient provider errors”. If it fails, cut and re-record from 0:52. |
 | Cold start (hosted URL) | Open the URL before recording and leave the tab loaded. |
 | Wrong campaign state | Reload once: the dashboard re-reads the chain. |
+
+## Optional extra (15 s)
+
+If you want one more business shot, open the **For protocols** page
+(`http://localhost:4173/#protocols`) and hold on the pricing card and the fee
+calculator:
+
+> “The fee is two percent of the budget the protocol already spends, and the
+> report is public. That is the product.”
 
 ## After recording
 

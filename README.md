@@ -16,6 +16,15 @@ recovers the unallocated budget.
 The dashboard attributes **TVL, rewards allocated, vested and claimed** to each
 campaign, on-chain and publicly.
 
+## Live demo
+
+<!-- HOSTED_DEMO_URL: replace the placeholder with the Render URL before submitting. -->
+**Hosted demo:** _pending deployment_ (`docs/DEPLOY.md`). With no CIP-30 wallet
+installed it **starts in demo mode**: no wallet, no extension, no setup.
+
+**Local, one command:** `node server/demo.mjs` → <http://localhost:4173> (run it
+inside WSL on Windows; see the notes below).
+
 ## Why this exists
 
 Cardano's DeFi audit (AlphaGrowth, September 2026) scores the ecosystem
@@ -122,10 +131,10 @@ CIP-30 wallet. `server/demo.mjs` signs `enroll` / `claim` / `unlock` with a
 
 #### Recommended: hosted demo
 
-Open the URL from the submission form. With no CIP-30 wallet installed the
-dashboard **starts in demo mode automatically**; otherwise press **“Try it — no
-wallet needed”** (“Probar en modo demo”). Then **Enroll** on `DEMO3`. No
-extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
+Open the **Live demo** URL (top of this README or the submission form). With no
+CIP-30 wallet installed the dashboard **starts in demo mode automatically**;
+otherwise press **“Try it — no wallet needed”** (“Probar en modo demo”). Then
+**Enroll** on `DEMO3`. No extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
 
 `docs/DEPLOY.md` has the full recipe (Render Blueprint, Railway or plain
 Docker), the exact environment variables and the security notes.

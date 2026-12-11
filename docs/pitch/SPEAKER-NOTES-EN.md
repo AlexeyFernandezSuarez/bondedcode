@@ -74,9 +74,10 @@ close.
    validator's reason.
 
 **If the demo fails** (cold start, provider down): stay on slide 5, use the
-screenshot, and read the hashes: DEMO3 enroll `b17b499a…`, DEMO2 claim
-`ced557b0…`, unlock `0a9f6ecc…`, CAMP3 full lifecycle in the README. Say: “the
-transactions are public; we can verify them together after the call.”
+screenshot, and read the hashes: DEMO4 create `6f0c267c…`, enroll `ff1b77b2…`;
+DEMO3 enroll `b17b499a…`; DEMO2 claim `ced557b0…`, unlock `0a9f6ecc…`; CAMP3
+full lifecycle in the README. Say: “the transactions are public; we can verify
+them together after the call.”
 
 ## 12:30 — Slide 6 · Defensibility
 

@@ -68,7 +68,7 @@ asignado, vestido y reclamado."
 - "La pausa frena nuevos enrollments, pero nunca encierra a los usuarios."
 
 ### 3:10–3:30 — Cierre
-- "32 tests propios, 39 checks de Aiken, e2e en devnet, preprod con tx públicas.
+- "34 tests propios, 41 checks de Aiken, e2e en devnet, preprod con tx públicas.
   ContractsLibrary reutilizado: vesting y Settings. El negocio: 2% del budget +
   SaaS de analytics. El gap: la auditoría pide este motor y no existe en
   Cardano."

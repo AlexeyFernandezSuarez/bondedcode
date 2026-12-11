@@ -16,6 +16,11 @@ recovers the unallocated budget.
 The dashboard attributes **TVL, rewards allocated, vested and claimed** to each
 campaign, on-chain and publicly.
 
+A wallet can enroll more than once: every enrollment is a **position** with its
+own lock and vesting, and the campaign counter counts positions, not unique
+wallets. Per-user uniqueness is deliberately not enforced on-chain — the
+position is the accounting unit.
+
 ## Live demo
 
 <!-- HOSTED_DEMO_URL: replace the placeholder with the Render URL before submitting. -->
@@ -88,10 +93,10 @@ just frontend # dashboard against preprod (needs frontend/.env.local)
    open `http://localhost:4173`.
 2. With no CIP-30 wallet installed, the demo **starts in demo mode by itself**;
    otherwise click **Try it — no wallet needed**.
-3. `DEMO3` is **open**: press **Enroll**. The timeline shows build → sign →
+3. The open campaign: press **Enroll**. The timeline shows build → sign →
    submit → confirm and ends with the tx hash on Cardanoscan; the numbers
-   refresh from the chain.
-4. `DEMO4` is closed and vested: **Claim** and **Unlock** succeed there
+   refresh from the chain (one more position, more TVL, more allocated).
+4. `DEMO5` is closed and vested: **Claim** and **Unlock** succeed there
    (two positions, so there is one for the video and one for a judge).
 5. Every card states its state and dates. Actions that cannot run **yet**
    (enrollment closed, nothing vested, still locked) are disabled and say
@@ -134,7 +139,7 @@ CIP-30 wallet. `server/demo.mjs` signs `enroll` / `claim` / `unlock` with a
 Open the **Live demo** URL (top of this README or the submission form). With no
 CIP-30 wallet installed the dashboard **starts in demo mode automatically**;
 otherwise press **“Try it — no wallet needed”** (“Probar en modo demo”). Then
-**Enroll** on `DEMO3`. No extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
+**Enroll** on `DEMO6`. No extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
 
 `docs/DEPLOY.md` has the full recipe (Render Blueprint, Railway or plain
 Docker), the exact environment variables and the security notes.
@@ -218,12 +223,12 @@ the repo.
 
 #### Notes
 
-- The demo server serves the **3 most recent** campaigns in
+- The demo server serves the **2 most recent** campaigns in
   `off-chain/campaigns.json` (`DEMO_CAMPAIGNS` changes the count) and
   `just demo` syncs the same list to the frontend. The committed set is built
-  so every action can be exercised: `DEMO3` is **open for enrollment until
-  2026-12-15 19:46 UTC**, `DEMO4` is closed with **two vested positions** for
-  Claim and Unlock, and `DEMO2` keeps the claim/unlock history.
+  so every action can be exercised: `DEMO6` is **open for enrollment until
+  2026-12-15 19:45 UTC** and `DEMO5` is closed with **two vested positions** for
+  Claim and Unlock.
 - Each card shows its real state (`Enrollment open` / `Enrollment closed`) and
   the exact dates; an action that is not available yet is disabled with the
   date it opens, and a failing transaction stops at the real step with the
@@ -276,13 +281,13 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | Network | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign script address | `addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a` |
-| Vested demo campaign (DEMO4) | `8d9e0dd628f5be474e476c879a4347d9a3d50e6b407575b6ad2b085444454d4f34` |
-| DEMO4 create tx | `6f0c267c5f7a0a37090f3879780c6fa5890db9e756637527e70455acb6d1fdd7` |
-| DEMO4 enroll txs | `ff1b77b2955f98d4838208d74bb5a1102b6fa4396c2d3b29bad1818c5ed07e15`, `073869ab9fa9d0cb2324bdb4fad8b02da78655b3546b2da54757ff846f4466fb` |
-| Open campaign (DEMO3) | `e662ab11c48e628895606dc2618cf15f4ba0180c6f43cfddffcac06b44454d4f33` |
-| DEMO3 create tx | `827458f386e6e73d4ff3539b92564cb064759accfbcecabb4b10b77715f2d368` |
-| DEMO3 enroll tx | `b17b499ac0665e343133de555cd7759e7935d2664a5df207859481bba2e0f00c` |
+| Campaign script address | `addr_test1wp45pun9a2yyzz3jzt3dmy6ss4lh7vmryc5auxzjmn58x8c2m03s9` |
+| Vested demo campaign (DEMO5) | `f080c85c2aeed2220244a07336b5f2db9392bad4da009697fc69294044454d4f35` |
+| DEMO5 create tx | `c7ce7ddcae8489320bab6102762cc035899f525df260fb364f81b8008ba08c80` |
+| DEMO5 enroll txs | `2f329934504f5e6a9c33eabc2a08432907b31cf814baa3fc2f1518635d5b00f7`, `334cbde057c35a33cbada4a39cb6089a9e1ad11758fc0c18a2e94fce94345686` |
+| Open campaign (DEMO6) | `771b2e21dcb8a9fee50ceea383b5fb4eceed54057e0e2ea3106e7d4d44454d4f36` |
+| DEMO6 create tx | `b9c78360807a5a899611bcedb8aa2897095d864c8d3890de51a3a81a9a632b2e` |
+| DEMO6 enroll tx | `b7b1deed0c2c76336bd7161119a1e8ec7a0d789cc9907e31397cfd4105d9d52c` |
 | Recently closed campaign (DEMO2) | `3d647ea3e1d1748c98859c8d312701d4c357564ed9cdf0c81b62516244454d4f32` |
 | DEMO2 create tx | `8819b44bd5cbbdabc64436d201c7b00f0005b564efbdd4c99c3efcf78cd436f9` |
 | DEMO2 enroll tx | `fd5775c54e5754f08c6df24c72e5505fc28581a9ca93f6d61f7c8ababc7700e5` |
@@ -300,8 +305,8 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | CAMP3 close tx | `5034a78421e25459cff8398d373c359fa7db080ebc39ada6fc861bdef51d1e84` |
 
 The CAMP3 lifecycle is the end-to-end evidence (create → enroll → claim →
-unlock → close); the DEMO4/DEMO3/DEMO2 set gives the dashboard three live
-states: vested, open, and closed with history. The Settings instance above is the
+unlock → close); the DEMO6/DEMO5 set gives the dashboard two live states:
+open for enrollment, and vested for claim/unlock. The Settings instance above is the
 ContractsLibrary instance the campaign reads for `pause_protocol`.
 
 The final commit is the one submitted to the hackathon, so this table is
@@ -348,9 +353,19 @@ Core invariants:
 `Settings.pause_protocol` blocks new enrollments. Claims and unlocks remain
 available while paused, so users can always exit with what they have vested.
 
+Two deliberate limits:
+
+- **Permissionless campaign creation.** There is no factory or on-chain
+  allowlist: anyone can deploy a campaign with their own NFT and terms. The
+  dashboard shows a **curated list** (`frontend/public/campaigns.json`, synced
+  from `off-chain/campaigns.json`) and every card prints the campaign address and
+  NFT so a user can verify it. A factory/allowlist is roadmap.
+- **No per-user uniqueness.** Each enrollment is a position; the counter counts
+  positions, not unique wallets.
+
 ## Tests
 
-- `on-chain/validators/campaign.ak`: **32 unit tests** (4 happy paths, 28
+- `on-chain/validators/campaign.ak`: **34 unit tests** (4 happy paths, 30
   negatives). Each attack in the threat model maps to at least one test:
 
   | Attack | Tests |
@@ -371,10 +386,12 @@ available while paused, so users can always exit with what they have vested.
   | Short-changed unlock | `fail_unlock_partial_principal`, `fail_unlock_wrong_asset` |
   | Zero-value campaign | `fail_enroll_zero_reward` |
   | Wrong principal | `fail_enroll_wrong_lock_amount` |
+  | Campaign ADA drained on enroll | `fail_enroll_drains_campaign_ada` |
+  | Campaign ADA left behind on close | `fail_close_drains_campaign_ada` |
   | Datum confusion | `fail_enroll_with_position_datum` |
 - `on-chain/validators/giftcard.ak`: the scaffold's 7 tests (kept for the
   devnet end-to-end path).
-- `aiken check`: 39 checks, 0 errors, 0 warnings.
+- `aiken check`: 41 checks, 0 errors, 0 warnings.
 - `just test` includes the Yaci devnet end-to-end test.
 
 Run the security gate:

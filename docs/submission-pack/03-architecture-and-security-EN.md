@@ -169,11 +169,11 @@ vest_recovery`, and enrollment must finish before `end` and `lock_until`.
 
 ## 7. Tests and evidence
 
-- `on-chain/validators/campaign.ak`: **32 tests** (happy: enroll, close, close
+- `on-chain/validators/campaign.ak`: **34 tests** (happy: enroll, close, close
   after allocations, unlock; negative: paused, no signature, after `end`, budget
   exhausted, wrong lock, wrong vesting beneficiary, wrong datum variant, close
   before `end`, close wrong owner, unlock before time, unlock wrong user).
-- `aiken check`: **39 checks, 0 errors, 0 warnings**.
+- `aiken check`: **41 checks, 0 errors, 0 warnings**.
 - `just test`: includes the scaffold's devnet end-to-end test.
 - Preprod evidence: see the README table (filled after the final run).
 
@@ -184,7 +184,7 @@ vest_recovery`, and enrollment must finish before `end` and `lock_until`.
 | Network | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign script address | `addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a` |
+| Campaign script address | `addr_test1wp45pun9a2yyzz3jzt3dmy6ss4lh7vmryc5auxzjmn58x8c2m03s9` |
 | Active campaign (DEMO) | `378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c44454d4f` |
 | DEMO create / enroll tx | `69f695ae…04b8` / `ec07dd6c…2104` |
 | Reward token (TIDE) policy | `28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf` |

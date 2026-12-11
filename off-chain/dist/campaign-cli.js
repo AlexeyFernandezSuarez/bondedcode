@@ -167,7 +167,7 @@ async function create() {
     console.log(`campaign id: ${scripts.policyId}${scripts.tokenNameHex}`);
     console.log(`campaign address: ${scripts.campaignAddress}`);
     console.log(`reward: ${rewardPerUser} per user, budget ${budget}`);
-    console.log(`lock ${lockAmount} lovelace until ${new Date(lockUntil).toISOString()}`);
+    console.log(`lock ${lockAmount} ${lockName || "ADA"} until ${new Date(lockUntil).toISOString()}`);
     console.log(`vest ${new Date(vestStart).toISOString()} -> ${new Date(vestEnd).toISOString()}`);
     console.log(`saved to ${FILE}`);
 }

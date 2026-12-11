@@ -424,8 +424,8 @@
         <strong>cardano-init</strong> and <strong>ContractsLibrary</strong>.
       </p>
       <div class="grid-3" style="margin-top: 8mm">
-        <div class="stat"><strong>3</strong><span>live campaigns on preprod</span></div>
-        <div class="stat"><strong>27</strong><span>validator tests · 39 Aiken checks</span></div>
+        <div class="stat"><strong>2</strong><span>live campaigns on preprod</span></div>
+        <div class="stat"><strong>34</strong><span>validator tests · 41 Aiken checks</span></div>
         <div class="stat"><strong>0</strong><span>campaign engines on Cardano before this</span></div>
       </div>
       <div class="foot">
@@ -537,7 +537,7 @@
         <div class="stack">
           <div class="card"><h3>No wallet needed</h3><p>The demo server signs test transactions; judges click and watch the timeline.</p></div>
           <div class="card"><h3>Real transactions</h3><p>Create, enroll, claim, unlock and close are on preprod with public hashes.</p></div>
-          <div class="card"><h3>Three states</h3><p>One campaign open, one closed with a claim and an unlock on record, one fully vested.</p></div>
+          <div class="card"><h3>Two live states</h3><p>One campaign open for enrollment and one vested for claim and unlock.</p></div>
         </div>
       </div>
       <div class="foot"><span>Every number on the dashboard is read from preprod</span><span>5 / 13</span></div>
@@ -593,7 +593,7 @@
           <div class="card" style="margin-top: 5mm">
             <h3>Evidence</h3>
             <p>
-              39 Aiken checks, 32 campaign validator tests (happy paths and
+              41 Aiken checks, 34 campaign validator tests (happy paths and
               negatives), off-chain tests, and the cardano-init devnet
               end-to-end suite (10/10).
             </p>
@@ -715,7 +715,7 @@
       <div class="grid-2">
         <div>
           <ul class="tight">
-            <li><strong>Preprod:</strong> ContractsLibrary Settings deployed, TIDE and LOCK minted, three campaigns with open, closed and fully vested states.</li>
+            <li><strong>Preprod:</strong> ContractsLibrary Settings deployed, TIDE and LOCK minted, two campaigns: one open and one vested.</li>
             <li><strong>Full lifecycle:</strong> create → enroll → claim → unlock → close, each with a public transaction hash in the README.</li>
             <li><strong>Reproducible:</strong> <code>just build</code> and <code>just test</code> from a clean clone, including the devnet end-to-end suite.</li>
           </ul>
@@ -727,7 +727,7 @@
               <tr><td>Aiken checks</td><td><strong>22 / 0 warnings</strong></td></tr>
               <tr><td>Campaign validator tests</td><td><strong>15</strong></td></tr>
               <tr><td>Off-chain tests + devnet e2e</td><td><strong>9 + 10/10</strong></td></tr>
-              <tr><td>Live campaigns (preprod)</td><td><strong>3</strong></td></tr>
+              <tr><td>Live campaigns (preprod)</td><td><strong>2</strong></td></tr>
               <tr><td>Frontend</td><td><strong>one command + hosted demo</strong></td></tr>
             </table>
           </div>

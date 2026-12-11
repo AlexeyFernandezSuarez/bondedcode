@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 
 const file = "off-chain/campaigns.json";
-const limit = Number(process.env.DEMO_CAMPAIGNS ?? "3");
+const limit = Number(process.env.DEMO_CAMPAIGNS ?? "2");
 const all = JSON.parse(readFileSync(file, "utf8"));
 const list = (Array.isArray(all) ? all : [all]).filter(Boolean).slice(-limit).reverse();
 if (list.length === 0) {

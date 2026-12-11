@@ -1,14 +1,14 @@
 [
   {
     "network": "preprod",
-    "tokenName": "DEMO4",
-    "tokenNameHex": "44454d4f34",
+    "tokenName": "DEMO6",
+    "tokenNameHex": "44454d4f36",
     "seed": {
-      "txHash": "0a9f6eccf6cecaa8a7d795616e56440d15a08b33df6a9a1bedf5fcca3e206fc6",
+      "txHash": "10ece39d3d8b698f3c4f31142d6132053d3b584e336e4708a38a646f1b9abe15",
       "outputIndex": 0
     },
-    "policyId": "8d9e0dd628f5be474e476c879a4347d9a3d50e6b407575b6ad2b0854",
-    "campaignAddress": "addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a",
+    "policyId": "771b2e21dcb8a9fee50ceea383b5fb4eceed54057e0e2ea3106e7d4d",
+    "campaignAddress": "addr_test1wp45pun9a2yyzz3jzt3dmy6ss4lh7vmryc5auxzjmn58x8c2m03s9",
     "settings": {
       "policyId": "cb2986e41174237395f3c2c4a41f4fafb2650b83a1585ea72bca79cb",
       "tokenName": "73657474696e6773",
@@ -21,28 +21,28 @@
     "rewardPerUser": "100",
     "budget": "10000",
     "lockAmount": "50",
-    "lockUntil": 1796961487000,
-    "vestStart": 1796961487000,
-    "vestEnd": 1796968687000,
-    "vestRecovery": 1796975887000,
-    "end": 1796961487000,
+    "lockUntil": 1797363931000,
+    "vestStart": 1797363931000,
+    "vestEnd": 1797371131000,
+    "vestRecovery": 1797378331000,
+    "end": 1797363931000,
     "owner": {
       "kind": "key",
       "hash": "455946880a253667533dc60d3be9816b27050182d8fba73d727776c5"
     },
     "ownerAddress": "addr_test1qpz4j35gpgjnve6n8hrq6wlfs94jwpgpstv0hfeawfmhd3dwr57f29aapfq0d55m9p6cnzp900rx265mjr2zfzsqqukqkpfgv3",
-    "createdAt": 1796959741205
+    "createdAt": 1796996473868
   },
   {
     "network": "preprod",
-    "tokenName": "DEMO3",
-    "tokenNameHex": "44454d4f33",
+    "tokenName": "DEMO5",
+    "tokenNameHex": "44454d4f35",
     "seed": {
-      "txHash": "5034a78421e25459cff8398d373c359fa7db080ebc39ada6fc861bdef51d1e84",
+      "txHash": "b5b424d31fe8c4becf072ac945b51d478c32e7883f1d83e137f5d85697544583",
       "outputIndex": 0
     },
-    "policyId": "e662ab11c48e628895606dc2618cf15f4ba0180c6f43cfddffcac06b",
-    "campaignAddress": "addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a",
+    "policyId": "f080c85c2aeed2220244a07336b5f2db9392bad4da009697fc692940",
+    "campaignAddress": "addr_test1wp45pun9a2yyzz3jzt3dmy6ss4lh7vmryc5auxzjmn58x8c2m03s9",
     "settings": {
       "policyId": "cb2986e41174237395f3c2c4a41f4fafb2650b83a1585ea72bca79cb",
       "tokenName": "73657474696e6773",
@@ -55,50 +55,16 @@
     "rewardPerUser": "100",
     "budget": "10000",
     "lockAmount": "50",
-    "lockUntil": 1797363995000,
-    "vestStart": 1797363995000,
-    "vestEnd": 1797371195000,
-    "vestRecovery": 1797378395000,
-    "end": 1797363995000,
+    "lockUntil": 1796996840000,
+    "vestStart": 1796996840000,
+    "vestEnd": 1797004040000,
+    "vestRecovery": 1797011240000,
+    "end": 1796996840000,
     "owner": {
       "kind": "key",
       "hash": "455946880a253667533dc60d3be9816b27050182d8fba73d727776c5"
     },
     "ownerAddress": "addr_test1qpz4j35gpgjnve6n8hrq6wlfs94jwpgpstv0hfeawfmhd3dwr57f29aapfq0d55m9p6cnzp900rx265mjr2zfzsqqukqkpfgv3",
-    "createdAt": 1796931679000
-  },
-  {
-    "network": "preprod",
-    "tokenName": "DEMO2",
-    "tokenNameHex": "44454d4f32",
-    "seed": {
-      "txHash": "eff1c6dffe394d0da179bb64a5f910e02348516c542dc02e7386ff7fc7d3379d",
-      "outputIndex": 0
-    },
-    "policyId": "3d647ea3e1d1748c98859c8d312701d4c357564ed9cdf0c81b625162",
-    "campaignAddress": "addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a",
-    "settings": {
-      "policyId": "cb2986e41174237395f3c2c4a41f4fafb2650b83a1585ea72bca79cb",
-      "tokenName": "73657474696e6773",
-      "address": "addr_test1wr9jnphyz96zxuu470pvffqlf7hmyegtsws4sh489098njchvfxu2"
-    },
-    "rewardPolicy": "28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf",
-    "rewardNameHex": "54494445",
-    "lockPolicy": "483126afd0064c940833bf272e336cb5a1bff2d439c47864dad77a03",
-    "lockNameHex": "4c4f434b",
-    "rewardPerUser": "100",
-    "budget": "10000",
-    "lockAmount": "50",
-    "lockUntil": 1796933508000,
-    "vestStart": 1796933508000,
-    "vestEnd": 1796937108000,
-    "vestRecovery": 1796940708000,
-    "end": 1796933508000,
-    "owner": {
-      "kind": "key",
-      "hash": "455946880a253667533dc60d3be9816b27050182d8fba73d727776c5"
-    },
-    "ownerAddress": "addr_test1qpz4j35gpgjnve6n8hrq6wlfs94jwpgpstv0hfeawfmhd3dwr57f29aapfq0d55m9p6cnzp900rx265mjr2zfzsqqukqkpfgv3",
-    "createdAt": 1796926359918
+    "createdAt": 1796996155998
   }
 ]

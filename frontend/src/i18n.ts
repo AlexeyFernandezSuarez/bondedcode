@@ -79,7 +79,7 @@ const en = {
   "hero.step3": "Claim & verify",
   "hero.step3.text":
     "Rewards vest linearly. The dashboard reads the chain: allocated, vested, claimed and cost per TVL.",
-  "stats.participants": "Participants",
+  "stats.participants": "Positions opened",
   "stats.tvl": "TVL attributed",
   "stats.allocated": "Rewards allocated",
   "verify.campaign": "Campaign address",
@@ -111,8 +111,8 @@ const en = {
   "campaign.none": "No campaigns loaded",
   "campaign.noneHint":
     "Create a campaign with the CLI and copy off-chain/campaigns.json to frontend/public/campaigns.json.",
-  "campaign.participants": "{n} participants",
-  "campaign.participantOne": "1 participant",
+  "campaign.participants": "{n} positions",
+  "campaign.participantOne": "1 position",
   "campaign.open": "Enrollment open",
   "campaign.closed": "Enrollment closed",
   "campaign.lock": "Lock",
@@ -252,7 +252,7 @@ const es: Record<MessageKey, string> = {
   "hero.step3": "Reclamar y verificar",
   "hero.step3.text":
     "La recompensa viste linealmente. El dashboard lee la cadena: asignado, vestido, reclamado y costo por TVL.",
-  "stats.participants": "Participantes",
+  "stats.participants": "Posiciones abiertas",
   "stats.tvl": "TVL atribuido",
   "stats.allocated": "Recompensas asignadas",
   "verify.campaign": "Dirección de campaña",
@@ -284,8 +284,8 @@ const es: Record<MessageKey, string> = {
   "campaign.none": "Sin campañas cargadas",
   "campaign.noneHint":
     "Generá una campaña con el CLI y copiá off-chain/campaigns.json a frontend/public/campaigns.json.",
-  "campaign.participants": "{n} participantes",
-  "campaign.participantOne": "1 participante",
+  "campaign.participants": "{n} posiciones",
+  "campaign.participantOne": "1 posición",
   "campaign.open": "Inscripción abierta",
   "campaign.closed": "Inscripción cerrada",
   "campaign.lock": "Lock",

@@ -17,7 +17,7 @@ use aiken/interval.{after, between, is_entirely_after, is_entirely_before}
 use cardano/address.{
   Address, Credential, VerificationKey, from_script, from_verification_key,
 }
-use cardano/assets.{AssetName, Assets, PolicyId, add, from_lovelace}
+use cardano/assets.{AssetName, Assets, PolicyId, add, from_lovelace, lovelace_of}
 use cardano/transaction.{
   InlineDatum, Input, NoDatum, Output, OutputReference, Transaction, placeholder,
 }
@@ -194,9 +194,12 @@ pub fn validate(
         quantity_of(self_input.output.value, c.nft_policy, c.nft_name) == 1,
         quantity_of(self_input.output.value, c.reward_policy, c.reward_name) >= c.reward_per_user,
         // The state output preserves the config, updates counters, and holds
-        // exactly the unallocated budget.
+        // exactly the unallocated budget. It also keeps at least the ADA it
+        // had: the ledger balances the transaction, so without this check an
+        // enrollment could route the campaign's min-ADA to the caller.
         state_output.address == self_input.output.address,
         quantity_of(state_output.value, c.nft_policy, c.nft_name) == 1,
+        lovelace_of(state_output.value) >= lovelace_of(self_input.output.value),
         quantity_of(state_output.value, c.reward_policy, c.reward_name) == c.budget - (
           c.allocated + c.reward_per_user
         ),
@@ -228,7 +231,9 @@ pub fn validate(
           output.value,
           c.nft_policy,
           c.nft_name,
-        ) == 1 && quantity_of(output.value, c.reward_policy, c.reward_name) == remaining
+        ) == 1 && quantity_of(output.value, c.reward_policy, c.reward_name) == remaining && lovelace_of(
+          output.value,
+        ) >= lovelace_of(self_input.output.value)
       }
       expect Some(_) = list.find(outputs, is_owner_output)
 
@@ -1029,6 +1034,55 @@ test fail_enroll_duplicate_campaign_nft() fail {
     Transaction {
       ..enroll_tx_with(c),
       outputs: [state_two_nfts, position_output(p), vesting_output(v, c)],
+    },
+  )
+}
+
+// ---- ADA conservation
+
+// An enrollment cannot route the campaign state's ADA to the caller: the new
+// state must keep at least the lovelace the old one had.
+test fail_enroll_drains_campaign_ada() fail {
+  let c = campaign_datum()
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+  }
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  let state_less_ada = Output {
+    address: from_script(campaign_script),
+    value: from_lovelace(1_500_000)
+      |> add(c.nft_policy, c.nft_name, 1)
+      |> add(c.reward_policy, c.reward_name, c.budget - (c.allocated + c.reward_per_user)),
+    datum: InlineDatum(campaign_state_data(c2)),
+    reference_script: None,
+  }
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [state_less_ada, position_output(p), vesting_output(v, c)],
+    },
+  )
+}
+
+// Closing cannot leave the campaign's ADA behind in a smaller owner output.
+test fail_close_drains_campaign_ada() fail {
+  let c = CampaignDatum { ..campaign_datum(), allocated: 300, participants: 3 }
+  let owner_output = Output {
+    address: from_verification_key(owner_key),
+    value: from_lovelace(1_500_000)
+      |> add(c.nft_policy, c.nft_name, 1)
+      |> add(c.reward_policy, c.reward_name, c.budget - c.allocated),
+    datum: NoDatum,
+    reference_script: None,
+  }
+  run_close_with(
+    c,
+    Transaction {
+      ..close_tx_with(c),
+      outputs: [owner_output],
     },
   )
 }

@@ -5,9 +5,10 @@ Working memory across sessions. Max ~60 lines. No secrets.
 ## Current state
 - Product: **Tracción**, vested incentive campaign engine on Cardano. Repo name
   `bondedcode` is historical and organizer-approved.
-- Preprod: `DEMO3` open (until 2026-12-15 19:46 UTC), `DEMO4` closed with two
-  vested positions for Claim/Unlock (one for the video, one for a judge),
-  `DEMO2` keeps the claim/unlock history. Settings instance live.
+- Preprod: `DEMO6` open (until 2026-12-15 19:45 UTC), `DEMO5` closed with two
+  vested positions for Claim/Unlock (one for the video, one for a judge).
+  Script address `addr_test1wp45pun9…` (new hash after the ADA fix). Settings
+  instance live.
 - Demo server `:4173` (server-side signer, no extension) and Vite dev `:5173`
   (optional CIP-30 path). Demo auto-starts when no wallet is installed.
 - Submission pack, pitch deck (13 slides) and video shot list are in the repo.
@@ -18,8 +19,8 @@ Working memory across sessions. Max ~60 lines. No secrets.
   engines) — differentiation and judge alignment.
 - 2026-12-10 — Demo signs with a preprod wallet on the server — judges must not
   install extensions; the mnemonic never reaches the browser.
-- 2026-12-10 — Dashboard shows the 3 most recent campaigns (open, vested,
-  closed) — every action can be demonstrated live.
+- 2026-12-10 — Dashboard shows the 2 most recent campaigns (open and vested)
+  — every action can be demonstrated live.
 - 2026-12-11 — Actions are disabled with the date they open — no guaranteed
   errors, honest UI.
 - 2026-12-11 — Hosted build compiles with **no** `VITE_*` key; the browser reads
@@ -44,6 +45,9 @@ Working memory across sessions. Max ~60 lines. No secrets.
   The proxy runs inside WSL: run the demo server in WSL too, not on Windows
   (WSL cannot reach the Windows `localhost`).
 - Never tell judges to install a wallet: the demo path requires zero setup.
+- A validator change changes the script hash **and the campaign address**:
+  campaigns created before the change are no longer served. Create one final
+  batch after the last validator edit (this is why `DEMO5`/`DEMO6` exist).
 - The organizers **fork the repo at the deadline** (2026-12-13 18:00 UTC). Push
   the final commit and tag before that; no changes are accepted after.
 - Demeter hackathon credits: `console.demeter.run/hackathon/devx-2026`, code

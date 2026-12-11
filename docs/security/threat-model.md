@@ -99,10 +99,12 @@ Every attack in this table has a named negative test in
 | Position hijack | Claim a position that is not yours / not this campaign | `p == expected_position(c, user)` | `fail_enroll_position_for_another_user`, `fail_enroll_position_wrong_campaign_nft` |
 | Zero-value campaign | Campaign that can never pay | `reward_per_user > 0` and `lock_amount > 0` | `fail_enroll_zero_reward` |
 | Min-ADA / rounding | Locked principal below the intended amount | Exact asset quantities and `>= lock_amount` | `fail_enroll_wrong_lock_amount` |
+| Campaign ADA drained on enrollment | The caller routes the campaign's min-ADA to their change | The state output keeps at least the input's lovelace | `fail_enroll_drains_campaign_ada` |
+| Campaign ADA left behind on close | The owner output takes less lovelace than the state held | The owner output keeps at least the input's lovelace | `fail_close_drains_campaign_ada` |
 
 ## 6. Test coverage
 
-`on-chain/validators/campaign.ak` ships 32 unit tests: 4 happy paths and 28
+`on-chain/validators/campaign.ak` ships 34 unit tests: 4 happy paths and 30
 negatives, at least one per attack in section 5.
 
 | Attack (section 5) | Invariant | Tests |
@@ -120,7 +122,7 @@ negatives, at least one per attack in section 5.
 | Wrong principal | the position locks exactly the campaign's amount | `fail_enroll_wrong_lock_amount` |
 | Datum confusion | a position datum cannot be spent as campaign state | `fail_enroll_with_position_datum` |
 
-`aiken check`: **39 checks, 0 errors, 0 warnings**. `just test` also runs the
+`aiken check`: **41 checks, 0 errors, 0 warnings**. `just test` also runs the
 scaffold's devnet end-to-end test. The final preprod run records the tx hashes as
 evidence.
 
@@ -137,6 +139,14 @@ evidence.
 - **Pre-release dependencies.** `contracts-library-aiken v0.1.0` and
   `@contracts-library/meshjs 0.2.0` are beta and unaudited. Versions are pinned;
   the vesting/Settings risk is inherited.
+- **Permissionless campaign creation.** There is no factory or on-chain
+  allowlist: anyone can deploy a campaign with their own NFT and terms. The
+  dashboard mitigates it with a curated list and an on-chain verify line
+  (campaign address + NFT) on every card, but a user can still interact with a
+  campaign outside the list. A factory/allowlist is roadmap.
+- **No per-user uniqueness.** A wallet can enroll more than once; each
+  enrollment is a position and the `participants` counter counts positions, not
+  unique users. This is deliberate: the position is the accounting unit.
 - **No formal verification.** The invariants are tested, not proven.
 - **Preprod only.** Not mainnet-ready; no audit.
 

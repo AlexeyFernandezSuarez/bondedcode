@@ -452,13 +452,13 @@ balance</td>
 tests.</p>
 <h2 id="tests-and-evidence">7. Tests and evidence</h2>
 <ul>
-<li><code>on-chain/validators/campaign.ak</code>: <strong>32
+<li><code>on-chain/validators/campaign.ak</code>: <strong>34
 tests</strong> (happy: enroll, close, close after allocations, unlock;
 negative: paused, no signature, after <code>end</code>, budget
 exhausted, wrong lock, wrong vesting beneficiary, wrong datum variant,
 close before <code>end</code>, close wrong owner, unlock before time,
 unlock wrong user).</li>
-<li><code>aiken check</code>: <strong>39 checks, 0 errors, 0
+<li><code>aiken check</code>: <strong>41 checks, 0 errors, 0
 warnings</strong>.</li>
 <li><code>just test</code>: includes the scaffold’s devnet end-to-end
 test.</li>
@@ -492,7 +492,7 @@ run).</li>
 </tr>
 <tr>
 <td>Campaign script address</td>
-<td><code>addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a</code></td>
+<td><code>addr_test1wp45pun9a2yyzz3jzt3dmy6ss4lh7vmryc5auxzjmn58x8c2m03s9</code></td>
 </tr>
 <tr>
 <td>Active campaign (DEMO)</td>
@@ -922,7 +922,7 @@ paused state).</li>
 </ul>
 <h3 id="close-1">3:10–3:30 — Close</h3>
 <ul>
-<li>“32 own tests, 39 Aiken checks, devnet e2e, preprod with public txs.
+<li>“34 own tests, 41 Aiken checks, devnet e2e, preprod with public txs.
 ContractsLibrary reused: vesting and Settings. Business: 2% of budget +
 analytics SaaS. The gap: the audit asks for this engine and it does not
 exist on Cardano.”</li>
@@ -1074,8 +1074,8 @@ Argentina).</p>
 <code>.env</code>.</label></li>
 <li><label><input type="checkbox" checked></input>Validador
 <code>campaign.ak</code> + <code>test_token.ak</code>.</label></li>
-<li><label><input type="checkbox" checked></input>32 tests propios;
-<code>aiken check</code> 39 checks, 0 errores, 0 warnings.</label></li>
+<li><label><input type="checkbox" checked></input>34 tests propios;
+<code>aiken check</code> 41 checks, 0 errores, 0 warnings.</label></li>
 <li><label><input type="checkbox" checked></input>Off-chain
 <code>campaign.ts</code> + <code>campaign-cli.ts</code>; typecheck/build
 verdes.</label></li>
@@ -1169,8 +1169,8 @@ archivos del pack anterior.</label></li>
 <ul class="task-list">
 <li><label><input type="checkbox" checked></input>Public repo, first commit
 <code>cardano-init</code>.</label></li>
-<li><label><input type="checkbox" checked></input>Campaign validator + 32
-tests; <code>aiken check</code> 34/0/0.</label></li>
+<li><label><input type="checkbox" checked></input>Campaign validator + 34
+tests; <code>aiken check</code> 41/0/0.</label></li>
 <li><label><input type="checkbox" checked></input>Off-chain campaign
 bindings + CLI.</label></li>
 <li><label><input type="checkbox" checked></input>ContractsLibrary reused

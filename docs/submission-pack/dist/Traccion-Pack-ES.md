@@ -251,12 +251,12 @@ librería.
 
 ## 7. Tests y evidencia
 
-- `on-chain/validators/campaign.ak`: **32 tests** (happy: enroll, close, close
+- `on-chain/validators/campaign.ak`: **34 tests** (happy: enroll, close, close
   con asignaciones, unlock; negativos: pausa, sin firma, después de `end`,
   budget agotado, lock incorrecto, vesting con beneficiario incorrecto, datum
   incorrecto, close antes de `end`, close con owner incorrecto, unlock antes de
   tiempo, unlock con user incorrecto).
-- `aiken check`: **39 checks, 0 errores, 0 warnings**.
+- `aiken check`: **41 checks, 0 errores, 0 warnings**.
 - `just test`: incluye el e2e del devnet del scaffold.
 - Evidencia de preprod: ver tabla en el README (se completa con la corrida
   final).
@@ -268,7 +268,7 @@ librería.
 | Red | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign script address | `addr_test1wz8c53h6vl7pcgjw8tzly0hxmpfxzundjg856v4zd5lvhgcun345a` |
+| Campaign script address | `addr_test1wp45pun9a2yyzz3jzt3dmy6ss4lh7vmryc5auxzjmn58x8c2m03s9` |
 | Active campaign (DEMO) | `378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c44454d4f` |
 | DEMO create / enroll tx | `69f695ae…04b8` / `ec07dd6c…2104` |
 | Reward token (TIDE) policy | `28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf` |
@@ -536,7 +536,7 @@ asignado, vestido y reclamado."
 - "La pausa frena nuevos enrollments, pero nunca encierra a los usuarios."
 
 ### 3:10–3:30 — Cierre
-- "32 tests propios, 39 checks de Aiken, e2e en devnet, preprod con tx públicas.
+- "34 tests propios, 41 checks de Aiken, e2e en devnet, preprod con tx públicas.
   ContractsLibrary reutilizado: vesting y Settings. El negocio: 2% del budget +
   SaaS de analytics. El gap: la auditoría pide este motor y no existe en
   Cardano."
@@ -656,7 +656,7 @@ Fecha límite: **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [x] Primer commit `31fd804` generado por `cardano-init`.
 - [x] `CARDANO_NETWORK=preprod` en `.env`.
 - [x] Validador `campaign.ak` + `test_token.ak`.
-- [x] 32 tests propios; `aiken check` 39 checks, 0 errores, 0 warnings.
+- [x] 34 tests propios; `aiken check` 41 checks, 0 errores, 0 warnings.
 - [x] Off-chain `campaign.ts` + `campaign-cli.ts`; typecheck/build verdes.
 - [x] ContractsLibrary reutilizado (`linear_vesting`, `Settings`,
       `authorization`) y documentado.
@@ -718,7 +718,7 @@ Fecha límite: **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 Deadline: **13 Dec 2026, 18:00 UTC**.
 
 - [x] Public repo, first commit `cardano-init`.
-- [x] Campaign validator + 32 tests; `aiken check` 34/0/0.
+- [x] Campaign validator + 34 tests; `aiken check` 41/0/0.
 - [x] Off-chain campaign bindings + CLI.
 - [x] ContractsLibrary reused and documented.
 - [x] Settings deployed on preprod.

@@ -77,7 +77,8 @@ just frontend # dashboard against preprod (needs frontend/.env.local)
 
 1. Open the **hosted demo** (link in the submission form) or run `just demo` and
    open `http://localhost:4173`.
-2. Click **Try it — no wallet needed**.
+2. With no CIP-30 wallet installed, the demo **starts in demo mode by itself**;
+   otherwise click **Try it — no wallet needed**.
 3. `DEMO3` is **open**: press **Enroll**. The timeline shows build → sign →
    submit → confirm and ends with the tx hash on Cardanoscan; the numbers
    refresh from the chain.
@@ -120,9 +121,10 @@ CIP-30 wallet. `server/demo.mjs` signs `enroll` / `claim` / `unlock` with a
 
 #### Recommended: hosted demo
 
-Open the URL from the submission form, click **“Try it — no wallet needed”**
-(“Probar en modo demo”), then **Enroll** on `DEMO3`. No extension, no `.env`,
-no setup. The free host may sleep: the first load can take ~1 minute.
+Open the URL from the submission form. With no CIP-30 wallet installed the
+dashboard **starts in demo mode automatically**; otherwise press **“Try it — no
+wallet needed”** (“Probar en modo demo”). Then **Enroll** on `DEMO3`. No
+extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
 
 `docs/DEPLOY.md` has the full recipe (Render Blueprint, Railway or plain
 Docker), the exact environment variables and the security notes.

@@ -321,6 +321,14 @@ export default function App() {
       .catch(() => setDemoAvailable(false));
   }, []);
 
+  // Judges should never see a "connect wallet" wall: when the demo server is
+  // available and the browser has no CIP-30 wallet, start in demo mode.
+  useEffect(() => {
+    if (demoAvailable === true && !wallet && !demo && wallets.length === 0) {
+      setDemo(true);
+    }
+  }, [demoAvailable, wallet, demo, wallets.length]);
+
   useEffect(() => {
     if (!wallet) return;
     void (async () => {

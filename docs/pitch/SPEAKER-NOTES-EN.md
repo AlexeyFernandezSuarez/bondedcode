@@ -58,8 +58,9 @@ close.
 ## 8:30 — DEMO (4 minutes, the most important part)
 
 1. Open the hosted URL (or `just demo` → `http://localhost:4173`).
-2. Click **Try it — no wallet needed**. Say: “the server signs preprod
-   transactions; no extension, no setup for the judges.”
+2. With no CIP-30 wallet installed the page is **already in demo mode** (if a
+   wallet is present, click **Try it — no wallet needed**). Say: “the server signs
+   preprod transactions; no extension, no setup for the judges.”
 3. On **DEMO3** (open) press **Enroll**. Narrate the timeline as it moves:
    building → signing → submitting → confirming → confirmed.
 4. Point at the tx hash and open Cardanoscan. Then back: the numbers on the card

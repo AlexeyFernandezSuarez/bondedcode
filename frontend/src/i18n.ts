@@ -14,6 +14,54 @@ const en = {
   "app.subtitle": "Vested incentive campaigns on Cardano",
   "app.documentTitle": "Tracción — incentive campaigns",
   "nav.language": "Language",
+  "nav.campaigns": "Campaigns",
+  "nav.protocols": "For protocols",
+
+  "pro.eyebrow": "For protocols & DAOs",
+  "pro.title": "Pay for liquidity you can prove.",
+  "pro.sub":
+    "Tracción turns an incentive budget into a vested campaign with on-chain attribution. You see what the campaign bought, per unit of TVL, before you fund the next one.",
+  "pro.cta": "Talk to us",
+  "pro.seeLive": "See the live campaign",
+  "pro.why": "Why a protocol runs a campaign here",
+  "pro.feature1.title": "Attributed TVL",
+  "pro.feature1.text":
+    "Every position is tied to the campaign NFT that paid for it. TVL is counted per campaign, not per wallet.",
+  "pro.feature2.title": "Vesting by default",
+  "pro.feature2.text":
+    "Rewards unlock linearly through ContractsLibrary's vesting validator; the principal stays locked until the unlock date.",
+  "pro.feature3.title": "A public record",
+  "pro.feature3.text":
+    "Allocations, claims and the remaining budget are on-chain. Show the DAO the numbers, not a spreadsheet.",
+  "pro.pricing": "Pricing",
+  "pro.fee.label": "Campaign fee",
+  "pro.fee.value": "2% of the reward budget",
+  "pro.fee.note":
+    "Charged once, when the campaign is created. A $100,000 campaign costs $2,000.",
+  "pro.saas.label": "Analytics",
+  "pro.saas.value": "$99–$499 / month",
+  "pro.saas.note":
+    "Per campaign or per protocol: dashboard, exports and alerts. Free during a pilot.",
+  "pro.calc.label": "Campaign budget (USD)",
+  "pro.calc.fee": "Campaign fee (2%):",
+  "pro.pricing.note":
+    "Illustrative pricing. The fee is a fraction of a budget the protocol already spends.",
+  "pro.launch": "Launch a campaign",
+  "pro.step1.title": "Configure",
+  "pro.step1.text":
+    "One CLI command sets the reward, the qualifying asset, the lock, the deadline and the vesting schedule.",
+  "pro.step2.title": "Fund",
+  "pro.step2.text":
+    "The campaign state holds the reward budget and the campaign NFT; the address is the campaign's public identity.",
+  "pro.step3.title": "Publish",
+  "pro.step3.text":
+    "Share the dashboard. Participants enroll, claim vested rewards and unlock their principal.",
+  "pro.launch.note":
+    "Today the console is the CLI; a hosted console is on the roadmap.",
+  "pro.pilot": "Run a pilot",
+  "pro.pilot.text":
+    "One campaign, one protocol, published numbers. Tell us the asset and the budget.",
+  "pro.repo": "Repository",
 
   "hero.eyebrow": "Live on Cardano preprod",
   "hero.title": "Incentives that vest. Liquidity that stays.",
@@ -133,6 +181,54 @@ const es: Record<MessageKey, string> = {
   "app.subtitle": "Campañas de incentivos con vesting on-chain",
   "app.documentTitle": "Tracción — campañas de incentivos",
   "nav.language": "Idioma",
+  "nav.campaigns": "Campañas",
+  "nav.protocols": "Para protocolos",
+
+  "pro.eyebrow": "Para protocolos y DAOs",
+  "pro.title": "Pagá por liquidez que podés probar.",
+  "pro.sub":
+    "Tracción convierte un presupuesto de incentivos en una campaña con vesting y atribución on-chain. Ves qué compró la campaña, por unidad de TVL, antes de financiar la siguiente.",
+  "pro.cta": "Hablemos",
+  "pro.seeLive": "Ver la campaña en vivo",
+  "pro.why": "Por qué un protocolo corre una campaña acá",
+  "pro.feature1.title": "TVL atribuido",
+  "pro.feature1.text":
+    "Cada posición está atada al NFT de la campaña que la pagó. El TVL se cuenta por campaña, no por wallet.",
+  "pro.feature2.title": "Vesting por defecto",
+  "pro.feature2.text":
+    "La recompensa se libera linealmente con el validador de vesting de ContractsLibrary; el principal queda bloqueado hasta la fecha de desbloqueo.",
+  "pro.feature3.title": "Registro público",
+  "pro.feature3.text":
+    "Asignaciones, reclamos y budget restante están on-chain. Mostrale a la DAO números, no una planilla.",
+  "pro.pricing": "Precio",
+  "pro.fee.label": "Fee de campaña",
+  "pro.fee.value": "2% del budget de recompensas",
+  "pro.fee.note":
+    "Se cobra una vez, al crear la campaña. Una campaña de $100.000 cuesta $2.000.",
+  "pro.saas.label": "Analítica",
+  "pro.saas.value": "$99–$499 / mes",
+  "pro.saas.note":
+    "Por campaña o por protocolo: dashboard, exportes y alertas. Gratis durante el piloto.",
+  "pro.calc.label": "Budget de la campaña (USD)",
+  "pro.calc.fee": "Fee de campaña (2%):",
+  "pro.pricing.note":
+    "Precio ilustrativo. El fee es una fracción de un presupuesto que el protocolo ya gasta.",
+  "pro.launch": "Lanzar una campaña",
+  "pro.step1.title": "Configurar",
+  "pro.step1.text":
+    "Un comando de CLI define la recompensa, el activo a bloquear, el lock, la fecha límite y el vesting.",
+  "pro.step2.title": "Fondear",
+  "pro.step2.text":
+    "El estado de la campaña guarda el budget y el NFT de campaña; la dirección es la identidad pública.",
+  "pro.step3.title": "Publicar",
+  "pro.step3.text":
+    "Compartí el dashboard. Los participantes se inscriben, reclaman lo vestido y desbloquean su principal.",
+  "pro.launch.note":
+    "Hoy la consola es la CLI; una consola hosteada está en el roadmap.",
+  "pro.pilot": "Correr un piloto",
+  "pro.pilot.text":
+    "Una campaña, un protocolo, números publicados. Contanos el activo y el budget.",
+  "pro.repo": "Repositorio",
 
   "hero.eyebrow": "En vivo en Cardano preprod",
   "hero.title": "Incentivos que visten. Liquidez que se queda.",

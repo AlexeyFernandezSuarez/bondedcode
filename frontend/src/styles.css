@@ -492,6 +492,11 @@ select:focus {
 }
 
 @media (max-width: 640px) {
+  .hero-actions > button,
+  .hero-actions > a.button {
+    flex: 1 1 100%;
+  }
+
   header {
     flex-direction: column;
     align-items: stretch;
@@ -613,7 +618,13 @@ select:focus {
   align-items: center;
 }
 
-.hero-actions a.button {
+.hero-actions > button,
+.hero-actions > a.button {
+  flex: 0 0 auto;
+}
+
+.hero-actions a.button,
+.row a.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -806,4 +817,172 @@ select:focus {
 
 .progress .fill.allocated {
   background: #7fc4ab;
+}
+
+
+/* ------------------------------------------------------------- nav + pro ---- */
+.nav {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #eef1ef;
+}
+
+.nav a {
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav a.active {
+  background: #fff;
+  color: var(--brand);
+  box-shadow: 0 1px 2px rgba(16, 21, 18, 0.08);
+}
+
+.pro-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.pro-card,
+.pro-price {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fafcfb;
+  padding: 16px;
+}
+
+.pro-card h3,
+.pro-price strong {
+  margin: 0 0 6px;
+  font-size: 15px;
+  letter-spacing: -0.2px;
+  overflow-wrap: anywhere;
+}
+
+.pro-card p,
+.pro-price p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pro-price {
+  background: var(--brand-soft);
+  border-color: #cfe3da;
+}
+
+.pro-price strong {
+  display: block;
+  font-size: clamp(18px, 2.4vw, 22px);
+  color: var(--brand);
+}
+
+.pro-price-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.calc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+}
+
+.calc label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.calc input {
+  width: 170px;
+  min-height: 40px;
+}
+
+.calc p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.calc strong {
+  color: var(--brand);
+}
+
+.pro-steps {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.pro-steps li {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  background: #fafcfb;
+}
+
+.pro-steps strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.pro-steps p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pro-steps pre {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.pro-cta {
+  background: linear-gradient(160deg, #ffffff 0%, #f2f8f5 100%);
+  text-align: center;
+}
+
+.pro-cta p {
+  max-width: 60ch;
+  margin: 0 auto 14px;
+  color: var(--muted);
+}
+
+.pro-cta .row {
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .nav a {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+
+  .calc input {
+    width: 100%;
+  }
 }

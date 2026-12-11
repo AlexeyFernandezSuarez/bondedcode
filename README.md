@@ -87,7 +87,9 @@ just frontend # dashboard against preprod (needs frontend/.env.local)
 
 ### Frontend hosting
 
-The dashboard **auto-detects the browser language** (English/Spanish), has an
+The dashboard has two views: **Campaigns** (live campaigns, metrics and
+actions) and **For protocols** (`#protocols`: value proposition, pricing with a
+fee calculator, and the launch steps). The dashboard **auto-detects the browser language** (English/Spanish), has an
 ES/EN toggle persisted in `localStorage`, localizes dates/numbers, and is
 **responsive** (mobile/tablet/desktop, iOS safe areas). No runtime dependencies.
 

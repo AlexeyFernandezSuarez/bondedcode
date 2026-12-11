@@ -6,6 +6,7 @@ import {
   type CampaignView,
 } from "campaign-engine-off-chain";
 import { tryCreateProvider, type NetworkName } from "./provider";
+import Protocols from "./Protocols";
 import {
   detectLang,
   LOCALE,
@@ -263,6 +264,16 @@ export default function App() {
   // null = still checking /api/health; render the CTA meanwhile.
   const [demoAvailable, setDemoAvailable] = useState<boolean | null>(null);
   const [run, setRun] = useState<ActionRun | null>(null);
+  const [page, setPage] = useState<"dashboard" | "protocols">(() =>
+    window.location.hash === "#protocols" ? "protocols" : "dashboard",
+  );
+
+  useEffect(() => {
+    const onHash = () =>
+      setPage(window.location.hash === "#protocols" ? "protocols" : "dashboard");
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
 
   const wallets = useMemo(() => BrowserWallet.getInstalledWallets(), []);
   const networkId = NETWORK_ID[network] ?? 0;
@@ -317,6 +328,15 @@ export default function App() {
     void refreshViews();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [campaigns, demoAvailable, demo]);
+
+  function goDashboard() {
+    setPage("dashboard");
+    window.location.hash = "#campaigns";
+    window.setTimeout(
+      () => document.getElementById("campaigns")?.scrollIntoView({ behavior: "smooth" }),
+      50,
+    );
+  }
 
   function changeLang(next: Lang) {
     saveLang(next);
@@ -594,6 +614,25 @@ export default function App() {
           <p className="subtitle">{t("app.subtitle")}</p>
         </div>
         <div className="header-right">
+          <nav className="nav">
+            <a
+              href="#campaigns"
+              className={page === "dashboard" ? "active" : ""}
+              onClick={(event) => {
+                event.preventDefault();
+                goDashboard();
+              }}
+            >
+              {t("nav.campaigns")}
+            </a>
+            <a
+              href="#protocols"
+              className={page === "protocols" ? "active" : ""}
+              onClick={() => setPage("protocols")}
+            >
+              {t("nav.protocols")}
+            </a>
+          </nav>
           <span className="badge">{demo ? t("demo.badge") : label}</span>
           <div className="lang-switch" role="group" aria-label={t("nav.language")}>
             {(["es", "en"] as const).map((code) => (
@@ -611,6 +650,13 @@ export default function App() {
         </div>
       </header>
 
+      {page === "protocols" ? (
+        <Protocols
+          lang={lang}
+          onBack={goDashboard}
+        />
+      ) : (
+        <>
       <section className="hero">
         <p className="eyebrow">
           <span className="live-dot" aria-hidden="true" /> {t("hero.eyebrow")}
@@ -924,6 +970,8 @@ export default function App() {
           </section>
         );
       })}
+        </>
+      )}
     </main>
   );
 }

@@ -33,7 +33,7 @@ Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [x] Gap documentado: AlphaGrowth §2.3, E1 28.8/100, cero motores en Cardano.
 - [x] Spec: `specs/features/002-vested-campaigns/spec.md`.
 - [x] Validador `on-chain/validators/campaign.ak` + `test_token.ak`.
-- [x] 36 tests propios del validador (happy + negativos + invariantes).
+- [x] 42 tests propios (36 campaña + 6 recibo) (happy + negativos + invariantes).
 - [x] `aiken check`: 49 checks, 0 errores, 0 warnings.
 - [x] Off-chain `campaign.ts` + `campaign-cli.ts`; typecheck/build verdes.
 - [x] ContractsLibrary reutilizado y documentado (`linear_vesting`, `Settings`,

@@ -122,7 +122,7 @@ y [`docs/security/threat-model.md`](security/threat-model.md).
 - [x] Settings de ContractsLibrary desplegado en preprod:
       tx `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609`.
 - [x] Campaña CAMP3: create, enroll, claim, unlock y close en preprod.
-- [x] Campaña DEMO activa con un participante para el dashboard.
+- [x] Campañas DEMO11 (abierta), DEMO9 y DEMO8 (vestidas) para el dashboard.
 - [x] Frontend compilando y cableado al dashboard (smoke test con wallet pendiente).
 - [x] README con addresses/policy IDs/tx hashes.
 - [x] Pack de submission ES/EN y pitch de rentabilidad.

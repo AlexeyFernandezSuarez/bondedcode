@@ -103,15 +103,14 @@ confirmation.
 
 ## 2:20 – 2:38 · Honest failure
 
-**Do:** scroll back to `DEMO3`. Click **Claim** (nothing has vested yet). Let the
-timeline stop at the red step and show the message.
+**Do:** scroll back to `DEMO3`. Hover **Claim** (disabled) so the tooltip shows,
+then point at the hint line with the vesting dates.
 
 **Say:**
-> “And when an action cannot run, it says so. Nothing has vested yet, so the
-> timeline stops at the real step with the validator's reason. No invented
-> progress.”
-
-**Do:** click **Dismiss**.
+> “And when an action cannot run yet, it says so before you sign. Claim is
+> disabled until vesting starts, and the card tells you the exact date. If a
+> transaction fails, the timeline stops at the real step with the validator's
+> reason — no invented progress.”
 
 ## 2:38 – 2:52 · The evidence
 
@@ -168,9 +167,10 @@ scroll fast.
 > transactions with their own hashes — the participant is never forced to choose
 > between rewards and principal.
 >
-> And when an action cannot run, it says so. Nothing has vested yet, so the
-> timeline stops at the real step with the validator's reason. No invented
-> progress.
+> And when an action cannot run yet, it says so before you sign. Claim is
+> disabled until vesting starts, and the card tells you the exact date. If a
+> transaction fails, the timeline stops at the real step with the validator's
+> reason — no invented progress.
 >
 > The full lifecycle is public: create, enroll, claim, unlock, close. The
 > validator ships thirty-two tests, one per attack in the threat model, and the

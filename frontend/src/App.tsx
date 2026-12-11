@@ -264,9 +264,16 @@ export default function App() {
   // null = still checking /api/health; render the CTA meanwhile.
   const [demoAvailable, setDemoAvailable] = useState<boolean | null>(null);
   const [run, setRun] = useState<ActionRun | null>(null);
+  // Drives the enabled/disabled state of the action buttons as time passes.
+  const [now, setNow] = useState(() => Date.now());
   const [page, setPage] = useState<"dashboard" | "protocols">(() =>
     window.location.hash === "#protocols" ? "protocols" : "dashboard",
   );
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const onHash = () =>
@@ -800,7 +807,9 @@ export default function App() {
       {active.map(({ deployment, view }) => {
         const reward = hexToText(deployment.rewardNameHex);
         const lock = deployment.lockPolicy ? hexToText(deployment.lockNameHex) : "ADA";
-        const open = Number(view.campaign.end) > Date.now();
+        const enrollOpen = Number(view.campaign.end) > now;
+        const vestStarted = Number(view.campaign.vestStart) <= now;
+        const unlockOpen = Number(view.campaign.lockUntil) <= now;
         const isOwner =
           !demo &&
           deployment.owner.kind === "key" &&
@@ -810,8 +819,8 @@ export default function App() {
             <div className="campaign-head">
               <h2>{deployment.tokenName}</h2>
               <div className="tags">
-                <span className={open ? "tag" : "tag muted"}>
-                  {open ? t("campaign.open") : t("campaign.closed")}
+                <span className={enrollOpen ? "tag" : "tag muted"}>
+                  {enrollOpen ? t("campaign.open") : t("campaign.closed")}
                 </span>
                 <span className="tag">
                   {view.campaign.participants === 1n
@@ -922,19 +931,38 @@ export default function App() {
 
             <div className="row">
               <button
-                disabled={busy || (!wallet && !demo)}
+                disabled={busy || (!wallet && !demo) || !enrollOpen}
+                title={
+                  enrollOpen
+                    ? undefined
+                    : t("action.enrollClosed", { when: fmtDate(view.campaign.end) })
+                }
                 onClick={() => act("enroll", deployment)}
               >
                 {t("action.enroll")}
               </button>
               <button
-                disabled={busy || (!wallet && !demo)}
+                disabled={busy || (!wallet && !demo) || !vestStarted}
+                title={
+                  vestStarted
+                    ? undefined
+                    : t("action.claimNotYet", {
+                        when: fmtDate(view.campaign.vestStart),
+                      })
+                }
                 onClick={() => act("claim", deployment)}
               >
                 {t("action.claim")}
               </button>
               <button
-                disabled={busy || (!wallet && !demo)}
+                disabled={busy || (!wallet && !demo) || !unlockOpen}
+                title={
+                  unlockOpen
+                    ? undefined
+                    : t("action.unlockNotYet", {
+                        when: fmtDate(view.campaign.lockUntil),
+                      })
+                }
                 onClick={() => act("unlock", deployment)}
               >
                 {t("action.unlock")}

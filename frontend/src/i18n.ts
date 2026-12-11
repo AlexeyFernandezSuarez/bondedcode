@@ -131,6 +131,9 @@ const en = {
   "action.claim": "Claim",
   "action.unlock": "Unlock",
   "action.close": "Close",
+  "action.enrollClosed": "Enrollment closed on {when}.",
+  "action.claimNotYet": "Claim opens when vesting starts, on {when}.",
+  "action.unlockNotYet": "Unlock opens on {when}.",
   "hint.enroll":
     "Locks {amount} {lock} until {until}. In exchange it allocates {reward} {rewardUnit}, vested until {vestEnd}.",
   "hint.claim":
@@ -298,6 +301,9 @@ const es: Record<MessageKey, string> = {
   "action.claim": "Reclamar",
   "action.unlock": "Desbloquear",
   "action.close": "Cerrar",
+  "action.enrollClosed": "La inscripción cerró el {when}.",
+  "action.claimNotYet": "Reclamar se habilita cuando empieza el vesting, el {when}.",
+  "action.unlockNotYet": "Desbloquear se habilita el {when}.",
   "hint.enroll":
     "Bloquea {amount} {lock} hasta {until}. A cambio asigna {reward} {rewardUnit}, con vesting hasta {vestEnd}.",
   "hint.claim":

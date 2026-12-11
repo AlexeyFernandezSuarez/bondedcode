@@ -66,9 +66,11 @@ close.
    changed because the dashboard re-read the chain.
 5. On **DEMO** (closed, fully vested) press **Claim**, then **Unlock**. Say:
    “This is the lifecycle working, not a mock.”
-6. If someone asks about a failure: press Claim on DEMO3 — nothing has vested yet
-   — and show that the timeline stops at the real step with the validator's
-   reason. “No invented progress.”
+6. Point at **Claim** on DEMO3: it is disabled, with a tooltip that says when
+   vesting starts. “The UI does not let you start a transaction that cannot
+   succeed; the date is on the card.” If a transaction does fail (for example the
+   wallet has no position), the timeline stops at the real step with the
+   validator's reason.
 
 **If the demo fails** (cold start, provider down): stay on slide 5, use the
 screenshot, and read the hashes: DEMO3 enroll `b17b499a…`, DEMO2 claim

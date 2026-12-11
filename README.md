@@ -82,8 +82,10 @@ just frontend # dashboard against preprod (needs frontend/.env.local)
    submit → confirm and ends with the tx hash on Cardanoscan; the numbers
    refresh from the chain.
 4. `DEMO` is closed and fully vested: **Claim** and **Unlock** succeed there.
-5. Every card states its state and dates. An action that cannot run stops at the
-   real step with the validator's reason — no invented progress.
+5. Every card states its state and dates. Actions that cannot run **yet**
+   (enrollment closed, nothing vested, still locked) are disabled and say
+   exactly when they open; if a transaction fails, the timeline stops at the
+   real step with the validator's reason.
 
 ### Frontend hosting
 
@@ -212,8 +214,9 @@ the repo.
   position on record, and `DEMO` is **fully vested** and untouched, so Claim
   and Unlock succeed there live.
 - Each card shows its real state (`Enrollment open` / `Enrollment closed`) and
-  the exact dates; an action that is not available yet stops at the real step
-  with the validator's reason instead of pretending to work.
+  the exact dates; an action that is not available yet is disabled with the
+  date it opens, and a failing transaction stops at the real step with the
+  validator's reason instead of pretending to work.
 - The CIP-30 path remains for users with Eternl/Lace; the demo mode is the
   fallback for reviewers without extensions.
 - If the demo button does not appear, `/api/health` is not reachable: the

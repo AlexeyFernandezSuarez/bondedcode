@@ -73,10 +73,9 @@ claimed to each campaign: the four capabilities the audit found missing.
 - **SR-6** Only the position's participant can unlock; only after `unlock_at`.
 - **SR-7** The vesting UTxO must match the campaign's reward asset, amount,
   beneficiary, locker, and schedule.
-- **SR-8** A wallet may enroll more than once: each enrollment is a separate
-  position with its own lock and vesting. Uniqueness per user is not enforced;
-  the position is the accounting unit. The `participants` counter counts
-  positions.
+- **SR-8** One enrollment per credential per campaign: the `enrolled` set is
+  checked and extended; the receipt NFT must be present in the position and
+  burned on unlock.
 - **SR-8b** A position and a vesting output must each be created exactly once per
   enrollment (no double allocation).
 - **SR-9** Closing preserves the campaign NFT (no duplicate state) and pays the

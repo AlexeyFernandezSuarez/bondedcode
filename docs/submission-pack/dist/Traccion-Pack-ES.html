@@ -123,7 +123,7 @@ included</td>
 </tr>
 <tr>
 <td>Tests for own validators</td>
-<td>42 tests (36 campaign + 6 receipt)</td>
+<td>47 tests (41 campaign + 6 receipt)</td>
 </tr>
 <tr>
 <td>Validators on preprod; addresses/policy IDs in README</td>
@@ -220,9 +220,9 @@ transacciones, status.</li>
 <li><code>off-chain/src/campaign-cli.ts</code> — CLI.</li>
 <li><code>frontend/</code> — dashboard y acciones.</li>
 <li><code>on-chain/validators/receipt.ak</code> — NFT de recibo por
-(campaña, credencial): se mintea al inscribirse y se quema al
-desbloquear. La unicidad la impone el conjunto <code>enrolled</code> del
-datum de la campaña.</li>
+(campaña, credencial). El validador de campaña lo exige en la posición
+al inscribirse y exige quemarlo al desbloquear; la unicidad la impone el
+conjunto <code>enrolled</code>.</li>
 <li><code>on-chain/validators/test_token.ak</code> — token de recompensa
 del demo (one-shot).</li>
 </ul>
@@ -459,13 +459,13 @@ la librería.</p>
 <li><code>on-chain/validators/receipt.ak</code>: <strong>6
 tests</strong> (mint, burn, binding a la campaña, autorización,
 cantidad).</li>
-<li><code>on-chain/validators/campaign.ak</code>: <strong>36
+<li><code>on-chain/validators/campaign.ak</code>: <strong>41
 tests</strong> (happy: enroll, close, close con asignaciones, unlock;
 negativos: pausa, sin firma, después de <code>end</code>, budget
 agotado, lock incorrecto, vesting con beneficiario incorrecto, datum
 incorrecto, close antes de <code>end</code>, close con owner incorrecto,
 unlock antes de tiempo, unlock con user incorrecto).</li>
-<li><code>aiken check</code>: <strong>49 checks, 0 errores, 0
+<li><code>aiken check</code>: <strong>54 checks, 0 errores, 0
 warnings</strong>.</li>
 <li><code>just test</code>: incluye el e2e del devnet del scaffold.</li>
 <li>Evidencia de preprod: ver tabla en el README (se completa con la
@@ -498,7 +498,7 @@ corrida final).</li>
 </tr>
 <tr>
 <td>Campaign script address</td>
-<td><code>addr_test1wzsjjj5d7fkjaqgstmq84cxknxsvl5sfj6u4h554429c88qalhw40</code></td>
+<td><code>addr_test1wpkqlugv7767wlvjc9q3gtqcgnuuc2fyx8emc08cltzs2zcd4p83p</code></td>
 </tr>
 <tr>
 <td>Active campaign (DEMO)</td>
@@ -938,7 +938,7 @@ usuarios.”</li>
 </ul>
 <h3 id="cierre">3:10–3:30 — Cierre</h3>
 <ul>
-<li>“36 tests propios, 49 checks de Aiken, e2e en devnet, preprod con tx
+<li>“41 tests propios, 54 checks de Aiken, e2e en devnet, preprod con tx
 públicas. ContractsLibrary reutilizado: vesting y Settings. El negocio:
 2% del budget + SaaS de analytics. El gap: la auditoría pide este motor
 y no existe en Cardano.”</li>
@@ -1092,8 +1092,8 @@ Argentina).</p>
 <code>.env</code>.</label></li>
 <li><label><input type="checkbox" checked></input>Validador
 <code>campaign.ak</code> + <code>test_token.ak</code>.</label></li>
-<li><label><input type="checkbox" checked></input>42 tests propios (36
-campaña + 6 recibo); <code>aiken check</code> 49 checks, 0 errores, 0
+<li><label><input type="checkbox" checked></input>47 tests propios (41
+campaña + 6 recibo); <code>aiken check</code> 54 checks, 0 errores, 0
 warnings.</label></li>
 <li><label><input type="checkbox" checked></input>Off-chain
 <code>campaign.ts</code> + <code>campaign-cli.ts</code>; typecheck/build
@@ -1188,7 +1188,7 @@ archivos del pack anterior.</label></li>
 <ul class="task-list">
 <li><label><input type="checkbox" checked></input>Public repo, first commit
 <code>cardano-init</code>.</label></li>
-<li><label><input type="checkbox" checked></input>Campaign validator + 42
+<li><label><input type="checkbox" checked></input>Campaign validator + 47
 tests; <code>aiken check</code> 49/0/0.</label></li>
 <li><label><input type="checkbox" checked></input>Off-chain campaign
 bindings + CLI.</label></li>

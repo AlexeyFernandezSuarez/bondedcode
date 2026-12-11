@@ -105,10 +105,12 @@ Every attack in this table has a named negative test in
 | Receipt minted outside an enrollment | Fake proof NFTs | The receipt policy requires a campaign-state input | `fail_mint_without_campaign_input` |
 | Receipt minted/burned by another credential | Theft of the receipt | The asset name is the credential hash and must authorize | `fail_mint_unauthorized`, `fail_burn_unauthorized` |
 | Receipt with the wrong quantity | Duplicate receipts | Exactly one asset entry with quantity ±1 | `fail_mint_wrong_quantity` |
+| Position without the receipt | An enrollment without proof | `Enroll` requires exactly one receipt in the position | `fail_enroll_without_receipt`, `fail_enroll_receipt_wrong_policy` |
+| Unlock without burning the receipt | A receipt that outlives the position | `Unlock` requires mint −1 and no output keeps it | `fail_unlock_without_receipt_burn`, `fail_unlock_receipt_not_in_input`, `fail_unlock_wrong_receipt_asset` |
 
 ## 6. Test coverage
 
-`on-chain/validators/campaign.ak` ships 36 unit tests: 4 happy paths and 32
+`on-chain/validators/campaign.ak` ships 41 unit tests: 4 happy paths and 37
 negatives, at least one per attack in section 5.
 
 | Attack (section 5) | Invariant | Tests |
@@ -126,7 +128,7 @@ negatives, at least one per attack in section 5.
 | Wrong principal | the position locks exactly the campaign's amount | `fail_enroll_wrong_lock_amount` |
 | Datum confusion | a position datum cannot be spent as campaign state | `fail_enroll_with_position_datum` |
 
-`aiken check`: **49 checks, 0 errors, 0 warnings** (36 campaign, 6 receipt, 7 gift card). `just test` also runs the
+`aiken check`: **54 checks, 0 errors, 0 warnings** (41 campaign, 6 receipt, 7 gift card). `just test` also runs the
 scaffold's devnet end-to-end test. The final preprod run records the tx hashes as
 evidence.
 

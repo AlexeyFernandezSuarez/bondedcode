@@ -67,7 +67,7 @@ claimed."
 - "Pause stops new enrollments, but never locks users in."
 
 ### 3:10–3:30 — Close
-- "36 own tests, 49 Aiken checks, devnet e2e, preprod with public txs.
+- "36 own tests, 54 Aiken checks, devnet e2e, preprod with public txs.
   ContractsLibrary reused: vesting and Settings. Business: 2% of budget +
   analytics SaaS. The gap: the audit asks for this engine and it does not exist
   on Cardano."

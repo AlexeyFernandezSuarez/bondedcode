@@ -19,7 +19,8 @@ campaign, on-chain and publicly.
 One credential can enroll **once per campaign**: the campaign datum keeps an
 `enrolled` set and rejects a second enrollment. Each enrollment is a
 **position** with its own lock and vesting, and its receipt NFT (asset name =
-credential hash) is minted into the position and burned on unlock.
+credential hash). The validator requires the receipt in the position on
+enrollment and requires burning it on unlock.
 
 ## Live demo
 
@@ -50,7 +51,7 @@ ecosystem is missing, not a copy of what it already has."*
 |---|---|---|
 | `campaign` validator | Campaign state, enrollment, positions, close, unlock; reads `Settings` for pause | **New** (`on-chain/validators/campaign.ak`) |
 | Campaign NFT (`policy_nft`) | Unique campaign identity; the attribution key | Scaffold one-shot policy, reused |
-| `receipt` policy | One receipt NFT per (campaign, credential); minted on enroll, burned on unlock | **New** (`on-chain/validators/receipt.ak`) |
+| `receipt` policy | One receipt NFT per (campaign, credential); the validator requires it in the position and requires the burn on unlock | **New** (`on-chain/validators/receipt.ak`) |
 | `linear_vesting` | Vested reward claims | **ContractsLibrary**, reused as-is |
 | `Settings` | Protocol pause (`pause_protocol`) | **ContractsLibrary**, deployed via `@contracts-library/meshjs` |
 | `test_token` | Dev-only one-shot reward token for the preprod demo | New, demo tooling |
@@ -108,7 +109,7 @@ WSL, so run `just build`, `just test` and the demo server inside WSL.
 3. The open campaign: press **Enroll**. The timeline shows build → sign →
    submit → confirm and ends with the tx hash on Cardanoscan; the numbers
    refresh from the chain (one more position, more TVL, more allocated).
-4. `DEMO9` and `DEMO8` are closed and vested: **Claim** and **Unlock** succeed
+4. `DEMO14` and `DEMO13` are closed and vested: **Claim** and **Unlock** succeed
    there (one campaign for the video, one for a judge).
 5. Every card states its state and dates. Actions that cannot run **yet**
    (enrollment closed, nothing vested, still locked) are disabled and say
@@ -151,7 +152,7 @@ CIP-30 wallet. `server/demo.mjs` signs `enroll` / `claim` / `unlock` with a
 Open the **Live demo** URL (top of this README or the submission form). With no
 CIP-30 wallet installed the dashboard **starts in demo mode automatically**;
 otherwise press **“Try it — no wallet needed”** (“Probar en modo demo”). Then
-**Enroll** on `DEMO11`. No extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
+**Enroll** on `DEMO12`. No extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
 
 `docs/DEPLOY.md` has the full recipe (Render Blueprint, Railway or plain
 Docker), the exact environment variables and the security notes.
@@ -238,8 +239,8 @@ the repo.
 - The demo server serves the **2 most recent** campaigns in
   `off-chain/campaigns.json` (`DEMO_CAMPAIGNS` changes the count) and
   `just demo` syncs the same list to the frontend. The committed set is built
-  so every action can be exercised: `DEMO11` is **open for enrollment until
-  2026-12-15 19:45 UTC**, and `DEMO9`/`DEMO8` are closed with a vested position
+  so every action can be exercised: `DEMO12` is **open for enrollment until
+  2026-12-15 19:45 UTC**, and `DEMO14`/`DEMO13` are closed with a vested position
   each (one for the video, one for a judge).
 - Each card shows its real state (`Enrollment open` / `Enrollment closed`) and
   the exact dates; an action that is not available yet is disabled with the
@@ -293,23 +294,29 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | Network | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign script address | `addr_test1wzsjjj5d7fkjaqgstmq84cxknxsvl5sfj6u4h554429c88qalhw40` |
-| Vested campaign for the video (DEMO8) | `4bd65cb1fad20af558b6616d4efa56ccb1c3ed0b3cb214be949b74aa44454d4f38` |
-| DEMO8 create tx | `9ab39c2abe7647e99d194add204893edc267e022d9b058134db4c1225d4d5fdb` |
-| DEMO8 enroll tx | `97c69078a537470147dd7ea0d0514b6d8ad3951cf5b0199bbe5ac781ddb47501` |
-| Vested campaign for judges (DEMO9) | `6857d5e3454908cfa1150cb7096ca2e6ce5a3db618765f985d59e6e844454d4f39` |
-| DEMO9 create tx | `302e5203bfe9c41e64d76e7d524b461bee6304008c8ca600a7b44d08a99dbd44` |
-| DEMO9 enroll tx | `3b71cff4592e4af4e6492fb14f009e1e77979497d309b18b2d93e9f7f832dd70` |
-| Open campaign (DEMO11) | `e3f674f8c956041c27839f65da3e87ec38e10e0c13b716a25b90479244454d4f3131` |
-| DEMO11 create tx | `1dec1b2acf9a387edab691edc4581a469502fd812e7b0de84cef1da749efc8a2` |
-| DEMO11 enroll tx | `fc422b6373293f375b19459052904cb74f62be3a9e56c6eae34315064f910a22` |
-| Uniqueness test (DEMO7) | create `7a231d25…`, enroll `2c8fc1a7…`, claim `b770b8a1…`, unlock `38b1f954…` |
-| Recently closed campaign (DEMO2) | `3d647ea3e1d1748c98859c8d312701d4c357564ed9cdf0c81b62516244454d4f32` |
+| Campaign script address | `addr_test1wpkqlugv7767wlvjc9q3gtqcgnuuc2fyx8emc08cltzs2zcd4p83p` |
+| Vested campaign for the video (DEMO13) | `c4067ab02dd5ae8de87b5237f14bc8d33e17ad747b7c1ea49a44002544454d4f3133` |
+| DEMO13 create tx | `ac7168f908752322f150c156155e07348fcc9f037e4f58365c84f50379f6de8b` |
+| DEMO13 enroll tx | `9e2b0f8765c4388d640e180a7d7aebfc94e3b8a9dbe448998c07ea2e985ee2bf` |
+| Vested campaign for judges (DEMO14) | `3ee6e905839e78db2f4f6451ad5cd949117147e3d9137c76e5494ff544454d4f3134` |
+| DEMO14 create tx | `36e0dbf5167581254cbad9b7b48358a2526259d20ee0f56f5bec9bf7838ea190` |
+| DEMO14 enroll tx | `e8f8d4d6868a97c936ceca9992acdc157c3e154881812fe8b39570f8f120a226` |
+| Open campaign (DEMO12) | `207aca291dd9ee0463e9199b188096d45937629b425fba10e8eef52f44454d4f3132` |
+| DEMO12 create tx | `dd87f5141b92a6bd4af06c5858fc169c1a5038b0e7612e03a4e06f707ef0a869` |
+| DEMO12 enroll tx | `16fc797c1f4ded7808c38a152519ae6c8467dd4403aa04b22a44432881976c74` |
+| Full lifecycle on the new contract (DEMO15) | `df7fd6d433c15c06a25058ad647ddacca9383d70f1cc9e9d723bb63f44454d4f3135` |
+| DEMO15 create tx | `6f75ece50f75cf24f9c04a066f1e428a22538cd8e213f4fdc432af64e6726ce8` |
+| DEMO15 enroll tx | `afc3173be3e8b936510a3bc3cf244a5614d1981e5beb2e261c0e3be2b5ca9083` |
+| DEMO15 claim tx | `15dabfe2aa8217579c2678b665b072d182d951f23c3ccaf9ac1a1aa27e92dfca` |
+| DEMO15 unlock tx | `348cf9e91ddccdd8a051ce7dfa70ae18ea58a8ca74fc4bb63a0cd8b28ad4b75b` |
+| DEMO15 close tx | `4a3fe07c4a3d2ec760d7a1eb7e2534108f48d5aa5fadbe35705d021a49de74a9` |
+| Earlier uniqueness test (DEMO7) | create `7a231d25…`, enroll `2c8fc1a7…`, claim `b770b8a1…`, unlock `38b1f954…` |
+| Earlier batch (DEMO2) | `3d647ea3e1d1748c98859c8d312701d4c357564ed9cdf0c81b62516244454d4f32` |
 | DEMO2 create tx | `8819b44bd5cbbdabc64436d201c7b00f0005b564efbdd4c99c3efcf78cd436f9` |
 | DEMO2 enroll tx | `fd5775c54e5754f08c6df24c72e5505fc28581a9ca93f6d61f7c8ababc7700e5` |
 | DEMO2 claim tx | `ced557b039f78d8b4a5dd5f1ae68df46a584a9fc2000841a8a44ccd8b63ee9f6` |
 | DEMO2 unlock tx | `0a9f6eccf6cecaa8a7d795616e56440d15a08b33df6a9a1bedf5fcca3e206fc6` |
-| Fully vested campaign (DEMO) | `378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c44454d4f` |
+| Earlier batch (DEMO) | `378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c44454d4f` |
 | DEMO create tx | `69f695aee23b55395a6670d782a2cbe94ed095236e2833a6eb675eedae3b04b8` |
 | DEMO enroll tx | `ec07dd6c6777519a16bb280e00bbc6e9d71e3f48ae896918fc56a0bd2b692104` |
 | Reward token (TIDE) policy | `28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf` |
@@ -321,7 +328,7 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | CAMP3 close tx | `5034a78421e25459cff8398d373c359fa7db080ebc39ada6fc861bdef51d1e84` |
 
 The CAMP3 lifecycle is the end-to-end evidence (create → enroll → claim →
-unlock → close); the DEMO11/DEMO9/DEMO8 set gives the dashboard three live
+unlock → close); the DEMO12/DEMO14/DEMO13 set gives the dashboard three live
 campaigns: one open for enrollment and two vested for claim/unlock. The Settings instance above is the
 ContractsLibrary instance the campaign reads for `pause_protocol`.
 
@@ -378,11 +385,11 @@ Two deliberate limits:
   NFT so a user can verify it. A factory/allowlist is roadmap.
 - **One enrollment per credential.** The `enrolled` set in the campaign datum is
   checked and extended on every enrollment; the receipt NFT (asset name =
-  credential hash) is minted into the position and burned on unlock.
+  credential hash) is required in the position and must be burned on unlock.
 
 ## Tests
 
-- `on-chain/validators/campaign.ak`: **36 unit tests** (4 happy paths, 32
+- `on-chain/validators/campaign.ak`: **41 unit tests** (4 happy paths, 37
   negatives). Each attack in the threat model maps to at least one test:
 
   | Attack | Tests |
@@ -415,7 +422,7 @@ Two deliberate limits:
   burn, campaign binding, authorization, quantity).
 - `on-chain/validators/giftcard.ak`: the scaffold's 7 tests (kept for the
   devnet end-to-end path).
-- `aiken check`: 49 checks, 0 errors, 0 warnings (36 campaign, 6 receipt, 7 gift card).
+- `aiken check`: 54 checks, 0 errors, 0 warnings (41 campaign, 6 receipt, 7 gift card).
 - `just test` includes the Yaci devnet end-to-end test.
 
 Run the security gate:

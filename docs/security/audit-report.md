@@ -47,7 +47,7 @@ short version:
   for the full principal;
 - receipt mint requires the campaign input; burn requires the credential.
 
-`aiken check`: **49 checks, 0 errors, 0 warnings** — 36 campaign tests, 6 receipt
+`aiken check`: **54 checks, 0 errors, 0 warnings** — 41 campaign tests, 6 receipt
 tests, 7 gift-card (scaffold) tests.
 
 ## 4. Evidence

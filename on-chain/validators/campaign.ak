@@ -53,6 +53,8 @@ pub type CampaignDatum {
   end: Int,
   // Credential hashes already enrolled in this campaign (permanent uniqueness).
   enrolled: List<ByteArray>,
+  // Policy of the per-(campaign, credential) receipt NFT.
+  receipt_policy: PolicyId,
 }
 
 pub type PositionDatum {
@@ -63,6 +65,7 @@ pub type PositionDatum {
   lock_name: AssetName,
   lock_amount: Int,
   unlock_at: Int,
+  receipt_policy: PolicyId,
 }
 
 pub type CampaignState {
@@ -131,6 +134,7 @@ pub fn validate(
         extra_signatories,
         withdrawals,
         validity_range,
+        mint,
         ..
       }
     = tx
@@ -217,9 +221,12 @@ pub fn validate(
           participants: c.participants + 1,
           enrolled: list.push(c.enrolled, user_hash),
         },
-        // The position locks exactly the qualifying asset for this user.
+        // The position locks exactly the qualifying asset for this user and
+        // carries exactly one receipt NFT for (campaign, credential).
+        c.receipt_policy != "",
         p == expected_position(c, user),
         quantity_of(position_output.value, c.lock_policy, c.lock_name) >= c.lock_amount,
+        quantity_of(position_output.value, c.receipt_policy, user_hash) == 1,
         // The vesting UTxO matches the campaign schedule and amount.
         vd == expected_vesting(c, user),
         quantity_of(vesting_output.value, c.reward_policy, c.reward_name) == c.reward_per_user,
@@ -255,6 +262,7 @@ pub fn validate(
 
     Unlock -> {
       expect Position(p) = state
+      let user_hash = credential_hash(p.user)
 
       let is_user_output = fn(output: Output) {
         output.address.payment_credential == p.user && quantity_of(
@@ -269,6 +277,17 @@ pub fn validate(
         authorization.is_authorized(p.user, extra_signatories, withdrawals),
         is_entirely_after(validity_range, p.unlock_at - 1),
         p.lock_amount > 0,
+        p.receipt_policy != "",
+        // The position holds the receipt, the transaction burns exactly one,
+        // and no output keeps it.
+        quantity_of(self_input.output.value, p.receipt_policy, user_hash) == 1,
+        quantity_of(mint, p.receipt_policy, user_hash) == -1,
+        list.all(
+          outputs,
+          fn(output) {
+            quantity_of(output.value, p.receipt_policy, user_hash) == 0
+          },
+        ),
         quantity_of(self_input.output.value, p.lock_policy, p.lock_name) >= p.lock_amount,
       }
     }
@@ -321,6 +340,7 @@ fn expected_position(c: CampaignDatum, user: Credential) -> PositionDatum {
     lock_name: c.lock_name,
     lock_amount: c.lock_amount,
     unlock_at: c.lock_until,
+    receipt_policy: c.receipt_policy,
   }
 }
 
@@ -350,6 +370,9 @@ const user_key = #"22222222222222222222222222222222222222222222222222222222"
 const nft_policy = #"44444444444444444444444444444444444444444444444444444444"
 
 const nft_name = "CAMP"
+
+const test_receipt_policy =
+  #"88888888888888888888888888888888888888888888888888888888"
 
 const reward_policy =
   #"55555555555555555555555555555555555555555555555555555555"
@@ -409,6 +432,7 @@ fn campaign_datum() -> CampaignDatum {
     vest_recovery: now + 4_000,
     end: now + 1_000,
     enrolled: [],
+    receipt_policy: test_receipt_policy,
   }
 }
 
@@ -460,7 +484,8 @@ fn position_output(p: PositionDatum) -> Output {
   Output {
     address: from_script(campaign_script),
     value: from_lovelace(1_500_000)
-      |> add(p.lock_policy, p.lock_name, p.lock_amount),
+      |> add(p.lock_policy, p.lock_name, p.lock_amount)
+      |> add(p.receipt_policy, credential_hash(p.user), 1),
     datum: InlineDatum(position_state_data(p)),
     reference_script: None,
   }
@@ -546,7 +571,8 @@ fn position_input(p: PositionDatum) -> Input {
     output: Output {
       address: from_script(campaign_script),
       value: from_lovelace(1_500_000)
-        |> add(p.lock_policy, p.lock_name, p.lock_amount),
+        |> add(p.lock_policy, p.lock_name, p.lock_amount)
+        |> add(p.receipt_policy, credential_hash(p.user), 1),
       datum: InlineDatum(position_state_data(p)),
       reference_script: None,
     },
@@ -565,6 +591,8 @@ fn unlock_tx_with(p: PositionDatum) -> Transaction {
     ..placeholder,
     inputs: [position_input(p)],
     outputs: [user_output],
+    mint: from_lovelace(0)
+      |> add(p.receipt_policy, credential_hash(p.user), -1),
     extra_signatories: [user_key],
     validity_range: after(p.unlock_at),
   }
@@ -1122,4 +1150,101 @@ test fail_enroll_same_user_twice() fail {
 test success_enroll_second_credential() {
   let c = CampaignDatum { ..campaign_datum(), enrolled: [owner_key] }
   run_enroll_with(c, enroll_tx_with(c))
+}
+
+
+// ---- receipt NFT: the position must carry it, and Unlock must burn it
+
+// A position without the receipt is not a valid enrollment.
+test fail_enroll_without_receipt() fail {
+  let c = campaign_datum()
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
+  }
+  let position_without_receipt = Output {
+    address: from_script(campaign_script),
+    value: from_lovelace(1_500_000)
+      |> add(p.lock_policy, p.lock_name, p.lock_amount),
+    datum: InlineDatum(position_state_data(p)),
+    reference_script: None,
+  }
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [campaign_output(c2), position_without_receipt, vesting_output(v, c)],
+    },
+  )
+}
+
+// The receipt must be under the campaign's receipt policy.
+test fail_enroll_receipt_wrong_policy() fail {
+  let c = campaign_datum()
+  let p = expected_position_for(c, VerificationKey(user_key))
+  let v = expected_vesting_for(c, VerificationKey(user_key))
+  let c2 = CampaignDatum {
+    ..c,
+    allocated: c.allocated + c.reward_per_user,
+    participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
+  }
+  let position_wrong_receipt = Output {
+    address: from_script(campaign_script),
+    value: from_lovelace(1_500_000)
+      |> add(p.lock_policy, p.lock_name, p.lock_amount)
+      |> add(reward_policy, user_key, 1),
+    datum: InlineDatum(position_state_data(p)),
+    reference_script: None,
+  }
+  run_enroll(
+    Transaction {
+      ..enroll_tx_with(c),
+      outputs: [campaign_output(c2), position_wrong_receipt, vesting_output(v, c)],
+    },
+  )
+}
+
+// Unlock must burn exactly one receipt.
+test fail_unlock_without_receipt_burn() fail {
+  let p = expected_position_for(campaign_datum(), VerificationKey(user_key))
+  run_unlock_with(
+    p,
+    Transaction { ..unlock_tx_with(p), mint: from_lovelace(0) },
+  )
+}
+
+// The receipt must be in the position input, not somewhere else.
+test fail_unlock_receipt_not_in_input() fail {
+  let p = expected_position_for(campaign_datum(), VerificationKey(user_key))
+  let input_without_receipt = Input {
+    output_reference: own_ref(),
+    output: Output {
+      address: from_script(campaign_script),
+      value: from_lovelace(1_500_000)
+        |> add(p.lock_policy, p.lock_name, p.lock_amount),
+      datum: InlineDatum(position_state_data(p)),
+      reference_script: None,
+    },
+  }
+  run_unlock_with(
+    p,
+    Transaction { ..unlock_tx_with(p), inputs: [input_without_receipt] },
+  )
+}
+
+// Burning another asset name does not satisfy the receipt burn.
+test fail_unlock_wrong_receipt_asset() fail {
+  let p = expected_position_for(campaign_datum(), VerificationKey(user_key))
+  run_unlock_with(
+    p,
+    Transaction {
+      ..unlock_tx_with(p),
+      mint: from_lovelace(0)
+        |> add(p.receipt_policy, owner_key, -1),
+    },
+  )
 }

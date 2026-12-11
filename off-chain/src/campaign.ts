@@ -122,6 +122,8 @@ export type CampaignDatum = {
   end: number;
   /** Credential hashes already enrolled (permanent uniqueness). */
   enrolled: string[];
+  /** Policy of the per-(campaign, credential) receipt NFT. */
+  receiptPolicy: string;
 };
 
 export type PositionDatum = {
@@ -132,6 +134,7 @@ export type PositionDatum = {
   lockName: string;
   lockAmount: bigint;
   unlockAt: number;
+  receiptPolicy: string;
 };
 
 export type CampaignView = {
@@ -197,6 +200,7 @@ export function decodeCampaignDatum(plutusData: string): CampaignDatum {
     vestRecovery: Number(decodeInt(f[15])),
     end: Number(decodeInt(f[16])),
     enrolled: (f[17]?.list ?? []).map((item) => item?.bytes ?? ""),
+    receiptPolicy: decodeBytes(f[18]),
   };
 }
 
@@ -214,6 +218,7 @@ export function decodePositionDatum(plutusData: string): PositionDatum {
     lockName: decodeBytes(f[4]),
     lockAmount: decodeInt(f[5]),
     unlockAt: Number(decodeInt(f[6])),
+    receiptPolicy: decodeBytes(f[7]),
   };
 }
 
@@ -259,6 +264,7 @@ function campaignDatumData(c: CampaignDatum): Data {
     intData(c.vestRecovery),
     intData(c.end),
     c.enrolled.map((hash) => bytesData(hash)) as unknown as Data,
+    bytesData(c.receiptPolicy),
   ]);
 }
 
@@ -275,6 +281,7 @@ function positionDatumData(p: PositionDatum): Data {
     bytesData(p.lockName),
     intData(p.lockAmount),
     intData(p.unlockAt),
+    bytesData(p.receiptPolicy),
   ]);
 }
 
@@ -413,6 +420,7 @@ export class CampaignContract {
       vestRecovery: args.vestRecovery,
       end: args.end,
       enrolled: [],
+      receiptPolicy: scripts.receiptPolicyId,
     };
 
     const rewardUnit = args.rewardPolicy + args.rewardNameHex;
@@ -493,6 +501,7 @@ export class CampaignContract {
       lockName: c.lockName,
       lockAmount: c.lockAmount,
       unlockAt: c.lockUntil,
+      receiptPolicy: c.receiptPolicy,
     };
     const vesting: VestingDatum = {
       beneficiary: user,

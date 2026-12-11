@@ -116,13 +116,13 @@ y [`docs/security/threat-model.md`](security/threat-model.md).
 ## 8. Estado actual
 
 - [x] Scaffold `cardano-init 0.6.1 --contracts-library`; primer commit intacto.
-- [x] Validador `campaign.ak` + 36 tests propios; `aiken check` 49 checks, 0
+- [x] Validador `campaign.ak` + 41 tests propios; `aiken check` 54 checks, 0
       errores, 0 warnings.
 - [x] Off-chain `campaign.ts` + `campaign-cli.ts`; typecheck/build verdes.
 - [x] Settings de ContractsLibrary desplegado en preprod:
       tx `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609`.
 - [x] Campaña CAMP3: create, enroll, claim, unlock y close en preprod.
-- [x] Campañas DEMO11 (abierta), DEMO9 y DEMO8 (vestidas) para el dashboard.
+- [x] Campañas DEMO12 (abierta), DEMO14 y DEMO13 (vestidas) para el dashboard.
 - [x] Frontend compilando y cableado al dashboard (smoke test con wallet pendiente).
 - [x] README con addresses/policy IDs/tx hashes.
 - [x] Pack de submission ES/EN y pitch de rentabilidad.

@@ -71,6 +71,8 @@ export type CampaignDatum = {
     end: number;
     /** Credential hashes already enrolled (permanent uniqueness). */
     enrolled: string[];
+    /** Policy of the per-(campaign, credential) receipt NFT. */
+    receiptPolicy: string;
 };
 export type PositionDatum = {
     campaignNftPolicy: string;
@@ -80,6 +82,7 @@ export type PositionDatum = {
     lockName: string;
     lockAmount: bigint;
     unlockAt: number;
+    receiptPolicy: string;
 };
 export type CampaignView = {
     campaign: CampaignDatum;

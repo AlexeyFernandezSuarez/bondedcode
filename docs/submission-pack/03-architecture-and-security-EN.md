@@ -51,9 +51,9 @@ owner closes and recovers the unallocated budget.
 - `off-chain/src/campaign.ts` — parameterisation, datums, transactions, status.
 - `off-chain/src/campaign-cli.ts` — CLI.
 - `frontend/` — dashboard and actions.
-- `on-chain/validators/receipt.ak` — per-(campaign, credential) receipt NFT:
-  minted on enroll and burned on unlock. Uniqueness itself is enforced by the
-  `enrolled` set in the campaign datum.
+- `on-chain/validators/receipt.ak` — per-(campaign, credential) receipt NFT.
+  The campaign validator requires it in the position on enroll and requires the
+  burn on unlock; the `enrolled` set enforces uniqueness.
 - `on-chain/validators/test_token.ak` — demo reward token (one-shot).
 
 ### Scaffold
@@ -173,11 +173,11 @@ vest_recovery`, and enrollment must finish before `end` and `lock_until`.
 ## 7. Tests and evidence
 
 - `on-chain/validators/receipt.ak`: **6 tests** (mint, burn, campaign binding, authorization, quantity).
-- `on-chain/validators/campaign.ak`: **36 tests** (happy: enroll, close, close
+- `on-chain/validators/campaign.ak`: **41 tests** (happy: enroll, close, close
   after allocations, unlock; negative: paused, no signature, after `end`, budget
   exhausted, wrong lock, wrong vesting beneficiary, wrong datum variant, close
   before `end`, close wrong owner, unlock before time, unlock wrong user).
-- `aiken check`: **49 checks, 0 errors, 0 warnings**.
+- `aiken check`: **54 checks, 0 errors, 0 warnings**.
 - `just test`: includes the scaffold's devnet end-to-end test.
 - Preprod evidence: see the README table (filled after the final run).
 
@@ -188,7 +188,7 @@ vest_recovery`, and enrollment must finish before `end` and `lock_until`.
 | Network | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign script address | `addr_test1wzsjjj5d7fkjaqgstmq84cxknxsvl5sfj6u4h554429c88qalhw40` |
+| Campaign script address | `addr_test1wpkqlugv7767wlvjc9q3gtqcgnuuc2fyx8emc08cltzs2zcd4p83p` |
 | Active campaign (DEMO) | `378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c44454d4f` |
 | DEMO create / enroll tx | `69f695ae…04b8` / `ec07dd6c…2104` |
 | Reward token (TIDE) policy | `28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf` |

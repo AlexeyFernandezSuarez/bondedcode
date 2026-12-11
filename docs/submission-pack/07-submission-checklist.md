@@ -8,7 +8,7 @@ Fecha límite: **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [x] Primer commit `31fd804` generado por `cardano-init`.
 - [x] `CARDANO_NETWORK=preprod` en `.env`.
 - [x] Validador `campaign.ak` + `test_token.ak`.
-- [x] 42 tests propios (36 campaña + 6 recibo); `aiken check` 49 checks, 0 errores, 0 warnings.
+- [x] 47 tests propios (41 campaña + 6 recibo); `aiken check` 54 checks, 0 errores, 0 warnings.
 - [x] Off-chain `campaign.ts` + `campaign-cli.ts`; typecheck/build verdes.
 - [x] ContractsLibrary reutilizado (`linear_vesting`, `Settings`,
       `authorization`) y documentado.
@@ -70,7 +70,7 @@ Fecha límite: **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 Deadline: **13 Dec 2026, 18:00 UTC**.
 
 - [x] Public repo, first commit `cardano-init`.
-- [x] Campaign validator + 42 tests; `aiken check` 49/0/0.
+- [x] Campaign validator + 47 tests; `aiken check` 49/0/0.
 - [x] Off-chain campaign bindings + CLI.
 - [x] ContractsLibrary reused and documented.
 - [x] Settings deployed on preprod.

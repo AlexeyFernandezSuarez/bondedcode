@@ -83,8 +83,9 @@ The product logic is `on-chain/validators/campaign.ak`:
   ContractsLibrary `linear_vesting` UTxO for the reward;
 - `Close` returns the unallocated budget to the owner after `end`;
 - `Unlock` returns the principal to the participant after `lock_until` and
-  burns the receipt NFT;
+  burns the receipt NFT (the validator requires the burn);
 - one enrollment per credential: the `enrolled` set is checked on `Enroll`;
+- `Enroll` requires exactly one receipt NFT in the position;
 - `Settings.pause_protocol` blocks new enrollments.
 
 `on-chain/validators/receipt.ak` mints the per-(campaign, credential) receipt

@@ -68,6 +68,9 @@ Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [x] Commit final inmutable + tag `submission` (se mueve en cada push final).
 - [ ] **Hosted demo desplegado** (`Dockerfile` + `render.yaml`, ver
       `docs/DEPLOY.md`) y URL agregada al README.
+- [ ] Commit final + tag `submission` pusheados **antes del 13/12 18:00 UTC**.
+      A esa hora los organizadores **forkean el repo**: no se aceptan cambios
+      después. Runbook: `docs/SUBMIT.md`.
 - [ ] Formulario final enviado con repo URL + SHA + frontend URL (opcional).
 - [x] Pitch deck PDF (13 slides) + guion de 20 min en `docs/pitch/` (incluido en el commit final).
 - [x] Verificar que el repo no tenga archivos del proyecto anterior (solo el

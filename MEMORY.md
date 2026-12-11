@@ -44,6 +44,10 @@ Working memory across sessions. Max ~60 lines. No secrets.
   The proxy runs inside WSL: run the demo server in WSL too, not on Windows
   (WSL cannot reach the Windows `localhost`).
 - Never tell judges to install a wallet: the demo path requires zero setup.
+- The organizers **fork the repo at the deadline** (2026-12-13 18:00 UTC). Push
+  the final commit and tag before that; no changes are accepted after.
+- Demeter hackathon credits: `console.demeter.run/hackathon/devx-2026`, code
+  `alwaystrue` (only swap the key if the current one starts returning 429).
 - `blueprint/plutus.json` is a build artifact but committed; regenerate with
   `just build`, never edit by hand.
 
@@ -60,5 +64,5 @@ Working memory across sessions. Max ~60 lines. No secrets.
 - Overview/commands: `README.md` · Agent rules: `AGENTS.md`
 - Pitch: `docs/pitch/Traccion-Pitch-EN.pdf` · Notes: `docs/pitch/SPEAKER-NOTES-EN.md`
 - Deploy: `docs/DEPLOY.md` · Security: `docs/security/threat-model.md`
-- Submission checklist: `docs/submission-checklist.md`
+- Submission checklist: `docs/submission-checklist.md` · Runbook: `docs/SUBMIT.md`
 - Last session: `docs/memory/sessions/2026-12-10.md`

@@ -818,6 +818,7 @@ export default function App() {
         const enrollOpen = Number(view.campaign.end) > now;
         const vestStarted = Number(view.campaign.vestStart) <= now;
         const unlockOpen = Number(view.campaign.lockUntil) <= now;
+        const canAct = Boolean(wallet) || demo;
         const isOwner =
           !demo &&
           deployment.owner.kind === "key" &&
@@ -939,37 +940,43 @@ export default function App() {
 
             <div className="row">
               <button
-                disabled={busy || (!wallet && !demo) || !enrollOpen}
+                disabled={busy || !canAct || !enrollOpen}
                 title={
-                  enrollOpen
-                    ? undefined
-                    : t("action.enrollClosed", { when: fmtDate(view.campaign.end) })
+                  !canAct
+                    ? t("action.needWallet")
+                    : enrollOpen
+                      ? undefined
+                      : t("action.enrollClosed", { when: fmtDate(view.campaign.end) })
                 }
                 onClick={() => act("enroll", deployment)}
               >
                 {t("action.enroll")}
               </button>
               <button
-                disabled={busy || (!wallet && !demo) || !vestStarted}
+                disabled={busy || !canAct || !vestStarted}
                 title={
-                  vestStarted
-                    ? undefined
-                    : t("action.claimNotYet", {
-                        when: fmtDate(view.campaign.vestStart),
-                      })
+                  !canAct
+                    ? t("action.needWallet")
+                    : vestStarted
+                      ? undefined
+                      : t("action.claimNotYet", {
+                          when: fmtDate(view.campaign.vestStart),
+                        })
                 }
                 onClick={() => act("claim", deployment)}
               >
                 {t("action.claim")}
               </button>
               <button
-                disabled={busy || (!wallet && !demo) || !unlockOpen}
+                disabled={busy || !canAct || !unlockOpen}
                 title={
-                  unlockOpen
-                    ? undefined
-                    : t("action.unlockNotYet", {
-                        when: fmtDate(view.campaign.lockUntil),
-                      })
+                  !canAct
+                    ? t("action.needWallet")
+                    : unlockOpen
+                      ? undefined
+                      : t("action.unlockNotYet", {
+                          when: fmtDate(view.campaign.lockUntil),
+                        })
                 }
                 onClick={() => act("unlock", deployment)}
               >
@@ -984,6 +991,8 @@ export default function App() {
                 </button>
               )}
             </div>
+
+            {!canAct && <p className="note">{t("action.readOnly")}</p>}
 
             <ul className="hints">
               <li>

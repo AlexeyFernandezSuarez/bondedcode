@@ -25,5 +25,15 @@ export default defineConfig({
     dedupe: ["@meshsdk/core", "@contracts-library/meshjs"],
     alias: { "campaign-engine-off-chain": offchain },
   },
-  server: { port: 5173 },
+  server: {
+    port: 5173,
+    // In development, forward the demo API to the local demo server so the
+    // dashboard has the same zero-wallet mode as the hosted build.
+    proxy: {
+      "/api": {
+        target: process.env.DEMO_API ?? "http://localhost:4173",
+        changeOrigin: true,
+      },
+    },
+  },
 });

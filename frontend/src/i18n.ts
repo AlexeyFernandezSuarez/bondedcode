@@ -134,6 +134,9 @@ const en = {
   "action.enrollClosed": "Enrollment closed on {when}.",
   "action.claimNotYet": "Claim opens when vesting starts, on {when}.",
   "action.unlockNotYet": "Unlock opens on {when}.",
+  "action.needWallet": "Connect a CIP-30 wallet or use the demo server.",
+  "action.readOnly":
+    "Read-only view: the numbers come from preprod. To enroll, claim or unlock, connect a CIP-30 wallet or open the demo server (no wallet needed).",
   "hint.enroll":
     "Locks {amount} {lock} until {until}. In exchange it allocates {reward} {rewardUnit}, vested until {vestEnd}.",
   "hint.claim":
@@ -304,6 +307,9 @@ const es: Record<MessageKey, string> = {
   "action.enrollClosed": "La inscripción cerró el {when}.",
   "action.claimNotYet": "Reclamar se habilita cuando empieza el vesting, el {when}.",
   "action.unlockNotYet": "Desbloquear se habilita el {when}.",
+  "action.needWallet": "Conectá una wallet CIP-30 o usá el demo server.",
+  "action.readOnly":
+    "Vista de solo lectura: los números vienen de preprod. Para inscribirte, reclamar o desbloquear, conectá una wallet CIP-30 o abrí el demo server (sin wallet).",
   "hint.enroll":
     "Bloquea {amount} {lock} hasta {until}. A cambio asigna {reward} {rewardUnit}, con vesting hasta {vestEnd}.",
   "hint.claim":

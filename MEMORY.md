@@ -40,6 +40,9 @@ Working memory across sessions. Max ~60 lines. No secrets.
   the current one expired.
 - The frontend has two views: `#campaigns` (dashboard) and `#protocols`
   (pricing/launch). `?demo=1` and `?lang=en|es` are shareable.
+- Vite dev (`:5173`) proxies `/api` to `:4173`, so demo mode also works there.
+  The proxy runs inside WSL: run the demo server in WSL too, not on Windows
+  (WSL cannot reach the Windows `localhost`).
 - Never tell judges to install a wallet: the demo path requires zero setup.
 - `blueprint/plutus.json` is a build artifact but committed; regenerate with
   `just build`, never edit by hand.

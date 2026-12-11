@@ -80,13 +80,24 @@ The `cardano-init` scaffold's gift card example (`giftcard.ak` and the gift-card
 parts of `off-chain/`) is kept because `just test` runs the scaffold's devnet
 end-to-end test. It is **not** the product; Tracción is the campaign engine.
 
-## Quick start
+## Run it
+
+| Path | How | Needs |
+|---|---|---|
+| **Hosted demo (judges)** | the URL at the top | nothing — it starts in demo mode |
+| **Local demo** | `node server/demo.mjs` → <http://localhost:4173> | `off-chain/.env.local` with `DEMETER_API_KEY` + `MNEMONIC` |
+| **Wallet dev server** | `just frontend` → <http://localhost:5173> | a preprod provider key and a CIP-30 wallet |
+
+Build and test everything:
 
 ```bash
 just build    # on-chain first (writes blueprint/plutus.json), then off-chain
 just test     # Aiken checks + off-chain tests + Yaci devnet end-to-end
-just frontend # dashboard against preprod (needs frontend/.env.local)
 ```
+
+`just frontend` is the Vite dev server, **not** the judge path: judges use the
+hosted demo or `node server/demo.mjs`. On Windows the Node toolchain lives in
+WSL, so run `just build`, `just test` and the demo server inside WSL.
 
 ### Judge tour (60 seconds)
 

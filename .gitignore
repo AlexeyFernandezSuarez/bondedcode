@@ -41,3 +41,7 @@ wallet/
 *.tsbuildinfo
 devnet/.yaci-devnet.log
 devnet/yaci-cli.history
+
+# Local agent skills and internal prep (not part of the submission)
+.opencode/
+prep/

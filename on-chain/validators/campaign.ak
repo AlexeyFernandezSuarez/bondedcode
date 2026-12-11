@@ -15,9 +15,12 @@ use aiken/collection/list
 use aiken/crypto.{ScriptHash}
 use aiken/interval.{after, between, is_entirely_after, is_entirely_before}
 use cardano/address.{
-  Address, Credential, Script, VerificationKey, from_script, from_verification_key,
+  Address, Credential, Script, VerificationKey, from_script,
+  from_verification_key,
 }
-use cardano/assets.{AssetName, Assets, PolicyId, add, from_lovelace, lovelace_of}
+use cardano/assets.{
+  AssetName, Assets, PolicyId, add, from_lovelace, lovelace_of,
+}
 use cardano/transaction.{
   InlineDatum, Input, NoDatum, Output, OutputReference, Transaction, placeholder,
 }
@@ -822,7 +825,11 @@ test fail_enroll_position_for_another_user() fail {
   run_enroll(
     Transaction {
       ..enroll_tx_with(c),
-      outputs: [campaign_output(c2), position_output(p_other), vesting_output(v, c)],
+      outputs: [
+        campaign_output(c2),
+        position_output(p_other),
+        vesting_output(v, c),
+      ],
     },
   )
 }
@@ -842,7 +849,11 @@ test fail_enroll_position_wrong_unlock_at() fail {
   run_enroll(
     Transaction {
       ..enroll_tx_with(c),
-      outputs: [campaign_output(c2), position_output(p_early), vesting_output(v, c)],
+      outputs: [
+        campaign_output(c2),
+        position_output(p_early),
+        vesting_output(v, c),
+      ],
     },
   )
 }
@@ -862,7 +873,11 @@ test fail_enroll_position_wrong_campaign_nft() fail {
   run_enroll(
     Transaction {
       ..enroll_tx_with(c),
-      outputs: [campaign_output(c2), position_output(p_wrong), vesting_output(v, c)],
+      outputs: [
+        campaign_output(c2),
+        position_output(p_wrong),
+        vesting_output(v, c),
+      ],
     },
   )
 }
@@ -912,13 +927,7 @@ test fail_close_wrong_remaining() fail {
     datum: NoDatum,
     reference_script: None,
   }
-  run_close_with(
-    c,
-    Transaction {
-      ..close_tx_with(c),
-      outputs: [owner_output],
-    },
-  )
+  run_close_with(c, Transaction { ..close_tx_with(c), outputs: [owner_output] })
 }
 
 // Unlock returns the whole principal, not part of it.
@@ -931,13 +940,7 @@ test fail_unlock_partial_principal() fail {
     datum: NoDatum,
     reference_script: None,
   }
-  run_unlock_with(
-    p,
-    Transaction {
-      ..unlock_tx_with(p),
-      outputs: [short],
-    },
-  )
+  run_unlock_with(p, Transaction { ..unlock_tx_with(p), outputs: [short] })
 }
 
 // Unlock returns the locked asset, not a different token.
@@ -950,13 +953,7 @@ test fail_unlock_wrong_asset() fail {
     datum: NoDatum,
     reference_script: None,
   }
-  run_unlock_with(
-    p,
-    Transaction {
-      ..unlock_tx_with(p),
-      outputs: [wrong],
-    },
-  )
+  run_unlock_with(p, Transaction { ..unlock_tx_with(p), outputs: [wrong] })
 }
 
 // ---- config immutability, output uniqueness and Settings binding
@@ -1034,10 +1031,7 @@ test fail_enroll_two_vesting_outputs() fail {
 // required to decode `pause_protocol`.
 test fail_enroll_without_settings_reference() fail {
   run_enroll(
-    Transaction {
-      ..enroll_tx_with(campaign_datum()),
-      reference_inputs: [],
-    },
+    Transaction { ..enroll_tx_with(campaign_datum()), reference_inputs: [] },
   )
 }
 
@@ -1085,7 +1079,11 @@ test fail_enroll_drains_campaign_ada() fail {
     address: from_script(campaign_script),
     value: from_lovelace(1_500_000)
       |> add(c.nft_policy, c.nft_name, 1)
-      |> add(c.reward_policy, c.reward_name, c.budget - (c.allocated + c.reward_per_user)),
+      |> add(
+          c.reward_policy,
+          c.reward_name,
+          c.budget - ( c.allocated + c.reward_per_user ),
+        ),
     datum: InlineDatum(campaign_state_data(c2)),
     reference_script: None,
   }
@@ -1108,15 +1106,8 @@ test fail_close_drains_campaign_ada() fail {
     datum: NoDatum,
     reference_script: None,
   }
-  run_close_with(
-    c,
-    Transaction {
-      ..close_tx_with(c),
-      outputs: [owner_output],
-    },
-  )
+  run_close_with(c, Transaction { ..close_tx_with(c), outputs: [owner_output] })
 }
-
 
 // ---- uniqueness per credential
 

@@ -14,7 +14,9 @@ use cardano/address.{Script, VerificationKey, from_verification_key}
 use cardano/assets.{
   AssetName, Assets, PolicyId, add, flatten, from_lovelace, quantity_of,
 }
-use cardano/transaction.{Input, NoDatum, Output, OutputReference, Transaction, placeholder}
+use cardano/transaction.{
+  Input, NoDatum, Output, OutputReference, Transaction, placeholder,
+}
 use contracts_library/authorization
 
 validator receipt(campaign_nft_policy: PolicyId, campaign_nft_name: AssetName) {
@@ -33,12 +35,15 @@ validator receipt(campaign_nft_policy: PolicyId, campaign_nft_name: AssetName) {
     let (_, name, quantity) = entry
 
     // The asset name is the credential hash that owns the receipt.
-    let authorized =
-      authorization.is_authorized(
-        VerificationKey(name),
-        extra_signatories,
-        withdrawals,
-      ) || authorization.is_authorized(Script(name), extra_signatories, withdrawals)
+    let authorized = authorization.is_authorized(
+      VerificationKey(name),
+      extra_signatories,
+      withdrawals,
+    ) || authorization.is_authorized(
+      Script(name),
+      extra_signatories,
+      withdrawals,
+    )
 
     and {
       builtin.length_of_bytearray(name) == 28,
@@ -63,6 +68,10 @@ validator receipt(campaign_nft_policy: PolicyId, campaign_nft_name: AssetName) {
       },
     }
   }
+
+  else(_) {
+    fail
+  }
 }
 
 // ---------------------------------------------------------------- tests
@@ -71,7 +80,8 @@ const nft_policy = #"44444444444444444444444444444444444444444444444444444444"
 
 const nft_name = "CAMP"
 
-const receipt_policy = #"77777777777777777777777777777777777777777777777777777777"
+const receipt_policy =
+  #"77777777777777777777777777777777777777777777777777777777"
 
 const user_hash = #"22222222222222222222222222222222222222222222222222222222"
 

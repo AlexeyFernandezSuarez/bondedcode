@@ -664,7 +664,7 @@ export default function App() {
         <h2 className="hero-title">{t("hero.title")}</h2>
         <p className="hero-sub">{t("hero.sub")}</p>
 
-        {totals && (
+        {totals ? (
           <div className="hero-stats">
             <div>
               <strong>
@@ -683,7 +683,22 @@ export default function App() {
               <span>{t("stats.allocated")}</span>
             </div>
           </div>
-        )}
+        ) : campaigns.length > 0 ? (
+          <div className="hero-stats skeleton" aria-hidden="true">
+            <div>
+              <strong>…</strong>
+              <span>{t("stats.participants")}</span>
+            </div>
+            <div>
+              <strong>…</strong>
+              <span>{t("stats.tvl")}</span>
+            </div>
+            <div>
+              <strong>…</strong>
+              <span>{t("stats.allocated")}</span>
+            </div>
+          </div>
+        ) : null}
 
         <div className="row hero-actions">
           {demoAvailable !== false && !demo && (

@@ -986,3 +986,13 @@ select:focus {
     width: 100%;
   }
 }
+
+.hero-stats.skeleton strong {
+  color: #c3cdc7;
+  animation: skeleton 1.2s ease-in-out infinite;
+}
+
+@keyframes skeleton {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}

@@ -71,6 +71,12 @@ burned).
 
 ## 5. Limitations
 
+- **Receipt policy trust.** `receipt_policy` is a datum field chosen by the
+  campaign owner. The validator enforces that the position carries a receipt
+  under that policy and that unlock burns it, but it cannot verify that the
+  policy is the canonical receipt policy derived from the campaign NFT. A
+  factory would bind it. Uniqueness does not depend on it: the `enrolled` set is
+  authoritative.
 - No formal verification; invariants are tested, not proven.
 - No external audit. The validator is small, but the composition with
   ContractsLibrary inherits its beta status.

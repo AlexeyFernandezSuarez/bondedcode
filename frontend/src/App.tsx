@@ -266,6 +266,9 @@ export default function App() {
   const [run, setRun] = useState<ActionRun | null>(null);
   // Drives the enabled/disabled state of the action buttons as time passes.
   const [now, setNow] = useState(() => Date.now());
+  // The validator uses chain time; the demo API reports it. Keep the offset so
+  // the UI does not enable an action the chain would reject (or vice versa).
+  const [clockOffset, setClockOffset] = useState(0);
   const [page, setPage] = useState<"dashboard" | "protocols">(() =>
     window.location.hash === "#protocols" ? "protocols" : "dashboard",
   );
@@ -364,6 +367,9 @@ export default function App() {
         const response = await fetch("/api/status");
         if (response.ok) {
           const data = await response.json();
+          if (typeof data?.now === "number") {
+            setClockOffset(data.now - Date.now());
+          }
           const next: Record<string, CampaignView> = {};
           for (const item of data?.campaigns ?? []) {
             if (item?.policyId && item?.view) {
@@ -815,9 +821,10 @@ export default function App() {
       {active.map(({ deployment, view }) => {
         const reward = hexToText(deployment.rewardNameHex);
         const lock = deployment.lockPolicy ? hexToText(deployment.lockNameHex) : "ADA";
-        const enrollOpen = Number(view.campaign.end) > now;
-        const vestStarted = Number(view.campaign.vestStart) <= now;
-        const unlockOpen = Number(view.campaign.lockUntil) <= now;
+        const clock = now + clockOffset;
+        const enrollOpen = Number(view.campaign.end) > clock;
+        const vestStarted = Number(view.campaign.vestStart) <= clock;
+        const unlockOpen = Number(view.campaign.lockUntil) <= clock;
         const canAct = Boolean(wallet) || demo;
         const isOwner =
           !demo &&

@@ -5,9 +5,9 @@ Working memory across sessions. Max ~60 lines. No secrets.
 ## Current state
 - Product: **Tracción**, vested incentive campaign engine on Cardano. Repo name
   `bondedcode` is historical and organizer-approved.
-- Preprod: `DEMO3` open (until 2026-12-15 19:46 UTC), `DEMO2` closed + vested
-  with a claim and an unlock on record, `DEMO` fully vested and untouched for
-  judges. Settings instance live.
+- Preprod: `DEMO3` open (until 2026-12-15 19:46 UTC), `DEMO4` closed with two
+  vested positions for Claim/Unlock (one for the video, one for a judge),
+  `DEMO2` keeps the claim/unlock history. Settings instance live.
 - Demo server `:4173` (server-side signer, no extension) and Vite dev `:5173`
   (optional CIP-30 path). Demo auto-starts when no wallet is installed.
 - Submission pack, pitch deck (13 slides) and video shot list are in the repo.
@@ -18,8 +18,8 @@ Working memory across sessions. Max ~60 lines. No secrets.
   engines) — differentiation and judge alignment.
 - 2026-12-10 — Demo signs with a preprod wallet on the server — judges must not
   install extensions; the mnemonic never reaches the browser.
-- 2026-12-10 — Dashboard shows the 3 most recent campaigns (open, closed,
-  fully vested) — every action can be demonstrated live.
+- 2026-12-10 — Dashboard shows the 3 most recent campaigns (open, vested,
+  closed) — every action can be demonstrated live.
 - 2026-12-11 — Actions are disabled with the date they open — no guaranteed
   errors, honest UI.
 - 2026-12-11 — Hosted build compiles with **no** `VITE_*` key; the browser reads
@@ -34,8 +34,8 @@ Working memory across sessions. Max ~60 lines. No secrets.
   Windows using the compiled `dist`.
 - `off-chain/.env.local` stores the mnemonic **quoted**; host env vars must be
   pasted **without quotes** or bip39 fails.
-- Preprod chain time lags the wall clock (10–30 min). Schedule vesting with
-  margin; test claim/unlock only after chain time passes.
+- Preprod chain time lags the wall clock (10–30 min). The dashboard uses the
+  chain time reported by `/api/status`, not the wall clock.
 - Campaign windows are absolute. Before judging, recreate an open campaign if
   the current one expired.
 - The frontend has two views: `#campaigns` (dashboard) and `#protocols`

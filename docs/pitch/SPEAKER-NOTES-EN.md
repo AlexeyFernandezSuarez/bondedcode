@@ -65,7 +65,7 @@ close.
    building → signing → submitting → confirming → confirmed.
 4. Point at the tx hash and open Cardanoscan. Then back: the numbers on the card
    changed because the dashboard re-read the chain.
-5. On **DEMO** (closed, fully vested) press **Claim**, then **Unlock**. Say:
+5. On **DEMO4** (closed, vested) press **Claim**, then **Unlock**. Say:
    “This is the lifecycle working, not a mock.”
 6. Point at **Claim** on DEMO3: it is disabled, with a tooltip that says when
    vesting starts. “The UI does not let you start a transaction that cannot

@@ -2,7 +2,7 @@
 
 Screen-recording script. Every line under **Say** is what you speak; everything
 under **Do** is what you click or point at. The demo is real preprod: rehearse
-once on `DEMO3` (enroll) and `DEMO2` (claim/unlock), then record.
+once on `DEMO3` (enroll) and `DEMO4` (claim/unlock), then record.
 
 ## Before you hit record (5 minutes)
 
@@ -22,8 +22,8 @@ once on `DEMO3` (enroll) and `DEMO2` (claim/unlock), then record.
 | Campaign | State | Use in the video |
 |---|---|---|
 | `DEMO3` | enrollment open until 2026-12-15 19:46 UTC | enroll (creates a real position) |
-| `DEMO2` | closed, vested | claim + unlock (full lifecycle) |
-| `DEMO` | closed, fully vested, untouched | leave it for the judges |
+| `DEMO4` | closed, vested, two positions | claim + unlock (one position for the video) |
+| `DEMO2` | closed, already claimed/unlocked | leave it as history |
 
 ---
 
@@ -91,7 +91,7 @@ Click **Dismiss** to close the timeline.
 
 ## 1:50 – 2:20 · Claim and unlock
 
-**Do:** scroll to `DEMO2` (closed, vested). Click **Claim**. Wait for
+**Do:** scroll to `DEMO4` (closed, vested). Click **Claim**. Wait for
 **Confirmed on preprod**; point at the hash. Then click **Unlock** and wait for
 confirmation.
 

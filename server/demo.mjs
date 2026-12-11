@@ -32,7 +32,7 @@ if (process.env.DEMO_MNEMONIC) process.env.MNEMONIC = process.env.DEMO_MNEMONIC;
 
 const { loadEnv, createWalletFromEnv, resolveNetwork, loadDeployment, waitForTx } =
   await import(pathToFileURL(join(offchain, "dist/node.js")).href);
-const { settingsRefFor } = await import(
+const { settingsRefFor, chainTime } = await import(
   pathToFileURL(join(offchain, "dist/settings.js")).href
 );
 const { CampaignContract } = await import(
@@ -369,6 +369,13 @@ const server = createServer(async (req, res) => {
           });
         }
       }
+      // Chain time, not the wall clock: the validator uses the block's time.
+      let now;
+      try {
+        now = await chainTime(primary.provider);
+      } catch {
+        now = Date.now();
+      }
       const defaultView = views.find((item) => item.policyId === campaign.policyId);
       if (!defaultView?.view) {
         return json(res, 503, {
@@ -380,6 +387,7 @@ const server = createServer(async (req, res) => {
         policyId: campaign.policyId,
         view: defaultView.view,
         campaigns: views,
+        now,
       });
     }
 

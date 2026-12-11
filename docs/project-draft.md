@@ -116,7 +116,7 @@ y [`docs/security/threat-model.md`](security/threat-model.md).
 ## 8. Estado actual
 
 - [x] Scaffold `cardano-init 0.6.1 --contracts-library`; primer commit intacto.
-- [x] Validador `campaign.ak` + 34 tests propios; `aiken check` 41 checks, 0
+- [x] Validador `campaign.ak` + 36 tests propios; `aiken check` 49 checks, 0
       errores, 0 warnings.
 - [x] Off-chain `campaign.ts` + `campaign-cli.ts`; typecheck/build verdes.
 - [x] Settings de ContractsLibrary desplegado en preprod:

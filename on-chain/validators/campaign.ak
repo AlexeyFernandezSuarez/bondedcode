@@ -15,7 +15,7 @@ use aiken/collection/list
 use aiken/crypto.{ScriptHash}
 use aiken/interval.{after, between, is_entirely_after, is_entirely_before}
 use cardano/address.{
-  Address, Credential, VerificationKey, from_script, from_verification_key,
+  Address, Credential, Script, VerificationKey, from_script, from_verification_key,
 }
 use cardano/assets.{AssetName, Assets, PolicyId, add, from_lovelace, lovelace_of}
 use cardano/transaction.{
@@ -48,6 +48,8 @@ pub type CampaignDatum {
   vest_end: Int,
   vest_recovery: Int,
   end: Int,
+  // Credential hashes already enrolled in this campaign (permanent uniqueness).
+  enrolled: List<ByteArray>,
 }
 
 pub type PositionDatum {
@@ -138,6 +140,7 @@ pub fn validate(
   when redeemer is {
     Enroll { user } -> {
       expect Campaign(c) = state
+      let user_hash = credential_hash(user)
 
       let settings = protocol_settings.read(
         tx,
@@ -185,6 +188,8 @@ pub fn validate(
         // Campaign invariants.
         c.reward_per_user > 0,
         c.lock_amount > 0,
+        // One enrollment per credential per campaign, forever.
+        !list.any(c.enrolled, fn(h) { h == user_hash }),
         c.allocated >= 0,
         c.allocated + c.reward_per_user <= c.budget,
         c.end <= c.vest_start,
@@ -207,6 +212,7 @@ pub fn validate(
           ..c,
           allocated: c.allocated + c.reward_per_user,
           participants: c.participants + 1,
+          enrolled: list.push(c.enrolled, user_hash),
         },
         // The position locks exactly the qualifying asset for this user.
         p == expected_position(c, user),
@@ -294,6 +300,13 @@ fn decode_vesting(output: Output) -> VestingDatum {
   expect InlineDatum(raw) = output.datum
   expect v: VestingDatum = raw
   v
+}
+
+fn credential_hash(credential: Credential) -> ByteArray {
+  when credential is {
+    VerificationKey(hash) -> hash
+    Script(hash) -> hash
+  }
 }
 
 fn expected_position(c: CampaignDatum, user: Credential) -> PositionDatum {
@@ -392,6 +405,7 @@ fn campaign_datum() -> CampaignDatum {
     vest_end: now + 3_000,
     vest_recovery: now + 4_000,
     end: now + 1_000,
+    enrolled: [],
   }
 }
 
@@ -472,6 +486,7 @@ fn enroll_tx_with(c: CampaignDatum) -> Transaction {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   let v = expected_vesting_for(c, VerificationKey(user_key))
@@ -600,6 +615,7 @@ test fail_enroll_wrong_lock_amount() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let v = expected_vesting_for(c, VerificationKey(user_key))
   run_enroll(
@@ -623,6 +639,7 @@ test fail_enroll_wrong_vesting_beneficiary() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   run_enroll(
     Transaction {
@@ -707,6 +724,7 @@ test fail_enroll_without_campaign_nft() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   let v = expected_vesting_for(c, VerificationKey(user_key))
@@ -733,6 +751,7 @@ test fail_enroll_state_keeps_extra_reward() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   let v = expected_vesting_for(c, VerificationKey(user_key))
@@ -758,6 +777,7 @@ test fail_enroll_without_vesting_output() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   run_enroll(
@@ -775,6 +795,7 @@ test fail_enroll_does_not_increment_participants() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   let v = expected_vesting_for(c, VerificationKey(user_key))
@@ -793,6 +814,7 @@ test fail_enroll_position_for_another_user() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   let p_other = PositionDatum { ..p, user: VerificationKey(owner_key) }
@@ -812,6 +834,7 @@ test fail_enroll_position_wrong_unlock_at() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   let p_early = PositionDatum { ..p, unlock_at: p.unlock_at - 1 }
@@ -831,6 +854,7 @@ test fail_enroll_position_wrong_campaign_nft() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   let p_wrong = PositionDatum { ..p, campaign_nft_policy: test_settings_policy }
@@ -850,6 +874,7 @@ test fail_enroll_vesting_short_by_one() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   let v = expected_vesting_for(c, VerificationKey(user_key))
@@ -945,6 +970,7 @@ test fail_enroll_changes_reward_per_user() fail {
     reward_per_user: c.reward_per_user + 1,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   let v = expected_vesting_for(c, VerificationKey(user_key))
@@ -963,6 +989,7 @@ test fail_enroll_two_positions() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   let v = expected_vesting_for(c, VerificationKey(user_key))
@@ -986,6 +1013,7 @@ test fail_enroll_two_vesting_outputs() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   let v = expected_vesting_for(c, VerificationKey(user_key))
@@ -1020,6 +1048,7 @@ test fail_enroll_duplicate_campaign_nft() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   let v = expected_vesting_for(c, VerificationKey(user_key))
@@ -1048,6 +1077,7 @@ test fail_enroll_drains_campaign_ada() fail {
     ..c,
     allocated: c.allocated + c.reward_per_user,
     participants: c.participants + 1,
+    enrolled: list.push(c.enrolled, user_key),
   }
   let p = expected_position_for(c, VerificationKey(user_key))
   let v = expected_vesting_for(c, VerificationKey(user_key))
@@ -1085,4 +1115,20 @@ test fail_close_drains_campaign_ada() fail {
       outputs: [owner_output],
     },
   )
+}
+
+
+// ---- uniqueness per credential
+
+// A credential already in the campaign cannot enroll again, even with a valid
+// transaction shape.
+test fail_enroll_same_user_twice() fail {
+  let c = CampaignDatum { ..campaign_datum(), enrolled: [user_key] }
+  run_enroll_with(c, enroll_tx_with(c))
+}
+
+// A different credential is accepted on a campaign that already has enrollments.
+test success_enroll_second_credential() {
+  let c = CampaignDatum { ..campaign_datum(), enrolled: [owner_key] }
+  run_enroll_with(c, enroll_tx_with(c))
 }

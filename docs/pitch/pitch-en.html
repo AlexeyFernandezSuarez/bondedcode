@@ -424,8 +424,8 @@
         <strong>cardano-init</strong> and <strong>ContractsLibrary</strong>.
       </p>
       <div class="grid-3" style="margin-top: 8mm">
-        <div class="stat"><strong>2</strong><span>live campaigns on preprod</span></div>
-        <div class="stat"><strong>34</strong><span>validator tests · 41 Aiken checks</span></div>
+        <div class="stat"><strong>3</strong><span>live campaigns on preprod</span></div>
+        <div class="stat"><strong>34</strong><span>validator tests · 49 Aiken checks</span></div>
         <div class="stat"><strong>0</strong><span>campaign engines on Cardano before this</span></div>
       </div>
       <div class="foot">
@@ -515,6 +515,7 @@
           <div class="card">
             <h3>What the validator enforces</h3>
             <ul class="tight" style="margin-top: 2mm">
+              <li>One enrollment per credential: the campaign keeps an <code>enrolled</code> set and mints a receipt NFT.</li>
               <li>The campaign input holds the NFT and enough reward budget.</li>
               <li>The state output holds exactly <code>budget − allocated</code>.</li>
               <li>One position and one vesting UTxO per enrollment, with matching terms.</li>
@@ -593,7 +594,7 @@
           <div class="card" style="margin-top: 5mm">
             <h3>Evidence</h3>
             <p>
-              41 Aiken checks, 34 campaign validator tests (happy paths and
+              49 Aiken checks, 36 campaign validator tests (happy paths and
               negatives), off-chain tests, and the cardano-init devnet
               end-to-end suite (10/10).
             </p>
@@ -727,7 +728,7 @@
               <tr><td>Aiken checks</td><td><strong>22 / 0 warnings</strong></td></tr>
               <tr><td>Campaign validator tests</td><td><strong>15</strong></td></tr>
               <tr><td>Off-chain tests + devnet e2e</td><td><strong>9 + 10/10</strong></td></tr>
-              <tr><td>Live campaigns (preprod)</td><td><strong>2</strong></td></tr>
+              <tr><td>Live campaigns (preprod)</td><td><strong>3</strong></td></tr>
               <tr><td>Frontend</td><td><strong>one command + hosted demo</strong></td></tr>
             </table>
           </div>

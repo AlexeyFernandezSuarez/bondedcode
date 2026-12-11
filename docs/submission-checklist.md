@@ -33,8 +33,8 @@ Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [x] Gap documentado: AlphaGrowth §2.3, E1 28.8/100, cero motores en Cardano.
 - [x] Spec: `specs/features/002-vested-campaigns/spec.md`.
 - [x] Validador `on-chain/validators/campaign.ak` + `test_token.ak`.
-- [x] 34 tests propios del validador (happy + negativos + invariantes).
-- [x] `aiken check`: 41 checks, 0 errores, 0 warnings.
+- [x] 36 tests propios del validador (happy + negativos + invariantes).
+- [x] `aiken check`: 49 checks, 0 errores, 0 warnings.
 - [x] Off-chain `campaign.ts` + `campaign-cli.ts`; typecheck/build verdes.
 - [x] ContractsLibrary reutilizado y documentado (`linear_vesting`, `Settings`,
       `authorization`); nuevo: la capa de campaña.
@@ -53,7 +53,7 @@ Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [x] Script address, policy IDs y tx hashes copiados al README.
 - [x] Frontend compila y está cableado; demo server-side probado contra preprod
       (enroll, claim, unlock reales).
-- [x] Campaña abierta para jueces: `DEMO6` hasta el 15 dic 19:45 UTC; `DEMO`
+- [x] Campaña abierta para jueces: `DEMO11` hasta el 15 dic 19:45 UTC; `DEMO9`/`DEMO8`
       queda 100% vestida para probar Claim/Unlock.
 
 ## Antes de entregar
@@ -64,7 +64,7 @@ Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [ ] Video demo de 3 min grabado (shot list en `docs/pitch/VIDEO-SHOT-LIST-EN.md`).
 - [ ] Entrevista con Always True agendada/grabada.
 - [x] `just build` + `just test` desde un clon limpio del repo remoto (WSL):
-      build OK y "All tests passed" (41 checks, 9 off-chain, devnet 10/10).
+      build OK y "All tests passed" (49 checks, 9 off-chain, devnet 10/10).
 - [x] Commit final inmutable + tag `submission` (se mueve en cada push final).
 - [ ] **Hosted demo desplegado** (`Dockerfile` + `render.yaml`, ver
       `docs/DEPLOY.md`) y URL agregada al README.

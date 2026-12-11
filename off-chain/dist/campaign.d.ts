@@ -48,6 +48,8 @@ export type CampaignScripts = {
     tokenNameHex: string;
     vestingAddress: string;
     vestingHash: string;
+    receiptScript: string;
+    receiptPolicyId: string;
 };
 export type CampaignDatum = {
     owner: Credential;
@@ -67,6 +69,8 @@ export type CampaignDatum = {
     vestEnd: number;
     vestRecovery: number;
     end: number;
+    /** Credential hashes already enrolled (permanent uniqueness). */
+    enrolled: string[];
 };
 export type PositionDatum = {
     campaignNftPolicy: string;

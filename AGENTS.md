@@ -82,8 +82,15 @@ The product logic is `on-chain/validators/campaign.ak`:
 - `Enroll` creates a `Position` UTxO (locked qualifying asset) and a
   ContractsLibrary `linear_vesting` UTxO for the reward;
 - `Close` returns the unallocated budget to the owner after `end`;
-- `Unlock` returns the principal to the participant after `lock_until`;
+- `Unlock` returns the principal to the participant after `lock_until` and
+  burns the receipt NFT;
+- one enrollment per credential: the `enrolled` set is checked on `Enroll`;
 - `Settings.pause_protocol` blocks new enrollments.
+
+`on-chain/validators/receipt.ak` mints the per-(campaign, credential) receipt
+NFT (asset name = credential hash) on enrollment and allows the credential to
+burn it on unlock. The campaign validator does not need it: uniqueness comes
+from the `enrolled` set.
 
 `on-chain/validators/test_token.ak` is dev-only demo tooling (one-shot reward
 token). `on-chain/validators/giftcard.ak` and `policy_nft.ak` are the

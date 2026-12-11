@@ -98,6 +98,8 @@ export type CampaignScripts = {
   tokenNameHex: string;
   vestingAddress: string;
   vestingHash: string;
+  receiptScript: string;
+  receiptPolicyId: string;
 };
 
 export type CampaignDatum = {
@@ -118,6 +120,8 @@ export type CampaignDatum = {
   vestEnd: number;
   vestRecovery: number;
   end: number;
+  /** Credential hashes already enrolled (permanent uniqueness). */
+  enrolled: string[];
 };
 
 export type PositionDatum = {
@@ -192,6 +196,7 @@ export function decodeCampaignDatum(plutusData: string): CampaignDatum {
     vestEnd: Number(decodeInt(f[14])),
     vestRecovery: Number(decodeInt(f[15])),
     end: Number(decodeInt(f[16])),
+    enrolled: (f[17]?.list ?? []).map((item) => item?.bytes ?? ""),
   };
 }
 
@@ -253,6 +258,7 @@ function campaignDatumData(c: CampaignDatum): Data {
     intData(c.vestEnd),
     intData(c.vestRecovery),
     intData(c.end),
+    c.enrolled.map((hash) => bytesData(hash)) as unknown as Data,
   ]);
 }
 
@@ -348,12 +354,19 @@ export class CampaignContract {
       ],
       "JSON",
     );
+    const receiptScript = applyParamsToScript(
+      findValidator(bundledBlueprint, "receipt.mint"),
+      [builtinByteString(policyId), builtinByteString(tokenNameHex)],
+      "JSON",
+    );
     return {
       campaignScript,
       campaignAddress: this.builder.scriptAddress({
         code: campaignScript,
         version: LANGUAGE_VERSION,
       }),
+      receiptScript,
+      receiptPolicyId: resolveScriptHash(receiptScript, LANGUAGE_VERSION),
       policyScript,
       policyId,
       unit: policyId + tokenNameHex,
@@ -399,6 +412,7 @@ export class CampaignContract {
       vestEnd: args.vestEnd,
       vestRecovery: args.vestRecovery,
       end: args.end,
+      enrolled: [],
     };
 
     const rewardUnit = args.rewardPolicy + args.rewardNameHex;
@@ -459,11 +473,17 @@ export class CampaignContract {
 
     const userAddress = options.userAddress ?? (await this.wallet.getChangeAddress());
     const user: Credential = { kind: "key", hash: resolvePaymentKeyHash(userAddress) };
+    const userHash = user.hash;
+
+    if (c.enrolled.includes(userHash)) {
+      throw new Error("Already enrolled in this campaign");
+    }
 
     const c2: CampaignDatum = {
       ...c,
       allocated: c.allocated + c.rewardPerUser,
       participants: c.participants + 1n,
+      enrolled: [...c.enrolled, userHash],
     };
     const position: PositionDatum = {
       campaignNftPolicy: c.nftPolicy,
@@ -495,10 +515,15 @@ export class CampaignContract {
     const stateValue: Record<string, bigint> = { lovelace: MIN_ADA, [nftUnit]: 1n };
     if (remaining > 0n) stateValue[rewardUnit] = remaining;
 
+    const receiptUnit = scripts.receiptPolicyId + userHash;
     const positionValue: Record<string, bigint> =
       c.lockPolicy === ""
-        ? { lovelace: c.lockAmount + MIN_ADA }
-        : { lovelace: MIN_ADA, [c.lockPolicy + c.lockName]: c.lockAmount };
+        ? { lovelace: c.lockAmount + MIN_ADA, [receiptUnit]: 1n }
+        : {
+            lovelace: MIN_ADA,
+            [c.lockPolicy + c.lockName]: c.lockAmount,
+            [receiptUnit]: 1n,
+          };
 
     // The on-chain validator requires the enrollment interval to be entirely
     // before `end` and `lock_until`. Use chain time and a 2s safety buffer.
@@ -517,6 +542,12 @@ export class CampaignContract {
           label: "campaign",
         }),
         ...authorizationParts(user, undefined),
+        mint.plutus({
+          script: { code: scripts.receiptScript, version: LANGUAGE_VERSION },
+          redeemer: { data: mConStr0([]) },
+          assets: { [userHash]: 1n },
+          label: "receipt",
+        }),
         referenceInput({ utxo: settingsUtxo, label: "settings" }),
         output({
           address: scripts.campaignAddress,
@@ -647,6 +678,12 @@ export class CampaignContract {
           label: "position",
         }),
         ...authorizationParts(p.user, undefined),
+        mint.plutus({
+          script: { code: scripts.receiptScript, version: LANGUAGE_VERSION },
+          redeemer: { data: mConStr0([]) },
+          assets: { [p.user.hash]: -1n },
+          label: "receiptBurn",
+        }),
         output({ address, value, label: "unlock" }),
         validity({ from: p.unlockAt }),
       ],

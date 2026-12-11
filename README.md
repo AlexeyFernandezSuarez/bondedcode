@@ -16,10 +16,10 @@ recovers the unallocated budget.
 The dashboard attributes **TVL, rewards allocated, vested and claimed** to each
 campaign, on-chain and publicly.
 
-A wallet can enroll more than once: every enrollment is a **position** with its
-own lock and vesting, and the campaign counter counts positions, not unique
-wallets. Per-user uniqueness is deliberately not enforced on-chain — the
-position is the accounting unit.
+One credential can enroll **once per campaign**: the campaign datum keeps an
+`enrolled` set and rejects a second enrollment. Each enrollment is a
+**position** with its own lock and vesting, and its receipt NFT (asset name =
+credential hash) is minted into the position and burned on unlock.
 
 ## Live demo
 
@@ -50,6 +50,7 @@ ecosystem is missing, not a copy of what it already has."*
 |---|---|---|
 | `campaign` validator | Campaign state, enrollment, positions, close, unlock; reads `Settings` for pause | **New** (`on-chain/validators/campaign.ak`) |
 | Campaign NFT (`policy_nft`) | Unique campaign identity; the attribution key | Scaffold one-shot policy, reused |
+| `receipt` policy | One receipt NFT per (campaign, credential); minted on enroll, burned on unlock | **New** (`on-chain/validators/receipt.ak`) |
 | `linear_vesting` | Vested reward claims | **ContractsLibrary**, reused as-is |
 | `Settings` | Protocol pause (`pause_protocol`) | **ContractsLibrary**, deployed via `@contracts-library/meshjs` |
 | `test_token` | Dev-only one-shot reward token for the preprod demo | New, demo tooling |
@@ -96,8 +97,8 @@ just frontend # dashboard against preprod (needs frontend/.env.local)
 3. The open campaign: press **Enroll**. The timeline shows build → sign →
    submit → confirm and ends with the tx hash on Cardanoscan; the numbers
    refresh from the chain (one more position, more TVL, more allocated).
-4. `DEMO5` is closed and vested: **Claim** and **Unlock** succeed there
-   (two positions, so there is one for the video and one for a judge).
+4. `DEMO9` and `DEMO8` are closed and vested: **Claim** and **Unlock** succeed
+   there (one campaign for the video, one for a judge).
 5. Every card states its state and dates. Actions that cannot run **yet**
    (enrollment closed, nothing vested, still locked) are disabled and say
    exactly when they open; if a transaction fails, the timeline stops at the
@@ -139,7 +140,7 @@ CIP-30 wallet. `server/demo.mjs` signs `enroll` / `claim` / `unlock` with a
 Open the **Live demo** URL (top of this README or the submission form). With no
 CIP-30 wallet installed the dashboard **starts in demo mode automatically**;
 otherwise press **“Try it — no wallet needed”** (“Probar en modo demo”). Then
-**Enroll** on `DEMO6`. No extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
+**Enroll** on `DEMO11`. No extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
 
 `docs/DEPLOY.md` has the full recipe (Render Blueprint, Railway or plain
 Docker), the exact environment variables and the security notes.
@@ -226,9 +227,9 @@ the repo.
 - The demo server serves the **2 most recent** campaigns in
   `off-chain/campaigns.json` (`DEMO_CAMPAIGNS` changes the count) and
   `just demo` syncs the same list to the frontend. The committed set is built
-  so every action can be exercised: `DEMO6` is **open for enrollment until
-  2026-12-15 19:45 UTC** and `DEMO5` is closed with **two vested positions** for
-  Claim and Unlock.
+  so every action can be exercised: `DEMO11` is **open for enrollment until
+  2026-12-15 19:45 UTC**, and `DEMO9`/`DEMO8` are closed with a vested position
+  each (one for the video, one for a judge).
 - Each card shows its real state (`Enrollment open` / `Enrollment closed`) and
   the exact dates; an action that is not available yet is disabled with the
   date it opens, and a failing transaction stops at the real step with the
@@ -281,13 +282,17 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | Network | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign script address | `addr_test1wp45pun9a2yyzz3jzt3dmy6ss4lh7vmryc5auxzjmn58x8c2m03s9` |
-| Vested demo campaign (DEMO5) | `f080c85c2aeed2220244a07336b5f2db9392bad4da009697fc69294044454d4f35` |
-| DEMO5 create tx | `c7ce7ddcae8489320bab6102762cc035899f525df260fb364f81b8008ba08c80` |
-| DEMO5 enroll txs | `2f329934504f5e6a9c33eabc2a08432907b31cf814baa3fc2f1518635d5b00f7`, `334cbde057c35a33cbada4a39cb6089a9e1ad11758fc0c18a2e94fce94345686` |
-| Open campaign (DEMO6) | `771b2e21dcb8a9fee50ceea383b5fb4eceed54057e0e2ea3106e7d4d44454d4f36` |
-| DEMO6 create tx | `b9c78360807a5a899611bcedb8aa2897095d864c8d3890de51a3a81a9a632b2e` |
-| DEMO6 enroll tx | `b7b1deed0c2c76336bd7161119a1e8ec7a0d789cc9907e31397cfd4105d9d52c` |
+| Campaign script address | `addr_test1wzsjjj5d7fkjaqgstmq84cxknxsvl5sfj6u4h554429c88qalhw40` |
+| Vested campaign for the video (DEMO8) | `4bd65cb1fad20af558b6616d4efa56ccb1c3ed0b3cb214be949b74aa44454d4f38` |
+| DEMO8 create tx | `9ab39c2abe7647e99d194add204893edc267e022d9b058134db4c1225d4d5fdb` |
+| DEMO8 enroll tx | `97c69078a537470147dd7ea0d0514b6d8ad3951cf5b0199bbe5ac781ddb47501` |
+| Vested campaign for judges (DEMO9) | `6857d5e3454908cfa1150cb7096ca2e6ce5a3db618765f985d59e6e844454d4f39` |
+| DEMO9 create tx | `302e5203bfe9c41e64d76e7d524b461bee6304008c8ca600a7b44d08a99dbd44` |
+| DEMO9 enroll tx | `3b71cff4592e4af4e6492fb14f009e1e77979497d309b18b2d93e9f7f832dd70` |
+| Open campaign (DEMO11) | `e3f674f8c956041c27839f65da3e87ec38e10e0c13b716a25b90479244454d4f3131` |
+| DEMO11 create tx | `1dec1b2acf9a387edab691edc4581a469502fd812e7b0de84cef1da749efc8a2` |
+| DEMO11 enroll tx | `fc422b6373293f375b19459052904cb74f62be3a9e56c6eae34315064f910a22` |
+| Uniqueness test (DEMO7) | create `7a231d25…`, enroll `2c8fc1a7…`, claim `b770b8a1…`, unlock `38b1f954…` |
 | Recently closed campaign (DEMO2) | `3d647ea3e1d1748c98859c8d312701d4c357564ed9cdf0c81b62516244454d4f32` |
 | DEMO2 create tx | `8819b44bd5cbbdabc64436d201c7b00f0005b564efbdd4c99c3efcf78cd436f9` |
 | DEMO2 enroll tx | `fd5775c54e5754f08c6df24c72e5505fc28581a9ca93f6d61f7c8ababc7700e5` |
@@ -305,8 +310,8 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | CAMP3 close tx | `5034a78421e25459cff8398d373c359fa7db080ebc39ada6fc861bdef51d1e84` |
 
 The CAMP3 lifecycle is the end-to-end evidence (create → enroll → claim →
-unlock → close); the DEMO6/DEMO5 set gives the dashboard two live states:
-open for enrollment, and vested for claim/unlock. The Settings instance above is the
+unlock → close); the DEMO11/DEMO9/DEMO8 set gives the dashboard three live
+campaigns: one open for enrollment and two vested for claim/unlock. The Settings instance above is the
 ContractsLibrary instance the campaign reads for `pause_protocol`.
 
 The final commit is the one submitted to the hackathon, so this table is
@@ -360,12 +365,13 @@ Two deliberate limits:
   dashboard shows a **curated list** (`frontend/public/campaigns.json`, synced
   from `off-chain/campaigns.json`) and every card prints the campaign address and
   NFT so a user can verify it. A factory/allowlist is roadmap.
-- **No per-user uniqueness.** Each enrollment is a position; the counter counts
-  positions, not unique wallets.
+- **One enrollment per credential.** The `enrolled` set in the campaign datum is
+  checked and extended on every enrollment; the receipt NFT (asset name =
+  credential hash) is minted into the position and burned on unlock.
 
 ## Tests
 
-- `on-chain/validators/campaign.ak`: **34 unit tests** (4 happy paths, 30
+- `on-chain/validators/campaign.ak`: **36 unit tests** (4 happy paths, 32
   negatives). Each attack in the threat model maps to at least one test:
 
   | Attack | Tests |
@@ -389,9 +395,16 @@ Two deliberate limits:
   | Campaign ADA drained on enroll | `fail_enroll_drains_campaign_ada` |
   | Campaign ADA left behind on close | `fail_close_drains_campaign_ada` |
   | Datum confusion | `fail_enroll_with_position_datum` |
+  | Same credential enrolls twice | `fail_enroll_same_user_twice` |
+  | Receipt minted without the campaign | `fail_mint_without_campaign_input` |
+  | Receipt minted by another credential | `fail_mint_unauthorized` |
+  | Receipt burned by another credential | `fail_burn_unauthorized` |
+  | Receipt with the wrong quantity | `fail_mint_wrong_quantity` |
+- `on-chain/validators/receipt.ak`: **6 tests** for the receipt policy (mint,
+  burn, campaign binding, authorization, quantity).
 - `on-chain/validators/giftcard.ak`: the scaffold's 7 tests (kept for the
   devnet end-to-end path).
-- `aiken check`: 41 checks, 0 errors, 0 warnings.
+- `aiken check`: 49 checks, 0 errors, 0 warnings (36 campaign, 6 receipt, 7 gift card).
 - `just test` includes the Yaci devnet end-to-end test.
 
 Run the security gate:

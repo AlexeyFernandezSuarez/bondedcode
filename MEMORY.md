@@ -5,10 +5,12 @@ Working memory across sessions. Max ~60 lines. No secrets.
 ## Current state
 - Product: **Tracción**, vested incentive campaign engine on Cardano. Repo name
   `bondedcode` is historical and organizer-approved.
-- Preprod: `DEMO6` open (until 2026-12-15 19:45 UTC), `DEMO5` closed with two
-  vested positions for Claim/Unlock (one for the video, one for a judge).
-  Script address `addr_test1wp45pun9…` (new hash after the ADA fix). Settings
-  instance live.
+- Preprod: `DEMO11` open (until 2026-12-15 19:45 UTC), `DEMO9` and `DEMO8`
+  closed and vested (one for the video, one for a judge). Script address
+  `addr_test1wzsjjj5d…` (new hash after the uniqueness change). Settings live.
+- Uniqueness: one enrollment per credential per campaign (`enrolled` set in the
+  datum) + receipt NFT (asset name = credential hash) minted on enroll and
+  burned on unlock.
 - Demo server `:4173` (server-side signer, no extension) and Vite dev `:5173`
   (optional CIP-30 path). Demo auto-starts when no wallet is installed.
 - Submission pack, pitch deck (13 slides) and video shot list are in the repo.
@@ -47,7 +49,8 @@ Working memory across sessions. Max ~60 lines. No secrets.
 - Never tell judges to install a wallet: the demo path requires zero setup.
 - A validator change changes the script hash **and the campaign address**:
   campaigns created before the change are no longer served. Create one final
-  batch after the last validator edit (this is why `DEMO5`/`DEMO6` exist).
+  batch after the last validator edit (this is why `DEMO8`/`DEMO9`/`DEMO11`
+  exist). Mesh's serializer wants a raw array for a Plutus list, not `mList`.
 - The organizers **fork the repo at the deadline** (2026-12-13 18:00 UTC). Push
   the final commit and tag before that; no changes are accepted after.
 - Demeter hackathon credits: `console.demeter.run/hackathon/devx-2026`, code

@@ -101,10 +101,14 @@ Every attack in this table has a named negative test in
 | Min-ADA / rounding | Locked principal below the intended amount | Exact asset quantities and `>= lock_amount` | `fail_enroll_wrong_lock_amount` |
 | Campaign ADA drained on enrollment | The caller routes the campaign's min-ADA to their change | The state output keeps at least the input's lovelace | `fail_enroll_drains_campaign_ada` |
 | Campaign ADA left behind on close | The owner output takes less lovelace than the state held | The owner output keeps at least the input's lovelace | `fail_close_drains_campaign_ada` |
+| Same credential enrolls twice | Duplicate positions and rewards for one user | The `enrolled` set rejects a credential that is already there | `fail_enroll_same_user_twice` |
+| Receipt minted outside an enrollment | Fake proof NFTs | The receipt policy requires a campaign-state input | `fail_mint_without_campaign_input` |
+| Receipt minted/burned by another credential | Theft of the receipt | The asset name is the credential hash and must authorize | `fail_mint_unauthorized`, `fail_burn_unauthorized` |
+| Receipt with the wrong quantity | Duplicate receipts | Exactly one asset entry with quantity ±1 | `fail_mint_wrong_quantity` |
 
 ## 6. Test coverage
 
-`on-chain/validators/campaign.ak` ships 34 unit tests: 4 happy paths and 30
+`on-chain/validators/campaign.ak` ships 36 unit tests: 4 happy paths and 32
 negatives, at least one per attack in section 5.
 
 | Attack (section 5) | Invariant | Tests |
@@ -122,7 +126,7 @@ negatives, at least one per attack in section 5.
 | Wrong principal | the position locks exactly the campaign's amount | `fail_enroll_wrong_lock_amount` |
 | Datum confusion | a position datum cannot be spent as campaign state | `fail_enroll_with_position_datum` |
 
-`aiken check`: **41 checks, 0 errors, 0 warnings**. `just test` also runs the
+`aiken check`: **49 checks, 0 errors, 0 warnings** (36 campaign, 6 receipt, 7 gift card). `just test` also runs the
 scaffold's devnet end-to-end test. The final preprod run records the tx hashes as
 evidence.
 
@@ -144,9 +148,8 @@ evidence.
   dashboard mitigates it with a curated list and an on-chain verify line
   (campaign address + NFT) on every card, but a user can still interact with a
   campaign outside the list. A factory/allowlist is roadmap.
-- **No per-user uniqueness.** A wallet can enroll more than once; each
-  enrollment is a position and the `participants` counter counts positions, not
-  unique users. This is deliberate: the position is the accounting unit.
+- **Uniqueness is per credential, not per wallet.** A script credential can
+  enroll once; a wallet that controls several credentials can enroll each.
 - **No formal verification.** The invariants are tested, not proven.
 - **Preprod only.** Not mainnet-ready; no audit.
 

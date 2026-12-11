@@ -34,7 +34,7 @@ secret; `render.yaml` already sets them.
    Expected:
 
    ```json
-   {"ok":true,"campaign":"DEMO6","campaigns":[...],"network":"preprod"}
+   {"ok":true,"campaign":"DEMO11","campaigns":[...],"network":"preprod"}
    ```
 
 6. Open the root URL. The hero should say **"Live on Cardano preprod"** and the

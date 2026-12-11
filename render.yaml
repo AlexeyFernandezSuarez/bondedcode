@@ -16,7 +16,7 @@ services:
       - key: CARDANO_NETWORK
         value: preprod
       - key: DEMO_CAMPAIGNS
-        value: "2"
+        value: "3"
       - key: DEMO_LIMIT
         value: "200"
       - key: DEMETER_API_KEY

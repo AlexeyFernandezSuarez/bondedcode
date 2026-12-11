@@ -59,7 +59,7 @@ const campaignsFile = JSON.parse(
 // and for actions that do not name a policyId.
 const campaignList = (Array.isArray(campaignsFile) ? campaignsFile : [campaignsFile])
   .filter(Boolean)
-  .slice(-Number(process.env.DEMO_CAMPAIGNS ?? "2"))
+  .slice(-Number(process.env.DEMO_CAMPAIGNS ?? "3"))
   .reverse();
 const campaign = campaignList[0];
 if (!campaign) {

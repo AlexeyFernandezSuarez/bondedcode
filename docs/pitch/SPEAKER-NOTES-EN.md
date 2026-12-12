@@ -61,21 +61,21 @@ close.
 2. With no CIP-30 wallet installed the page is **already in demo mode** (if a
    wallet is present, click **Try it — no wallet needed**). Say: “the server signs
    preprod transactions; no extension, no setup for the judges.”
-3. On **DEMO22** (open) press **Enroll**. Narrate the timeline as it moves:
+3. On **DEMO24** (open) press **Enroll**. Narrate the timeline as it moves:
    building → signing → submitting → confirming → confirmed.
 4. Point at the tx hash and open Cardanoscan. Then back: the numbers on the card
    changed because the dashboard re-read the chain.
-5. On **DEMO21** (or **DEMO20**) press **Claim**, then **Unlock**. Say:
+5. On **DEMO20** (or **DEMO20**) press **Claim**, then **Unlock**. Say:
    “This is the lifecycle working, not a mock.”
-6. Point at **Claim** on DEMO22: it is disabled, with a tooltip that says when
+6. Point at **Claim** on DEMO24: it is disabled, with a tooltip that says when
    vesting starts. “The UI does not let you start a transaction that cannot
    succeed; the date is on the card.” If a transaction does fail (for example the
    wallet has no position), the timeline stops at the real step with the
    validator's reason.
 
 **If the demo fails** (cold start, provider down): stay on slide 5, use the
-screenshot, and read the hashes: DEMO20 create `9ab39c2a…`, enroll `97c69078…`; DEMO21 create `302e5203…`, enroll `3b71cff4…`;
-DEMO22 enroll `fc422b63…`; DEMO2 claim `ced557b0…`, unlock `0a9f6ecc…`; CAMP3
+screenshot, and read the hashes: DEMO20 create `9ab39c2a…`, enroll `97c69078…`; DEMO20 create `302e5203…`, enroll `3b71cff4…`;
+DEMO24 enroll `fc422b63…`; DEMO2 claim `ced557b0…`, unlock `0a9f6ecc…`; CAMP3
 full lifecycle in the README. Say: “the transactions are public; we can verify
 them together after the call.”
 

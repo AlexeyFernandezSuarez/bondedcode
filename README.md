@@ -109,8 +109,8 @@ WSL, so run `just build`, `just test` and the demo server inside WSL.
 3. The open campaign: press **Enroll**. The timeline shows build → sign →
    submit → confirm and ends with the tx hash on Cardanoscan; the numbers
    refresh from the chain (one more position, more TVL, more allocated).
-4. `DEMO21` and `DEMO20` are closed and vested: **Claim** and **Unlock** succeed
-   there (one campaign for the video, one for a judge).
+4. `DEMO20` is closed with **six vesting positions**: **Claim** and **Unlock**
+   succeed there (one position for the video, the rest for judges).
 5. Every card states its state and dates. Actions that cannot run **yet**
    (enrollment closed, nothing vested, still locked) are disabled and say
    exactly when they open; if a transaction fails, the timeline stops at the
@@ -171,7 +171,7 @@ campaign is saved in the browser only (the chain is the source of truth).
 Open the **Live demo** URL (top of this README or the submission form). With no
 CIP-30 wallet installed the dashboard **starts in demo mode automatically**;
 otherwise press **“Try it — no wallet needed”** (“Probar en modo demo”). Then
-**Enroll** on `DEMO22`. No extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
+**Enroll** on `DEMO24`. No extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
 
 `docs/DEPLOY.md` has the full recipe (Render Blueprint, Railway or plain
 Docker), the exact environment variables and the security notes.
@@ -318,16 +318,18 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | Network | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign script address (one per campaign) | DEMO20 `addr_test1wz7u4yn8l6xrj4f77qm7lkxjg6gpxtj3ksa9muk4yuctdcg4yjw7x` · DEMO21 `addr_test1wq92vtc0ywkqfa68vp4hq60qe6zjp7l7yd3fxa434z5l8js3ctv44` · DEMO22 `addr_test1wz5adulwynydcr3sp5w4u060f2zz2hz6pcfwj9z6ag28p8g0zrhfu` |
+| Campaign script address (one per campaign) | DEMO20 `addr_test1wz7u4yn8l6xrj4f77qm7lkxjg6gpxtj3ksa9muk4yuctdcg4yjw7x` · DEMO24 `addr_test1wq9pjv3cqzthlzc5cafqv0ntafujwgmzetw8vqxejtz5g3g6n00rg` · CAMP-1797055718 `addr_test1wq8n40nnn3kx0xnnc5r3sdefh7yag22aqljq0c67ch6qlycup98cq` |
 | Populated campaign (DEMO20, 6 positions) | `7c22fc67957fd66c58b5097a7dc234b876c920aed9e56ef3e6c67c8a44454d4f3230` |
 | DEMO20 create tx | `0ed9b39e9530a465516972f7f145ff37c30d56a4cd2311ba120e1c3356240c1c` |
 | DEMO20 enroll txs | demo `cccfd75368ed663c2d82ba395f96c7a2dcd9757cb05a6e972a385d931429654e` · fleet `e24df3427fda0583ddcbf51459f581766ae32773609df1fdeb30ce73dff5f5c0`, `c03046a06624132955fd92c7adbd57cf37ad6b05e31a1d747da7e7209c0de725`, `674da361f54dc2805e4248077b6d55ff80d66c779f2e39caed10b581214c718a`, `513dddb49eb668bd6a614bb0d3018d570081aa9af0ec1ae77f23e887e8f7685b`, `f6fbe76b22fa3e03861b43e3b17c56c51b3720cd23e9eb10cb32d82d788a1a69` |
-| Vested campaign for judges (DEMO21) | `be0b2da6ebe012ebcc3497746429fac6186160ff2365322ad4f97dc044454d4f3231` |
-| DEMO21 create tx | `3cdf5354d51ddaa95e617108e57855af520b512bc9a252bbd391797035c0f097` |
-| DEMO21 enroll tx | `08654ab5712e51775b3d43b0fb5f13cf03fbaa5ca4d90815e55414c20e969b2a` |
-| Open campaign (DEMO22) | `007d961daac0c6a2269352924d8f210195cbbb861777dbb5eeed044344454d4f3232` |
-| DEMO22 create tx | `7041f26d6dba760c07fba7722778460130c89c4ee190eccc7656cb61143c7b0d` |
-| DEMO22 enroll tx | `e6cef66603975a4dd2bcd3cce7060251071ab2d97766445a56dc12a57aa5a094` |
+| Open campaign for enrollment (DEMO24) | `b4c4d43a329debbe4e6ebaf3fd846fae7b82d882608625879e2f79b544454d4f3234` |
+| DEMO24 create tx | `a355a91b381ff64a7fb8847818c2a2df5a662b26713943001248beb5ab7a8c31` |
+| DEMO24 enroll tx | _none yet: the first judge can enroll_ |
+| Form-created campaign (CAMP-1797055718) | `c4755b27892e47517d19e20f49f638ae0f3bb6c74f9210bcb3d88863` |
+| CAMP create tx (hosted form) | `a9c03f1987578653f1956313346a2a385fecefac0dd4c5af4c071bfceca205b4` |
+| Hosted claim/unlock test (DEMO21, consumed) | `be0b2da6ebe012ebcc3497746429fac6186160ff2365322ad4f97dc044454d4f3231` |
+| DEMO21 claim tx | `96bce9f4c6ee7f8d6a37ec4e2c157074c8a843daba08933e11656ff200ecff57` |
+| DEMO21 unlock tx | `e6ea3e5ce6ecf8467a3878fbd01c39cc39577ff30454ab270f76f89657f9b848` |
 | Full lifecycle (DEMO16) | `be8eef8ac21b166d6ccb8ddd770988056bcfb0f8a7bd81db2507828344454d4f3136` |
 | DEMO16 create tx | `c43044e93d50fc7a8bc8c026dc10b554ea80312729de4fd2622d235216fa236f` |
 | DEMO16 enroll tx | `93de64e7d2777128f555c24578f827fbb09f662b2ba59a9749a6f495aa77667f` |

@@ -111,8 +111,9 @@ WSL.
    Cardanoscan; the numbers refresh from the chain (one more position, more TVL,
    more allocated).
 4. Press **Claim** and then **Unlock** on `DEMO26`, a campaign seeded with nine
-   vesting positions for exactly this: each judge session claims and unlocks one
-   of them. `DEMO20` keeps six positions for the TVL view.
+   vesting positions for exactly this (seven were still available at the last
+   check): each judge session claims and unlocks one. `DEMO20` keeps six
+   positions for the TVL view.
 5. Every card states its state and dates. Actions that cannot run **yet**
    (enrollment closed, nothing vested, still locked) are disabled and say
    exactly when they open; if a transaction fails, the timeline stops at the

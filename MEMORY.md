@@ -15,7 +15,11 @@ Working memory across sessions. Max ~60 lines. No secrets.
 - Hosted demo: https://traccion-demo.onrender.com/ (Render, autoDeploy from main).
 - Demo sessions: each browser gets its own throwaway preprod key (cookie
   `traccion_sid`); Enroll funds it from the demo wallet. Claim/Unlock fall back
-  to pool accounts 1..8 derived from `MNEMONIC` (DEMO26, nine positions).
+  to pool accounts 1..8 derived from `MNEMONIC` (DEMO26, nine positions seeded;
+  two exercised, seven left). Hosted tests: DEMO24 enroll `4e941449…`,
+  DEMO26 claim `dac5a89e…`, unlock `6cdfc7c7…`.
+- Final verified state: `just build` + `just test` green (54 Aiken checks,
+  off-chain 9, devnet 10/10); tag `submission` = `18fbc54`.
 - Demo server `:4173` (server-side signer, no extension) and Vite dev `:5173`
   (optional CIP-30 path). Demo auto-starts when no wallet is installed.
 - Submission pack, pitch deck (13 slides) and video shot list are in the repo.

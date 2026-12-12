@@ -1,0 +1,476 @@
+import { useMemo, useState } from "react";
+import { BrowserWallet, stringToHex } from "@meshsdk/core";
+import {
+  CampaignContract,
+  type CampaignDeployment,
+} from "campaign-engine-off-chain";
+import { type Lang, translator, type MessageKey } from "./i18n";
+import type { ProviderSetup } from "./provider";
+
+type Step = "building" | "signing" | "submitting" | "confirming" | "confirmed";
+
+const STEPS: Step[] = ["building", "signing", "submitting", "confirming", "confirmed"];
+
+function hexToText(hex: string): string {
+  try {
+    const bytes = new Uint8Array((hex.match(/../g) ?? []).map((b) => parseInt(b, 16)));
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return hex;
+  }
+}
+
+function toLocalInput(ms: number): string {
+  const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60_000);
+  return d.toISOString().slice(0, 16);
+}
+
+export default function CreateCampaign({
+  lang,
+  setup,
+  networkId,
+  settings,
+  onBack,
+  onCreated,
+}: {
+  lang: Lang;
+  setup: ProviderSetup | null;
+  networkId: 0 | 1;
+  settings: CampaignDeployment["settings"] | null;
+  onBack: () => void;
+  onCreated: (deployment: CampaignDeployment) => void;
+}) {
+  const t = useMemo(() => translator(lang), [lang]);
+  const locale = lang === "es" ? "es-AR" : "en-US";
+  const wallets = useMemo(() => BrowserWallet.getInstalledWallets(), []);
+  const [wallet, setWallet] = useState<BrowserWallet | null>(null);
+  const [address, setAddress] = useState("");
+  const [balance, setBalance] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<Step | null>(null);
+  const [txHash, setTxHash] = useState("");
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [created, setCreated] = useState<CampaignDeployment | null>(null);
+
+  const now = Date.now();
+  const hour = 3_600_000;
+  const [form, setForm] = useState({
+    tokenName: `CAMP-${Math.floor(now / 1000)}`,
+    rewardPolicy: "",
+    rewardName: "TIDE",
+    rewardPerUser: "100",
+    budget: "10000",
+    lockPolicy: "",
+    lockName: "",
+    lockAmount: "50",
+    end: toLocalInput(now + hour),
+    lockUntil: toLocalInput(now + hour),
+    vestStart: toLocalInput(now + hour),
+    vestEnd: toLocalInput(now + 2 * hour),
+    vestRecovery: toLocalInput(now + 3 * hour),
+  });
+
+  const num = (value: string) => Number(value.replace(/[^0-9]/g, "")) || 0;
+  const date = (value: string) => new Date(value).getTime();
+  const maxParticipants =
+    num(form.rewardPerUser) > 0 ? Math.floor(num(form.budget) / num(form.rewardPerUser)) : 0;
+  const estimatedTvl = maxParticipants * num(form.lockAmount);
+
+  const errors: MessageKey[] = [];
+  if (form.tokenName.trim().length === 0 || new TextEncoder().encode(form.tokenName).length > 32) {
+    errors.push("create.err.tokenName");
+  }
+  if (num(form.rewardPerUser) <= 0) errors.push("create.err.rewardPerUser");
+  if (num(form.budget) < num(form.rewardPerUser)) errors.push("create.err.budget");
+  if (num(form.lockAmount) <= 0) errors.push("create.err.lockAmount");
+  if (date(form.end) <= now) errors.push("create.err.endFuture");
+  if (date(form.end) > date(form.vestStart)) errors.push("create.err.endVestStart");
+  if (!(date(form.vestStart) < date(form.vestEnd) && date(form.vestEnd) < date(form.vestRecovery))) {
+    errors.push("create.err.vestOrder");
+  }
+  if (form.rewardPolicy && !/^[0-9a-fA-F]{56}$/.test(form.rewardPolicy)) {
+    errors.push("create.err.policy");
+  }
+  if (form.lockPolicy && !/^[0-9a-fA-F]{56}$/.test(form.lockPolicy)) {
+    errors.push("create.err.policy");
+  }
+  if (form.lockPolicy && form.lockName.trim() === "") errors.push("create.err.lockName");
+
+  const usable = Boolean(setup && wallet && settings) && errors.length === 0 && !busy;
+
+  async function connect(id: string) {
+    setError("");
+    if (!setup) {
+      setError(t("create.err.noProvider"));
+      return;
+    }
+    try {
+      const w = await BrowserWallet.enable(id);
+      const walletNetwork = await w.getNetworkId();
+      if (walletNetwork !== networkId) {
+        setError(t("wallet.wrongNetwork", { id: walletNetwork, network: setup.network }));
+        return;
+      }
+      const change = await w.getChangeAddress();
+      const bal = await w.getBalance();
+      const map: Record<string, string> = {};
+      for (const asset of bal) map[asset.unit] = asset.quantity;
+      setWallet(w);
+      setAddress(change);
+      setBalance(map);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  async function create() {
+    if (!setup || !wallet || !settings) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    setStep("building");
+    try {
+      const contract = new CampaignContract({
+        provider: setup.provider,
+        wallet,
+        network: setup.network === "devnet" ? "preprod" : setup.network,
+        settings,
+        networkId,
+      });
+      const args = {
+        tokenName: form.tokenName.trim(),
+        rewardPolicy: form.rewardPolicy.trim(),
+        rewardNameHex: stringToHex(form.rewardName.trim()),
+        rewardPerUser: BigInt(num(form.rewardPerUser)),
+        budget: BigInt(num(form.budget)),
+        lockPolicy: form.lockPolicy.trim(),
+        lockNameHex: form.lockName.trim() ? stringToHex(form.lockName.trim()) : "",
+        lockAmount: BigInt(num(form.lockAmount)),
+        lockUntil: date(form.lockUntil),
+        vestStart: date(form.vestStart),
+        vestEnd: date(form.vestEnd),
+        vestRecovery: date(form.vestRecovery),
+        end: date(form.end),
+        ownerAddress: address,
+      };
+      const { built, scripts, seed, datum } = await contract.createCampaign(args);
+      setStep("signing");
+      await built.sign();
+      setStep("submitting");
+      await built.submit();
+      setStep("confirming");
+      setTxHash(built.txHash);
+
+      const started = Date.now();
+      while (Date.now() - started < 120_000) {
+        try {
+          const utxos = await setup.provider.fetchUTxOs(built.txHash);
+          if (utxos.length > 0) break;
+        } catch {
+          // indexer not ready
+        }
+        await new Promise((resolve) => setTimeout(resolve, 2_000));
+      }
+      setStep("confirmed");
+
+      const deployment: CampaignDeployment = {
+        network: setup.network,
+        tokenName: args.tokenName,
+        tokenNameHex: scripts.tokenNameHex,
+        seed,
+        policyId: scripts.policyId,
+        campaignAddress: scripts.campaignAddress,
+        settings,
+        rewardPolicy: args.rewardPolicy,
+        rewardNameHex: args.rewardNameHex,
+        lockPolicy: args.lockPolicy,
+        lockNameHex: args.lockNameHex,
+        rewardPerUser: String(args.rewardPerUser),
+        budget: String(args.budget),
+        lockAmount: String(args.lockAmount),
+        lockUntil: args.lockUntil,
+        vestStart: args.vestStart,
+        vestEnd: args.vestEnd,
+        vestRecovery: args.vestRecovery,
+        end: args.end,
+        owner: datum.owner,
+        ownerAddress: address,
+        createdAt: Date.now(),
+      };
+      setCreated(deployment);
+
+      try {
+        const response = await fetch("/api/campaigns", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(deployment),
+        });
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.error ?? `HTTP ${response.status}`);
+        }
+        setNotice(t("create.registered"));
+      } catch {
+        try {
+          const key = "traccion.localCampaigns";
+          const list = JSON.parse(localStorage.getItem(key) ?? "[]");
+          list.push(deployment);
+          localStorage.setItem(key, JSON.stringify(list));
+        } catch {
+          // ignore
+        }
+        setNotice(t("create.localOnly"));
+      }
+      onCreated(deployment);
+    } catch (e) {
+      setStep(null);
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!setup) {
+    return (
+      <section className="create">
+        <h2>{t("create.title")}</h2>
+        <p className="message">{t("create.err.noProvider")}</p>
+        <div className="row">
+          <button className="secondary" onClick={onBack}>
+            {t("create.back")}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  const rewardUnit = form.rewardPolicy
+    ? `${form.rewardPolicy}${stringToHex(form.rewardName)}`
+    : "lovelace";
+  const rewardBalance = balance[rewardUnit] ?? "0";
+
+  return (
+    <section className="create">
+      <div className="create-head">
+        <div>
+          <p className="eyebrow">{t("create.eyebrow")}</p>
+          <h2>{t("create.title")}</h2>
+          <p className="hero-sub">{t("create.sub")}</p>
+        </div>
+        <button className="secondary" onClick={onBack}>
+          {t("create.back")}
+        </button>
+      </div>
+
+      {!wallet ? (
+        <>
+          <p className="note">{t("create.walletHint")}</p>
+          {wallets.length === 0 && <p>{t("wallet.none")}</p>}
+          <div className="row">
+            {wallets.map((w) => (
+              <button key={w.id} onClick={() => connect(w.id)}>
+                {w.name}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="mono">{address}</p>
+          <p className="note">
+            {t("create.rewardBalance", {
+              amount: Number(rewardBalance).toLocaleString(locale),
+              unit: hexToText(stringToHex(form.rewardName)) || "ADA",
+            })}
+          </p>
+
+          <div className="form-grid">
+            <label>
+              {t("create.tokenName")}
+              <input
+                value={form.tokenName}
+                onChange={(e) => setForm({ ...form, tokenName: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("create.rewardPolicy")}
+              <input
+                placeholder={t("create.ada")}
+                value={form.rewardPolicy}
+                onChange={(e) => setForm({ ...form, rewardPolicy: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("create.rewardName")}
+              <input
+                value={form.rewardName}
+                onChange={(e) => setForm({ ...form, rewardName: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("create.rewardPerUser")}
+              <input
+                inputMode="numeric"
+                value={form.rewardPerUser}
+                onChange={(e) => setForm({ ...form, rewardPerUser: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("create.budget")}
+              <input
+                inputMode="numeric"
+                value={form.budget}
+                onChange={(e) => setForm({ ...form, budget: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("create.lockPolicy")}
+              <input
+                placeholder={t("create.ada")}
+                value={form.lockPolicy}
+                onChange={(e) => setForm({ ...form, lockPolicy: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("create.lockName")}
+              <input
+                value={form.lockName}
+                onChange={(e) => setForm({ ...form, lockName: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("create.lockAmount")}
+              <input
+                inputMode="numeric"
+                value={form.lockAmount}
+                onChange={(e) => setForm({ ...form, lockAmount: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("create.end")}
+              <input
+                type="datetime-local"
+                value={form.end}
+                onChange={(e) => setForm({ ...form, end: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("create.lockUntil")}
+              <input
+                type="datetime-local"
+                value={form.lockUntil}
+                onChange={(e) => setForm({ ...form, lockUntil: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("create.vestStart")}
+              <input
+                type="datetime-local"
+                value={form.vestStart}
+                onChange={(e) => setForm({ ...form, vestStart: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("create.vestEnd")}
+              <input
+                type="datetime-local"
+                value={form.vestEnd}
+                onChange={(e) => setForm({ ...form, vestEnd: e.target.value })}
+              />
+            </label>
+            <label>
+              {t("create.vestRecovery")}
+              <input
+                type="datetime-local"
+                value={form.vestRecovery}
+                onChange={(e) => setForm({ ...form, vestRecovery: e.target.value })}
+              />
+            </label>
+          </div>
+
+          <div className="create-preview">
+            <div>
+              <span>{t("create.maxParticipants")}</span>
+              <strong>{maxParticipants.toLocaleString(locale)}</strong>
+            </div>
+            <div>
+              <span>{t("create.estimatedTvl")}</span>
+              <strong>
+                {estimatedTvl.toLocaleString(locale)} {form.lockName || "ADA"}
+              </strong>
+            </div>
+            <div>
+              <span>{t("create.rewardPool")}</span>
+              <strong>
+                {num(form.budget).toLocaleString(locale)} {form.rewardName || "ADA"}
+              </strong>
+            </div>
+          </div>
+
+          {errors.length > 0 && (
+            <ul className="create-errors">
+              {errors.map((key) => (
+                <li key={key}>{t(key)}</li>
+              ))}
+            </ul>
+          )}
+
+          <div className="row">
+            <button disabled={!usable} onClick={create}>
+              {t("create.submit")}
+            </button>
+            <button className="secondary" disabled={busy} onClick={() => setWallet(null)}>
+              {t("wallet.disconnect")}
+            </button>
+          </div>
+
+          {step && (
+            <ol className="steps">
+              {STEPS.map((key) => {
+                const index = STEPS.indexOf(key);
+                const current = STEPS.indexOf(step);
+                const state =
+                  step === "confirmed"
+                    ? "done"
+                    : index < current
+                      ? "done"
+                      : index === current
+                        ? "active"
+                        : "pending";
+                return (
+                  <li key={key} className={`step ${state}`}>
+                    <span className="step-dot" aria-hidden="true" />
+                    <div>
+                      <strong>{t(`create.step.${key}` as MessageKey)}</strong>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+
+          {txHash && (
+            <p className="run-hash">
+              {t("run.hash")}:{" "}
+              <a
+                href={`https://preprod.cardanoscan.io/transaction/${txHash}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {txHash}
+              </a>
+            </p>
+          )}
+          {created && (
+            <div className="row">
+              <button onClick={() => onCreated(created)}>{t("create.view")}</button>
+            </div>
+          )}
+          {notice && <p className="message">{notice}</p>}
+          {error && <p className="message error">{error}</p>}
+        </>
+      )}
+    </section>
+  );
+}

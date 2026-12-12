@@ -7,6 +7,7 @@ import {
 } from "campaign-engine-off-chain";
 import { tryCreateProvider, type NetworkName } from "./provider";
 import Protocols from "./Protocols";
+import CreateCampaign from "./CreateCampaign";
 import {
   detectLang,
   LOCALE,
@@ -269,9 +270,10 @@ export default function App() {
   // The validator uses chain time; the demo API reports it. Keep the offset so
   // the UI does not enable an action the chain would reject (or vice versa).
   const [clockOffset, setClockOffset] = useState(0);
-  const [page, setPage] = useState<"dashboard" | "protocols">(() =>
-    window.location.hash === "#protocols" ? "protocols" : "dashboard",
-  );
+  const [page, setPage] = useState<"dashboard" | "protocols" | "create">(() => {
+    const hash = window.location.hash;
+    return hash === "#protocols" ? "protocols" : hash === "#create" ? "create" : "dashboard";
+  });
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -279,8 +281,10 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const onHash = () =>
-      setPage(window.location.hash === "#protocols" ? "protocols" : "dashboard");
+    const onHash = () => {
+      const hash = window.location.hash;
+      setPage(hash === "#protocols" ? "protocols" : hash === "#create" ? "create" : "dashboard");
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -653,6 +657,13 @@ export default function App() {
             >
               {t("nav.protocols")}
             </a>
+            <a
+              href="#create"
+              className={page === "create" ? "active" : ""}
+              onClick={() => setPage("create")}
+            >
+              {t("nav.create")}
+            </a>
           </nav>
           <span className="badge">{demo ? t("demo.badge") : label}</span>
           <div className="lang-switch" role="group" aria-label={t("nav.language")}>
@@ -675,6 +686,19 @@ export default function App() {
         <Protocols
           lang={lang}
           onBack={goDashboard}
+        />
+      ) : page === "create" ? (
+        <CreateCampaign
+          lang={lang}
+          setup={providerSetup}
+          networkId={networkId}
+          settings={campaigns[0]?.settings ?? null}
+          onBack={goDashboard}
+          onCreated={(deployment) => {
+            setCampaigns((prev) => [...prev, deployment]);
+            void refreshViews();
+            goDashboard();
+          }}
         />
       ) : (
         <>

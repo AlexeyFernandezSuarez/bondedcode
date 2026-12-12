@@ -16,7 +16,7 @@
 // LOCAL/TESTNET ONLY. The mnemonic stays in off-chain/.env.local (gitignored)
 // or the host's environment; it is never returned by the API or committed.
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile, rename } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -103,6 +103,43 @@ if (fallbackKey) {
 }
 
 const ACTIONS = new Set(["enroll", "claim", "unlock"]);
+const CAMPAIGN_POST_LIMIT = Number(process.env.DEMO_CAMPAIGN_LIMIT ?? "20");
+let campaignPosts = 0;
+let campaignWriteQueue = Promise.resolve();
+
+function validDeployment(d) {
+  if (!d || typeof d !== "object") return "invalid body";
+  const isStr = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max;
+  const isHex = (v, len) => typeof v === "string" && new RegExp(`^[0-9a-fA-F]{${len}}$`).test(v);
+  const isEvenHex = (v) => typeof v === "string" && /^[0-9a-fA-F]{2,64}$/.test(v) && v.length % 2 === 0;
+  const isNum = (v) => typeof v === "string" && /^[0-9]+$/.test(v) && v.length <= 24;
+  if (!isStr(d.tokenName, 64) || Buffer.byteLength(d.tokenName) > 32) return "invalid tokenName";
+  if (!isEvenHex(d.tokenNameHex)) return "invalid tokenNameHex";
+  if (!isHex(d.policyId, 56)) return "invalid policyId";
+  if (typeof d.campaignAddress !== "string" || !d.campaignAddress.startsWith("addr_test1")) {
+    return "invalid campaignAddress";
+  }
+  if (!d.settings || !isHex(d.settings.policyId, 56) || typeof d.settings.address !== "string") {
+    return "invalid settings";
+  }
+  if (!isNum(d.rewardPerUser) || !isNum(d.budget) || !isNum(d.lockAmount)) return "invalid amounts";
+  if (!d.seed || typeof d.seed.txHash !== "string" || typeof d.seed.outputIndex !== "number") {
+    return "invalid seed";
+  }
+  for (const key of ["lockUntil", "vestStart", "vestEnd", "vestRecovery", "end"]) {
+    if (typeof d[key] !== "number" || !Number.isFinite(d[key])) return `invalid ${key}`;
+  }
+  if (d.network !== env.env.network) return "wrong network";
+  return null;
+}
+
+async function persistCampaigns() {
+  const file = join(offchain, "campaigns.json");
+  const tmp = `${file}.tmp`;
+  await writeFile(tmp, `${JSON.stringify([...campaignList].reverse(), null, 2)}
+`);
+  await rename(tmp, file);
+}
 const jobs = new Map();
 const cooldowns = new Map();
 let actions = 0;
@@ -350,6 +387,40 @@ const server = createServer(async (req, res) => {
         fallback: Boolean(fallback),
         providers: [primary.label, fallback?.label].filter(Boolean),
       });
+    }
+
+    if (url.pathname === "/campaigns.json" && req.method === "GET") {
+      return json(res, 200, campaignList);
+    }
+
+    if (url.pathname === "/api/campaigns" && req.method === "POST") {
+      const body = await readBody(req);
+      const invalid = validDeployment(body);
+      if (invalid) return json(res, 400, { error: invalid });
+      if (campaignList.some((item) => item.policyId === body.policyId)) {
+        return json(res, 409, { error: "campaign already registered" });
+      }
+      if (campaignPosts >= CAMPAIGN_POST_LIMIT) {
+        return json(res, 429, { error: "campaign registration limit reached" });
+      }
+      const unit = body.policyId + body.tokenNameHex;
+      let found = false;
+      for (let attempt = 0; attempt < 6 && !found; attempt += 1) {
+        try {
+          const utxos = await primary.provider.fetchAddressUTxOs(body.campaignAddress, unit);
+          found = utxos.some((utxo) => utxo.output.plutusData !== undefined);
+        } catch {
+          // indexer not ready
+        }
+        if (!found) await sleep(2_000);
+      }
+      if (!found) return json(res, 400, { error: "campaign UTxO not found on preprod" });
+      campaignList.unshift(body);
+      campaignPosts += 1;
+      campaignWriteQueue = campaignWriteQueue.then(persistCampaigns);
+      await campaignWriteQueue;
+      console.log(`[demo] campaign registered: ${body.tokenName} (${body.policyId})`);
+      return json(res, 201, { ok: true, policyId: body.policyId });
     }
 
     if (url.pathname === "/api/status") {

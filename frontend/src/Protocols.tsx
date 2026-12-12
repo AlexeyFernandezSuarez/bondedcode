@@ -93,6 +93,9 @@ export default function Protocols({
 
       <section>
         <h2>{t("pro.launch")}</h2>
+        <p className="note">
+          <a href="#create">{t("pro.create")}</a>
+        </p>
         <ol className="pro-steps">
           <li>
             <strong>{t("pro.step1.title")}</strong>

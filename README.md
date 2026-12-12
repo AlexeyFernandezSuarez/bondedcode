@@ -118,9 +118,12 @@ WSL, so run `just build`, `just test` and the demo server inside WSL.
 
 ### Frontend hosting
 
-The dashboard has two views: **Campaigns** (live campaigns, metrics and
-actions) and **For protocols** (`#protocols`: value proposition, pricing with a
-fee calculator, and the launch steps). The dashboard **auto-detects the browser language** (English/Spanish), has an
+The dashboard has three views: **Campaigns** (live campaigns, metrics and
+actions), **For protocols** (`#protocols`: value proposition, pricing with a fee
+calculator, and the launch steps) and **Create campaign** (`#create`: a CIP-30
+wallet form that builds, signs and submits a campaign, then registers it in the
+dashboard through `POST /api/campaigns`; the server verifies the campaign UTxO
+on-chain and appends it atomically). The dashboard **auto-detects the browser language** (English/Spanish), has an
 ES/EN toggle persisted in `localStorage`, localizes dates/numbers, and is
 **responsive** (mobile/tablet/desktop, iOS safe areas). No runtime dependencies.
 
@@ -146,6 +149,16 @@ Nginx, Vercel. The provider key comes from `frontend/.env.example`; never commit
 The dashboard has a **server-side demo mode**: the browser does not need a
 CIP-30 wallet. `server/demo.mjs` signs `enroll` / `claim` / `unlock` with a
 **preprod wallet** and returns the tx hash. The mnemonic stays on the server.
+
+#### Create a campaign from the UI (optional, wallet)
+
+`#create` connects a CIP-30 wallet, validates the terms, previews the maximum
+positions and TVL, then builds, signs and submits the campaign. On success it
+registers the deployment with `POST /api/campaigns`; the server verifies the
+campaign UTxO on-chain (NFT + datum + address), rejects duplicates and appends
+atomically. On a static host without the API, the campaign is saved in the
+browser only (the chain is the source of truth). The form needs a browser
+provider (`frontend/.env.local`) or the CLI for keyless environments.
 
 #### Recommended: hosted demo
 

@@ -275,7 +275,7 @@ the repo.
   `DEMO_CAMPAIGNS`) and `just demo` syncs the same list to the frontend. The
   committed set lets a judge exercise every action: `TRACE24` is open until
   2026-12-14 20:41 UTC, `TRACE25` until **2026-12-15 20:03 UTC**, `TRACE26` is
-  the **claim/unlock pool** (nine vested positions; each session consumes one),
+  the **claim/unlock pool** (nine vested positions seeded; eight still claimable, each session consumes one),
   and `TRACE20` shows a populated six-position campaign for TVL.
 - Each card shows its real state (`Enrollment open` / `Enrollment closed`) and
   the exact dates; an action that is not available yet is disabled with the
@@ -349,13 +349,14 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | TRACE20 enroll txs | demo `8eef92ac669ac051b522f5481f41acb07a645ecf335fa9162a29272717ff735f` · fleet `d608ae8a18a439cb070ad7cf8fb84e674704dda678bd74d93e0fd0efc6dcdca2`, `674ad7a3427b5183c18e3d07d964771bafaeb9649d88492202444dcab18cb06f`, `e35c012f9edd5642fad16df047d6168a572a3c9dcc5db04eea931e8144604207`, `856f795192295559b367894de153d993eb2251ff274680437caf6d387023241a`, `7a66f68c0585284c06de4c31dbc6bf6f3c4c28c7f3b2e2d6bc5be5a8ed4ebbad` |
 | Open campaign until 14 Dec (TRACE24) | `a2b550f71e52aeae775c042c55dac68f2895db4fbd9cc33060fae9c954524143453234` |
 | TRACE24 create tx | `87afe103be9834e2388181c59cea71cbb1c8321b489b600819034b19cd5592ea` |
+| TRACE24 enroll tx (hosted) | `b820b729dfa32cef7dca3a64dc2b92cfbfb6d2e616c3e4580b9aeb3294c1ec1d` |
 | Open campaign until 15 Dec + video (TRACE25) | `8190d7abf2b1db7cff9fd9e205c063c621ecb9ba13ce3d0ebd67dce954524143453235` |
 | TRACE25 create tx | `0a26191a7196ffb36eff830482e0a6db942d9657f7dd7d40eb43d9526523cd60` |
 | TRACE25 enroll tx | _reserved for the video and judges_ |
 | Claim/unlock pool (TRACE26, 9 positions) | `609c13c609db4e4caadc607612dce4b650b77e3fa42e92a55e5c2ec254524143453236` |
 | TRACE26 create tx | `6de6fb323432cc5d8c9fca423c06d8d6a980d4c0f85ac141adb7bb9ce12f4906` |
 | TRACE26 enroll txs | `4f7f62532d7d315be713a0f21fdad650a242470fd31f71ccd0b917173ebf3b84`, `a27df1be568e418cdbcb696bba66e6e4be1de61dc4b160e01b7bfc862b8b3662`, `14a152e285e9a43ea6813b8286b890e14460902dc4e3939458044bc4da30fc9d`, `a8321bb553c8604d67ab0da9c20e1f7e7e041732e9bcadaef9c8bcb211674069`, `fe261d7f4c9922fb2acdb358b85b822eef7d6dee5ccc6cfd4a5dba1e54226115`, `0dc417229678c42698c8d4e32a24f04f4357f2623bfa63c51fab606a38e0a0a2`, `d76d2e60de83949790c812a70d91cddcc07ffd0059ee4cc0285994d8589ca26b`, `37946597716c5701b4c5500e3de78f25b9e5a343938d5718f2c0bc6ab4e27a78`, `7b1f3f6ac22732617532f91b7bead6ec45cbb5745d9660a2b193ff28d47625a2` |
-| TRACE26 claim tx | `e33c10c482257dd723e2f88edfe973130d51d690579059b9d56c0c7020bb8425` |
+| TRACE26 claim txs | `e33c10c482257dd723e2f88edfe973130d51d690579059b9d56c0c7020bb8425`, hosted `b3ce8207f47ba72dd7a330fc21cd2e0349dfc1a0b3fd68e0272c77a01d9c6d98` |
 | TRACE26 unlock tx | `824e4f25811b7a3e0ec3931ed3c6d5f4366a6b94cc88a5925cb0faba92c111f8` |
 | Lifecycle evidence (TRACE27, current validator) | `824093276696061ce8096bfffe0b0d06a5b638de5bd41524d8143ff154524143453237` |
 | TRACE27 address | `addr_test1wp5992ezvw2tyn5w0uxadzw0vyq59j82svas4nau5tfe88qg3yskv` |

@@ -68,6 +68,32 @@ export declare function createWalletFromEnv(env: GiftCardEnv): Promise<{
     provider: ChainProvider;
 }>;
 /**
+ * A fresh 24-word mnemonic for a throwaway test wallet (demo credentials).
+ * These words are never persisted or logged; the caller keeps them in memory.
+ */
+export declare function brewMnemonic(): string[];
+/**
+ * A mnemonic-backed wallet against an **existing** provider. `accountIndex`
+ * derives a different account from the same words, which lets a server hold a
+ * pool of demo credentials without storing extra secrets.
+ */
+export declare function createWalletFromMnemonic(words: string[], provider: ChainProvider, networkId: 0 | 1, accountIndex?: number): Promise<MeshWallet>;
+/**
+ * Fund one or more addresses from `wallet` in a single transaction. Used by the
+ * demo server to give each browser session a spendable preprod credential.
+ */
+export declare function fundOutputs(options: {
+    wallet: MeshWallet;
+    provider: ChainProvider;
+    outputs: {
+        address: string;
+        assets: {
+            unit: string;
+            quantity: string;
+        }[];
+    }[];
+}): Promise<string>;
+/**
  * Wire up the provider, the wallet, the Settings instance in `deployment`, and
  * a GiftCardContract gated by it. Backend convenience; a frontend constructs
  * ProtocolSettings / GiftCardContract directly with its own wallet.

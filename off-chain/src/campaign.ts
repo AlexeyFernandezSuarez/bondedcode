@@ -59,6 +59,13 @@ import { chainTime } from "./settings.js";
 
 const LANGUAGE_VERSION = "V3" as const;
 const MIN_ADA = 3_000_000n;
+// The campaign state UTxO carries the `enrolled` set inside its datum, so its
+// min-ADA grows with every enrollment (~5.7k lovelace per credential). Keep a
+// reserve that covers the whole practical list instead of bumping it per tx:
+// 10 ADA still clears min-ADA for ~1,000 credentials, far past the tx-size
+// limit. The validator only requires the new state to keep at least the ADA it
+// had, so the reserve flows from enrollment to enrollment.
+const STATE_ADA = 10_000_000n;
 
 /** The chain surface the contract needs. A Mesh provider is both. */
 export type CampaignProvider = IFetcher & ISubmitter;
@@ -430,7 +437,7 @@ export class CampaignContract {
         output({
           address: scripts.campaignAddress,
           value: {
-            lovelace: MIN_ADA,
+            lovelace: STATE_ADA,
             [scripts.unit]: 1n,
             [rewardUnit]: args.budget,
           },
@@ -516,7 +523,7 @@ export class CampaignContract {
     const nftUnit = c.nftPolicy + c.nftName;
     const rewardUnit = c.rewardPolicy + c.rewardName;
     const remaining = c.budget - c2.allocated;
-    const stateValue: Record<string, bigint> = { lovelace: MIN_ADA, [nftUnit]: 1n };
+    const stateValue: Record<string, bigint> = { lovelace: STATE_ADA, [nftUnit]: 1n };
     if (remaining > 0n) stateValue[rewardUnit] = remaining;
 
     const receiptUnit = scripts.receiptPolicyId + userHash;
@@ -707,7 +714,12 @@ export class CampaignContract {
     const remaining = c.budget - c.allocated;
     const nftUnit = c.nftPolicy + c.nftName;
     const rewardUnit = c.rewardPolicy + c.rewardName;
-    const value: Record<string, bigint> = { lovelace: MIN_ADA, [nftUnit]: 1n };
+    // The validator requires the owner output to keep the state UTxO's ADA.
+    const stateAda = BigInt(
+      campaignUtxo.output.amount.find((asset) => asset.unit === "lovelace")
+        ?.quantity ?? MIN_ADA,
+    );
+    const value: Record<string, bigint> = { lovelace: stateAda, [nftUnit]: 1n };
     if (remaining > 0n) value[rewardUnit] = remaining;
 
     return this.builder.build(

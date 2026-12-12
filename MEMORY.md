@@ -13,6 +13,9 @@ Working memory across sessions. Max ~60 lines. No secrets.
   receipt NFT (asset name = credential hash). The contract now **requires** the
   receipt in the position on enroll and its **burn on unlock**.
 - Hosted demo: https://traccion-demo.onrender.com/ (Render, autoDeploy from main).
+- Demo sessions: each browser gets its own throwaway preprod key (cookie
+  `traccion_sid`); Enroll funds it from the demo wallet. Claim/Unlock fall back
+  to pool accounts 1..8 derived from `MNEMONIC` (DEMO26, nine positions).
 - Demo server `:4173` (server-side signer, no extension) and Vite dev `:5173`
   (optional CIP-30 path). Demo auto-starts when no wallet is installed.
 - Submission pack, pitch deck (13 slides) and video shot list are in the repo.

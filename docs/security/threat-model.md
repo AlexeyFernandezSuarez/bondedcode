@@ -148,6 +148,12 @@ evidence.
 - **Receipt policy binding.** `receipt_policy` is a campaign validator
   parameter: the campaign address commits to it. Uniqueness also uses the
   `enrolled` set.
+- **Datum growth.** The `enrolled` set grows with every participant, so the
+  state UTxO's min-ADA grows too. The off-chain reserves 10 ADA (enough for
+  ~1,000 credentials, beyond the transaction-size limit) and the validator
+  requires each state output to keep at least the input's lovelace. A campaign
+  with an enormous list would need a larger reserve; it is a scaling limit, not
+  a safety hole.
 - **Permissionless campaign creation.** There is no factory or on-chain
   allowlist: anyone can deploy a campaign with their own NFT and terms. The
   dashboard mitigates it with a curated list and an on-chain verify line

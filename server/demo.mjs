@@ -5,16 +5,15 @@
 //   POST /api/enroll|claim|unlock  -> { jobId } (202)
 //   GET  /api/jobs/:id             -> job progress (building/signing/...)
 //   GET  /api/status               -> campaign view for the dashboard
+//   GET  /api/session              -> this browser's demo credential
 //   GET  /api/health               -> { ok, campaign, address, fallback }
 //
-// The server signs with a PREPROD-ONLY wallet (the deploy wallet in
-// off-chain/.env.local, or DEMO_MNEMONIC) and submits the transaction.
-// Transient provider errors (429/network) are retried with exponential backoff
-// and jitter; if BLOCKFROST_PROJECT_ID (or FALLBACK_BLOCKFROST_PROJECT_ID) is
-// set, a rate-limited primary provider falls back to Blockfrost.
-//
-// LOCAL/TESTNET ONLY. The mnemonic stays in off-chain/.env.local (gitignored)
-// or the host's environment; it is never returned by the API or committed.
+// Each browser session gets its own PREPROD credential (a mnemonic brewed in
+// memory; the campaign allows one enrollment per credential). The server signs
+// and submits real transactions; claim/unlock use the session's own position
+// or a pre-seeded pool account derived from the deploy mnemonic. The mnemonic
+// stays in off-chain/.env.local (gitignored) or the host's environment; it is
+// never returned by the API or committed.
 import { createServer } from "node:http";
 import { readFile, writeFile, rename } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
@@ -30,8 +29,16 @@ const port = Number(process.env.PORT ?? "4173");
 process.chdir(offchain);
 if (process.env.DEMO_MNEMONIC) process.env.MNEMONIC = process.env.DEMO_MNEMONIC;
 
-const { loadEnv, createWalletFromEnv, resolveNetwork, loadDeployment, waitForTx } =
-  await import(pathToFileURL(join(offchain, "dist/node.js")).href);
+const {
+  loadEnv,
+  createWalletFromEnv,
+  resolveNetwork,
+  loadDeployment,
+  waitForTx,
+  brewMnemonic,
+  createWalletFromMnemonic,
+  fundOutputs,
+} = await import(pathToFileURL(join(offchain, "dist/node.js")).href);
 const { settingsRefFor, chainTime } = await import(
   pathToFileURL(join(offchain, "dist/settings.js")).href
 );
@@ -59,7 +66,7 @@ const campaignsFile = JSON.parse(
 // and for actions that do not name a policyId.
 const campaignList = (Array.isArray(campaignsFile) ? campaignsFile : [campaignsFile])
   .filter(Boolean)
-  .slice(-Number(process.env.DEMO_CAMPAIGNS ?? "4"))
+  .slice(-Number(process.env.DEMO_CAMPAIGNS ?? "5"))
   .reverse();
 const campaign = campaignList[0];
 if (!campaign) {
@@ -80,7 +87,7 @@ async function makeSigner(envConfig, label) {
     networkId: env.env.networkId,
   });
   const address = await wallet.getChangeAddress();
-  return { label, wallet, provider, contract, address };
+  return { label, wallet, provider, contract, address, network };
 }
 
 const primary = await makeSigner(env.env, "demo server wallet (Demeter)");
@@ -106,6 +113,226 @@ const ACTIONS = new Set(["enroll", "claim", "unlock"]);
 const CAMPAIGN_POST_LIMIT = Number(process.env.DEMO_CAMPAIGN_LIMIT ?? "20");
 let campaignPosts = 0;
 let campaignWriteQueue = Promise.resolve();
+
+// ------------------------------------------------- per-session demo credentials
+//
+// Each browser session gets its own throwaway PREPROD key. The campaign allows
+// one enrollment per credential, so with a single server wallet every judge but
+// the first would be told "already enrolled"; a fresh credential per session
+// makes Enroll repeatable and keeps every transaction a real, signed one.
+//
+// The words are brewed in memory and never logged or persisted. Enroll funds
+// the session from the demo wallet once per campaign. Claim/Unlock use the
+// session's own position when it has one, then fall back to the pre-seeded pool
+// accounts derived from the deploy mnemonic (`DEMO_LANES`), whose positions were
+// created before the campaign's unlock time.
+
+const SESSION_COOKIE = "traccion_sid";
+const SESSION_TTL_MS = Number(process.env.DEMO_SESSION_TTL_MINUTES ?? "720") * 60_000;
+const SESSION_MAX = Number(process.env.DEMO_SESSION_MAX ?? "80");
+const SESSION_ACTIONS = Number(process.env.DEMO_SESSION_ACTIONS ?? "12");
+const SESSION_FUND_ADA = BigInt(process.env.DEMO_SESSION_FUND_ADA ?? "25000000");
+const CONFIRM_MS = Number(process.env.DEMO_CONFIRM_MS ?? "600000");
+const LANES = Number(process.env.DEMO_LANES ?? "8");
+
+const sessions = new Map();
+const laneCache = new Map();
+const busyLanes = new Set();
+
+function cookieSid(req) {
+  const header = req.headers.cookie ?? "";
+  for (const part of header.split(";")) {
+    const [name, ...rest] = part.trim().split("=");
+    if (name === SESSION_COOKIE) return rest.join("=");
+  }
+  return null;
+}
+
+function setSessionCookie(req, res, id) {
+  const secure =
+    String(req.headers["x-forwarded-proto"] ?? "").includes("https") ||
+    Boolean(req.socket.encrypted);
+  res.setHeader(
+    "set-cookie",
+    `${SESSION_COOKIE}=${id}; Path=/; Max-Age=${Math.round(SESSION_TTL_MS / 1000)}; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`,
+  );
+}
+
+async function makeSession() {
+  const words = brewMnemonic();
+  const wallet = await createWalletFromMnemonic(words, primary.provider, env.env.networkId);
+  const address = await wallet.getChangeAddress();
+  const contract = new CampaignContract({
+    provider: primary.provider,
+    wallet,
+    network: primary.network,
+    settings,
+    networkId: env.env.networkId,
+  });
+  const fallbackContract = fallback
+    ? new CampaignContract({
+        provider: fallback.provider,
+        wallet,
+        network: fallback.network,
+        settings,
+        networkId: env.env.networkId,
+      })
+    : null;
+  return {
+    id: randomUUID(),
+    wallet,
+    contract,
+    fallbackContract,
+    address,
+    funded: new Set(),
+    actions: 0,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+}
+
+async function getSession(req, res) {
+  const sid = cookieSid(req);
+  const existing = sid ? sessions.get(sid) : null;
+  if (existing) {
+    existing.updatedAt = Date.now();
+    return existing;
+  }
+  const now = Date.now();
+  for (const [id, session] of sessions) {
+    if (now - session.updatedAt > SESSION_TTL_MS) sessions.delete(id);
+  }
+  if (sessions.size >= SESSION_MAX) {
+    const oldest = [...sessions.entries()].sort(
+      (a, b) => a[1].updatedAt - b[1].updatedAt,
+    )[0];
+    if (oldest) sessions.delete(oldest[0]);
+  }
+  const session = await makeSession();
+  sessions.set(session.id, session);
+  setSessionCookie(req, res, session.id);
+  return session;
+}
+
+async function sessionActor(session) {
+  return {
+    wallet: session.wallet,
+    contract: session.contract,
+    fallbackContract: session.fallbackContract,
+    address: session.address,
+    label: "demo session credential (preprod)",
+    lane: `s:${session.id}`,
+  };
+}
+
+async function laneActor(index) {
+  const cached = laneCache.get(index);
+  if (cached) return cached;
+  const wallet = await createWalletFromMnemonic(
+    env.env.mnemonic,
+    primary.provider,
+    env.env.networkId,
+    index,
+  );
+  const address = await wallet.getChangeAddress();
+  const contract = new CampaignContract({
+    provider: primary.provider,
+    wallet,
+    network: primary.network,
+    settings,
+    networkId: env.env.networkId,
+  });
+  const fallbackContract = fallback
+    ? new CampaignContract({
+        provider: fallback.provider,
+        wallet,
+        network: fallback.network,
+        settings,
+        networkId: env.env.networkId,
+      })
+    : null;
+  const actor = {
+    wallet,
+    contract,
+    fallbackContract,
+    address,
+    label: `demo pool credential #${index} (preprod)`,
+    lane: `l:${index}`,
+  };
+  laneCache.set(index, actor);
+  return actor;
+}
+
+async function demoActor() {
+  return {
+    wallet: primary.wallet,
+    contract: primary.contract,
+    fallbackContract: fallback?.contract ?? null,
+    address: primary.address,
+    label: "demo server wallet (preprod)",
+    lane: "l:0",
+  };
+}
+
+async function ensureFunded(session, deployment) {
+  if (session.funded.has(deployment.policyId)) return;
+  const lockUnit = deployment.lockPolicy
+    ? deployment.lockPolicy + deployment.lockNameHex
+    : "";
+  const ada = lockUnit
+    ? SESSION_FUND_ADA
+    : BigInt(deployment.lockAmount) + SESSION_FUND_ADA;
+  const assets = [{ unit: "lovelace", quantity: ada.toString() }];
+  if (lockUnit) {
+    assets.push({
+      unit: lockUnit,
+      quantity: (BigInt(deployment.lockAmount) + 20n).toString(),
+    });
+  }
+  const txHash = await fundOutputs({
+    wallet: primary.wallet,
+    provider: primary.provider,
+    outputs: [{ address: session.address, assets }],
+  });
+  await waitForTx(primary.provider, txHash, session.address, 600_000);
+  session.funded.add(deployment.policyId);
+  console.log(`[demo] session funded: ${session.address} (${txHash})`);
+}
+
+async function hasPosition(kind, deployment, actor, now) {
+  try {
+    if (kind === "claim") {
+      const found = await actor.contract.findVestingUtxo(deployment, actor.address);
+      return Boolean(found) && found.datum.startTime <= now;
+    }
+    const found = await actor.contract.findPositionUtxo(deployment, actor.address);
+    if (!found) return false;
+    return found.datum.unlockAt <= now;
+  } catch {
+    return false;
+  }
+}
+
+/** The credential that will build/sign `kind`: the session's or a pool lane's. */
+async function resolveActors(kind, deployment, session) {
+  if (kind === "enroll") {
+    return [await sessionActor(session)];
+  }
+  const actors = [];
+  const now = await chainTime(primary.provider);
+  const own = await sessionActor(session);
+  if (await hasPosition(kind, deployment, own, now)) actors.push(own);
+  if (!busyLanes.has("l:0")) {
+    const demo = await demoActor();
+    if (await hasPosition(kind, deployment, demo, now)) actors.push(demo);
+  }
+  for (let index = 1; index <= LANES; index += 1) {
+    if (busyLanes.has(`l:${index}`)) continue;
+    const lane = await laneActor(index);
+    if (await hasPosition(kind, deployment, lane, now)) actors.push(lane);
+  }
+  return actors;
+}
 
 function validDeployment(d) {
   if (!d || typeof d !== "object") return "invalid body";
@@ -167,7 +394,7 @@ async function persistCampaigns() {
 const jobs = new Map();
 const cooldowns = new Map();
 let actions = 0;
-const DEMO_LIMIT = Number(process.env.DEMO_LIMIT ?? "60");
+const DEMO_LIMIT = Number(process.env.DEMO_LIMIT ?? "300");
 const COOLDOWN_MS = 8_000;
 
 const sleep = (ms) => new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
@@ -214,6 +441,50 @@ async function withRetry(job, label, fn, attempts = 4) {
   throw last;
 }
 
+/**
+ * A submitted tx can be included before the indexer lists its UTxOs. Treat the
+ * block as the source of truth so a confirmed action is never reported failed.
+ */
+async function confirmedOnChain(provider, txHash, address) {
+  try {
+    // Preprod inclusion is usually <1 min; a congested mempool or a lagging
+    // indexer has been seen taking 5+ minutes. Wait long enough to avoid
+    // reporting a transaction that did land as a failed action.
+    await waitForTx(provider, txHash, address, CONFIRM_MS);
+    return true;
+  } catch {
+    try {
+      await provider.fetchTxInfo(txHash);
+      console.warn(`[demo] ${txHash} is on chain but its UTxOs are not indexed yet`);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+/** Keep watching a slow transaction after the job reported it as pending. */
+async function watchConfirmation(job, provider, txHash) {
+  const deadline = Date.now() + 600_000;
+  while (Date.now() < deadline) {
+    await sleep(20_000);
+    try {
+      const tx = await provider.fetchTxInfo(txHash);
+      if (tx?.block) {
+        update(job, {
+          status: "confirmed",
+          step: "confirmed",
+          note: null,
+          detail: "Confirmed on preprod.",
+        });
+        return;
+      }
+    } catch {
+      // still not indexed
+    }
+  }
+}
+
 async function runAction(job, signer) {
   const { contract } = signer;
   update(job, {
@@ -224,7 +495,7 @@ async function runAction(job, signer) {
     detail: "Reading the campaign and building the transaction.",
   });
   const built = await withRetry(job, "build", () =>
-    contract[job.kind](job.deployment),
+    contract[job.kind](job.deployment, { userAddress: signer.address }),
   );
 
   update(job, {
@@ -256,7 +527,20 @@ async function runAction(job, signer) {
     txHash: built.txHash,
     detail: "Waiting for the transaction to be included in a block.",
   });
-  await waitForTx(signer.provider, built.txHash);
+  if (!(await confirmedOnChain(signer.provider, built.txHash))) {
+    // The node accepted the transaction but has not included it yet. That is
+    // not a failure: keep the job pending (with the final hash) and watch it
+    // in the background, so a slow preprod never turns a landed tx into an
+    // error on screen.
+    update(job, {
+      status: "confirming",
+      step: "confirming",
+      note: "slow",
+      detail: "Submitted to preprod but not included yet. The hash is final; the server keeps watching.",
+    });
+    void watchConfirmation(job, signer.provider, built.txHash);
+    return built.txHash;
+  }
 
   update(job, {
     status: "confirmed",
@@ -267,15 +551,23 @@ async function runAction(job, signer) {
   return built.txHash;
 }
 
-async function startJob(kind, deployment) {
+async function startJob(kind, deployment, session, actor) {
   const now = Date.now();
-  const until = cooldowns.get(kind) ?? 0;
+  const cooldownKey = `${session.id}:${kind}`;
+  const until = cooldowns.get(cooldownKey) ?? 0;
   if (now < until) {
     throw new Error(`Wait ${Math.ceil((until - now) / 1000)}s before retrying.`);
   }
   if (actions >= DEMO_LIMIT) throw new Error("Demo action limit reached.");
-  cooldowns.set(kind, now + COOLDOWN_MS);
+  if (session.actions >= SESSION_ACTIONS) {
+    throw new Error(
+      "This demo session reached its action limit; reload the page for a fresh credential.",
+    );
+  }
+  cooldowns.set(cooldownKey, now + COOLDOWN_MS);
   actions += 1;
+  session.actions += 1;
+  busyLanes.add(actor.lane);
 
   // Keep the map small: drop jobs older than 10 minutes.
   for (const [id, old] of jobs) {
@@ -287,13 +579,14 @@ async function startJob(kind, deployment) {
     kind,
     policyId: deployment.policyId,
     deployment,
+    credential: actor.address,
     status: "queued",
     step: "building",
     txHash: null,
     error: null,
     note: null,
     attempts: 0,
-    provider: primary.label,
+    provider: actor.label,
     detail: "Queued.",
     createdAt: now,
     updatedAt: now,
@@ -302,17 +595,28 @@ async function startJob(kind, deployment) {
 
   void (async () => {
     try {
+      if (kind === "enroll") {
+        update(job, {
+          detail: "Funding this session's preprod credential from the demo wallet.",
+        });
+        await withRetry(job, "fund", () => ensureFunded(session, deployment));
+      }
       try {
-        await runAction(job, primary);
+        await runAction(job, actor);
       } catch (error) {
-        if (fallback && isTransient(error)) {
+        if (fallback && actor.fallbackContract && isTransient(error)) {
           update(job, {
             note: "fallback",
-            provider: fallback.label,
+            provider: `${actor.label} + Blockfrost fallback`,
             detail: "The primary provider failed; retrying with the Blockfrost fallback.",
           });
           console.warn("[demo] primary failed, using fallback:", error);
-          await runAction(job, fallback);
+          await runAction(job, {
+            ...actor,
+            contract: actor.fallbackContract,
+            fallbackContract: null,
+            label: `${actor.label} (Blockfrost fallback)`,
+          });
         } else {
           throw error;
         }
@@ -324,6 +628,8 @@ async function startJob(kind, deployment) {
         detail: "The action stopped at this step.",
       });
       console.error(`[demo] ${kind} failed:`, error);
+    } finally {
+      busyLanes.delete(actor.lane);
     }
   })();
 
@@ -407,9 +713,22 @@ const server = createServer(async (req, res) => {
           tokenName: item.tokenName,
         })),
         address: primary.address,
+        sessions: true,
+        lanes: LANES,
         network: env.env.network,
         fallback: Boolean(fallback),
         providers: [primary.label, fallback?.label].filter(Boolean),
+      });
+    }
+
+    if (url.pathname === "/api/session" && req.method === "GET") {
+      const session = await getSession(req, res);
+      return json(res, 200, {
+        address: session.address,
+        network: env.env.network,
+        actions: session.actions,
+        maxActions: SESSION_ACTIONS,
+        campaigns: [...session.funded],
       });
     }
 
@@ -444,7 +763,7 @@ const server = createServer(async (req, res) => {
         const { built, scripts, seed, datum } = await primary.contract.createCampaign(args);
         await built.sign();
         await built.submit();
-        await waitForTx(primary.provider, built.txHash, primary.address);
+        await confirmedOnChain(primary.provider, built.txHash, primary.address);
         const deployment = {
           network: env.env.network,
           tokenName: args.tokenName,
@@ -566,9 +885,26 @@ const server = createServer(async (req, res) => {
         const body = await readBody(req);
         const deployment =
           campaignList.find((item) => item.policyId === body.policyId) ?? campaign;
-        console.log(`[demo] ${kind} -> ${deployment.tokenName}`);
-        const job = await startJob(kind, deployment);
-        return json(res, 202, { jobId: job.id, policyId: job.policyId });
+        const session = await getSession(req, res);
+        const actors = await resolveActors(kind, deployment, session);
+        const actor = actors.find((candidate) => !busyLanes.has(candidate.lane));
+        if (!actor) {
+          const when = new Date(deployment.lockUntil).toISOString();
+          throw new Error(
+            kind === "claim"
+              ? `Nothing is vested yet in this campaign for the demo (vesting starts ${new Date(deployment.vestStart).toISOString()}).`
+              : `No unlocked position is available in this campaign yet (positions unlock at ${when}).`,
+          );
+        }
+        console.log(
+          `[demo] ${kind} -> ${deployment.tokenName} as ${actor.address} (${actor.label})`,
+        );
+        const job = await startJob(kind, deployment, session, actor);
+        return json(res, 202, {
+          jobId: job.id,
+          policyId: job.policyId,
+          credential: actor.address,
+        });
       } catch (error) {
         return json(res, 400, {
           error: error instanceof Error ? error.message : String(error),

@@ -106,11 +106,14 @@ WSL, so run `just build`, `just test` and the demo server inside WSL.
    open `http://localhost:4173`.
 2. With no CIP-30 wallet installed, the demo **starts in demo mode by itself**;
    otherwise click **Try it — no wallet needed**.
-3. The open campaign: press **Enroll**. The timeline shows build → sign →
-   submit → confirm and ends with the tx hash on Cardanoscan; the numbers
-   refresh from the chain (one more position, more TVL, more allocated).
-4. `DEMO20` is closed with **six vesting positions**: **Claim** and **Unlock**
-   succeed there (one position for the video, the rest for judges).
+3. Press **Enroll** on `DEMO24` (open until 2026-12-15 19:47 UTC). Every browser
+   gets its own demo credential, so enrollment is not a one-shot: the timeline
+   shows build → fund → sign → submit → confirm and ends with the tx hash on
+   Cardanoscan; the numbers refresh from the chain (one more position, more TVL,
+   more allocated).
+4. Press **Claim** and then **Unlock** on `DEMO26`, a campaign seeded with nine
+   vesting positions for exactly this: each judge session claims and unlocks one
+   of them. `DEMO20` keeps six positions for the TVL view.
 5. Every card states its state and dates. Actions that cannot run **yet**
    (enrollment closed, nothing vested, still locked) are disabled and say
    exactly when they open; if a transaction fails, the timeline stops at the
@@ -147,8 +150,19 @@ Nginx, Vercel. The provider key comes from `frontend/.env.example`; never commit
 ### Demo without a browser wallet (judges)
 
 The dashboard has a **server-side demo mode**: the browser does not need a
-CIP-30 wallet. `server/demo.mjs` signs `enroll` / `claim` / `unlock` with a
-**preprod wallet** and returns the tx hash. The mnemonic stays on the server.
+CIP-30 wallet. `server/demo.mjs` signs `enroll` / `claim` / `unlock` with
+**preprod credentials** and returns the tx hash. Every transaction is real and
+verifiable on Cardanoscan.
+
+Because the campaign allows **one enrollment per credential**, the server gives
+each browser session its **own throwaway preprod key** (brewed in memory, never
+logged or persisted; the session cookie only carries an opaque id). The first
+`Enroll` funds that credential from the demo wallet and enrolls it, so a second
+judge is never told "already enrolled". For `Claim`/`Unlock`, the server uses
+the session's own position when it has one, then a pool of pre-seeded accounts
+derived from the deploy mnemonic (`DEMO_LANES`); `DEMO26` holds nine such
+positions. The deploy mnemonic stays on the server, never in the browser or the
+repo.
 
 #### Create a campaign from the UI
 
@@ -268,6 +282,13 @@ the repo.
   validator's reason instead of pretending to work.
 - The CIP-30 path remains for users with Eternl/Lace; the demo mode is the
   fallback for reviewers without extensions.
+- Preprod inclusion is usually under a minute, but under load it has taken
+  5–10 minutes. The job keeps waiting up to 10 minutes and the dashboard up to
+  15; the tx hash and its Cardanoscan link stay on screen the whole time.
+- `off-chain/seed-lanes.mjs` seeds the claim/unlock pool: it funds accounts
+  1..N derived from `MNEMONIC` and enrolls them before the campaign's lock time.
+  `off-chain/seed-positions.mjs` does the same with random throwaway wallets
+  (used for `DEMO20`).
 - If the demo button does not appear, `/api/health` is not reachable: the
   server is not running or the route is blocked.
 
@@ -318,16 +339,20 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | Network | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign script address (one per campaign) | DEMO20 `addr_test1wz7u4yn8l6xrj4f77qm7lkxjg6gpxtj3ksa9muk4yuctdcg4yjw7x` · DEMO24 `addr_test1wq9pjv3cqzthlzc5cafqv0ntafujwgmzetw8vqxejtz5g3g6n00rg` · DEMO25 `addr_test1wq7dvx2nyw7ahmpdv6nypxucqet87fvjhs86ttzjax723pqvte0rg` · CAMP-1797055718 `addr_test1wq8n40nnn3kx0xnnc5r3sdefh7yag22aqljq0c67ch6qlycup98cq` |
+| Campaign script address (one per campaign) | DEMO20 `addr_test1wz7u4yn8l6xrj4f77qm7lkxjg6gpxtj3ksa9muk4yuctdcg4yjw7x` · DEMO24 `addr_test1wq9pjv3cqzthlzc5cafqv0ntafujwgmzetw8vqxejtz5g3g6n00rg` · DEMO25 `addr_test1wq7dvx2nyw7ahmpdv6nypxucqet87fvjhs86ttzjax723pqvte0rg` · DEMO26 `addr_test1wpjmph8gnfzns6kmmzycl4lylp2n4m60amp760p7m8l9m7stmrr8y` · CAMP-1797055718 `addr_test1wq8n40nnn3kx0xnnc5r3sdefh7yag22aqljq0c67ch6qlycup98cq` |
 | Populated campaign (DEMO20, 6 positions) | `7c22fc67957fd66c58b5097a7dc234b876c920aed9e56ef3e6c67c8a44454d4f3230` |
 | DEMO20 create tx | `0ed9b39e9530a465516972f7f145ff37c30d56a4cd2311ba120e1c3356240c1c` |
 | DEMO20 enroll txs | demo `cccfd75368ed663c2d82ba395f96c7a2dcd9757cb05a6e972a385d931429654e` · fleet `e24df3427fda0583ddcbf51459f581766ae32773609df1fdeb30ce73dff5f5c0`, `c03046a06624132955fd92c7adbd57cf37ad6b05e31a1d747da7e7209c0de725`, `674da361f54dc2805e4248077b6d55ff80d66c779f2e39caed10b581214c718a`, `513dddb49eb668bd6a614bb0d3018d570081aa9af0ec1ae77f23e887e8f7685b`, `f6fbe76b22fa3e03861b43e3b17c56c51b3720cd23e9eb10cb32d82d788a1a69` |
 | Open campaign for enrollment (DEMO24) | `b4c4d43a329debbe4e6ebaf3fd846fae7b82d882608625879e2f79b544454d4f3234` |
 | DEMO24 create tx | `a355a91b381ff64a7fb8847818c2a2df5a662b26713943001248beb5ab7a8c31` |
-| DEMO24 enroll tx | _none yet: the first judge can enroll_ |
+| DEMO24 enroll txs | hosted demo sessions `e3f8accde27ba516c9b9104282807d5da1a93f06c850d6b983bb30dfc605057c`, `d329c1757cb3f3946288e8d228f80566d914861488554ce9fac7c483d531808d` |
 | Open campaign for the video (DEMO25) | `fc015050ae62dc5ea48f3dab1b99013ebfee416d84f2ec55bf9e430344454d4f3235` |
 | DEMO25 create tx | `f449d38a2283c0ac336c0bdc08c29c7786c34e3e34451f8c5545330cf4464fc9` |
 | DEMO25 enroll tx | _reserved for the video_ |
+| Claim/unlock pool (DEMO26, 9 positions) | `eae5c38190b3e16f96e69fe993e3894d54a311a99ffc40f7001bf52144454d4f3236` |
+| DEMO26 create tx | `c45e844a8e705b7e3a487ac09a2afc466d3d03603b6e58a9f7b42a6453952781` |
+| DEMO26 enroll txs | demo `50e56365dc11a6087d9d3d3702aeeeeb6d8f02a7f771f18640d29e78a845ce20` · accounts `72aacc8d4e2ea611d787d29ee650d672997a4bdf89218b0fbae188444a3babb5`, `c0329b4d31be74d4c3adf3bdd72bd26377155f3f3d83eda22bd86d43c0b5ca91`, `63d38febe5bf43a03fbbfc1b9144ba10e3d578b81baff2738d6de1b67cf892fc`, `6f57d891b2e5be938ef54bafc2647d07266f84fa61a558088294437fdca18e48`, `1c4781bb2b75aff5e5e70b2ab728b04a72bd8c4af9311c4ce49f6987d38ba611`, `122514420c14c99ac89d5e8a6bc47d5ee061e46f7b4a4c47c091a0657e0075ea`, `623d56925598530a9111827a9dea9e1d3161a2f74a60b66571239507f85731dc`, `b9da6fbd764087d37bfda93a40ce293c92437c64804cfd9f9a48ae00d9933320` |
+| DEMO26 claim tx (hosted demo) | `851d2f1c3d86a790ad34298d9391313e65f3eea6c599804f440e7329a75f1f0d` |
 | Form-created campaign (CAMP-1797055718) | `c4755b27892e47517d19e20f49f638ae0f3bb6c74f9210bcb3d88863` |
 | CAMP create tx (hosted form) | `a9c03f1987578653f1956313346a2a385fecefac0dd4c5af4c071bfceca205b4` |
 | Hosted claim/unlock test (DEMO21, consumed) | `be0b2da6ebe012ebcc3497746429fac6186160ff2365322ad4f97dc044454d4f3231` |
@@ -401,6 +426,11 @@ Core invariants:
   locker and schedule.
 - Each enrollment creates exactly one position and one vesting UTxO.
 - Closing preserves the campaign NFT and pays the remaining budget to the owner.
+- The state output never keeps less ADA than it had, so an enrollment cannot
+  route the campaign's min-ADA to the caller. The off-chain builder reserves
+  **10 ADA** in the state UTxO: the `enrolled` set lives in its datum, so
+  min-ADA grows with each enrollment (~5.7k lovelace per credential) and the
+  reserve covers ~1,000 credentials, past the transaction-size limit.
 
 `Settings.pause_protocol` blocks new enrollments. Claims and unlocks remain
 available while paused, so users can always exit with what they have vested.

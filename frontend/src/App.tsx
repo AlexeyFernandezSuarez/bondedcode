@@ -345,6 +345,22 @@ export default function App() {
     })();
   }, [wallet]);
 
+  // Demo mode: the server owns this browser's throwaway preprod credential.
+  // Show its address (never the mnemonic) so the demo is verifiable.
+  useEffect(() => {
+    if (!demo || wallet) return;
+    let cancelled = false;
+    fetch("/api/session")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled && typeof data?.address === "string") setAddress(data.address);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [demo, wallet]);
+
   useEffect(() => {
     if (campaigns.length === 0) return;
     void refreshViews();
@@ -447,7 +463,9 @@ export default function App() {
 
   async function pollJob(jobId: string) {
     const started = Date.now();
-    while (Date.now() - started < 300_000) {
+    // Preprod can take several minutes under load; the server keeps the job
+    // alive and updates its tx hash while it waits.
+    while (Date.now() - started < 900_000) {
       await sleep(1_000);
       try {
         const response = await fetch(`/api/jobs/${jobId}`);
@@ -459,7 +477,11 @@ export default function App() {
         // retry the poll
       }
     }
-    setRun((prev) => (prev ? { ...prev, error: t("run.timeout") } : prev));
+    setRun((prev) =>
+      prev
+        ? { ...prev, error: prev.txHash ? t("run.pending") : t("run.timeout") }
+        : prev,
+    );
   }
 
   async function connect(id: string) {
@@ -782,7 +804,16 @@ export default function App() {
 
       {demo && !wallet ? (
         <section className="demo-strip">
-          <span>{t("wallet.demoActive")}</span>
+          <div>
+            <span>{t("wallet.demoActive")}</span>
+            {address && (
+              <p className="meta">
+                {t("wallet.demoCredential")}{" "}
+                <span className="mono">{address}</span>.{" "}
+                {t("wallet.demoCredentialHint")}
+              </p>
+            )}
+          </div>
           <button
             className="secondary"
             onClick={() => {

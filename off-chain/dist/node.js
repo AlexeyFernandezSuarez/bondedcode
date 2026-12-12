@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { config as loadDotenv } from "dotenv";
-import { BlockfrostProvider, customNetwork, MeshWallet, YaciProvider, } from "@meshsdk/core";
+import { BlockfrostProvider, customNetwork, MeshTxBuilder, MeshWallet, YaciProvider, } from "@meshsdk/core";
 import { GiftCardContract } from "./contract.js";
 import { chainTime, ProtocolSettings } from "./settings.js";
 // Node-only helpers: reading configuration from the environment, persisting the
@@ -145,6 +145,48 @@ export async function createWalletFromEnv(env) {
     });
     await wallet.init();
     return { wallet, provider };
+}
+/**
+ * A fresh 24-word mnemonic for a throwaway test wallet (demo credentials).
+ * These words are never persisted or logged; the caller keeps them in memory.
+ */
+export function brewMnemonic() {
+    return MeshWallet.brew();
+}
+/**
+ * A mnemonic-backed wallet against an **existing** provider. `accountIndex`
+ * derives a different account from the same words, which lets a server hold a
+ * pool of demo credentials without storing extra secrets.
+ */
+export async function createWalletFromMnemonic(words, provider, networkId, accountIndex = 0) {
+    const wallet = new MeshWallet({
+        networkId,
+        fetcher: provider,
+        submitter: provider,
+        key: { type: "mnemonic", words },
+        accountIndex,
+    });
+    await wallet.init();
+    return wallet;
+}
+/**
+ * Fund one or more addresses from `wallet` in a single transaction. Used by the
+ * demo server to give each browser session a spendable preprod credential.
+ */
+export async function fundOutputs(options) {
+    const { wallet, provider, outputs } = options;
+    if (outputs.length === 0)
+        throw new Error("nothing to fund");
+    const utxos = await wallet.getUtxos();
+    const builder = new MeshTxBuilder({ fetcher: provider, submitter: provider });
+    for (const output of outputs)
+        builder.txOut(output.address, output.assets);
+    const unsigned = await builder
+        .changeAddress(await wallet.getChangeAddress())
+        .selectUtxosFrom(utxos)
+        .complete();
+    const signed = await wallet.signTx(unsigned, false);
+    return wallet.submitTx(signed);
 }
 /**
  * Wire up the provider, the wallet, the Settings instance in `deployment`, and

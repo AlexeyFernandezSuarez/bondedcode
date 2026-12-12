@@ -13,8 +13,8 @@ signer (`server/demo.mjs`). One Node process, one port. No database.
 | `DEMETER_API_KEY` | https://demeter.run (Flexible plan) | Preprod key. A capped key is fine (roberm suggested ~$5). |
 | `DEMO_MNEMONIC` | the preprod demo wallet | 24 words, testnet only. It signs `enroll`/`claim`/`unlock`. |
 
-`CARDANO_NETWORK=preprod`, `DEMO_CAMPAIGNS=3` and `DEMO_LIMIT=200` are not
-secret; `render.yaml` already sets them.
+`CARDANO_NETWORK=preprod`, `DEMO_CAMPAIGNS=5`, `DEMO_LANES=8`, `DEMO_LIMIT=300`
+and the `DEMO_SESSION_*` limits are not secret; `render.yaml` already sets them.
 
 ## 2. Render (recommended, free tier)
 
@@ -34,7 +34,7 @@ secret; `render.yaml` already sets them.
    Expected:
 
    ```json
-   {"ok":true,"campaign":"DEMO22","campaigns":[...],"network":"preprod"}
+   {"ok":true,"campaign":"DEMO26","campaigns":[...],"sessions":true,"lanes":8,"network":"preprod"}
    ```
 
 6. Open the root URL. The hero should say **"Live on Cardano preprod"** and the
@@ -75,9 +75,18 @@ HTTPS (Caddy/Nginx) if it is public.
   hits are chain names, never a key.
 - The mnemonic lives only in the host's environment. It signs on a **preprod**
   wallet; test ADA and test tokens have no market value.
-- Abuse limits are on by default: 8 s cooldown per action, `DEMO_LIMIT` total
-  actions, 10-minute job retention, no endpoint that sends funds anywhere except
-  the campaign validator.
+- Each browser session gets its **own throwaway preprod key**: brewed in memory,
+  never logged or persisted; the cookie only carries an opaque id. The first
+  `Enroll` funds it from the demo wallet (`DEMO_SESSION_FUND_ADA`). Sessions
+  expire (12 h) and their keys die with the process, so positions created by an
+  expired session stay on-chain but are no longer actionable from the demo.
+- Claim/unlock also use a pool of accounts derived from the deploy mnemonic
+  (`DEMO_LANES`, account indexes 1..N) whose positions are pre-seeded by
+  `off-chain/seed-lanes.mjs`; no extra secret is stored for them.
+- Abuse limits are on by default: 8 s cooldown per session and action,
+  `DEMO_SESSION_ACTIONS` per session, `DEMO_LIMIT` total actions, 10-minute job
+  retention, no endpoint that sends funds anywhere except the campaign
+  validator.
 - Rate-limit resilience: transient provider errors are retried with exponential
   backoff + jitter, and `FALLBACK_BLOCKFROST_PROJECT_ID` switches provider when
   the primary is throttled.

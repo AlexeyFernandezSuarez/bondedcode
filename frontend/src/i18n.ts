@@ -154,7 +154,10 @@ const en = {
   "wallet.demoTitle": "Demo mode",
   "wallet.demoExit": "Exit demo mode",
   "wallet.demoActive":
-    "Demo mode active: the server signs with a preprod wallet. Actions are real preprod transactions, no extension.",
+    "Demo mode active: each browser session gets its own preprod credential and the server signs real preprod transactions. No extension.",
+  "wallet.demoCredential": "Demo credential (preprod)",
+  "wallet.demoCredentialHint":
+    "Fresh key per browser session; the server signs. Each credential can enroll once per campaign.",
   "wallet.devHint":
     "To test without a wallet, open the demo server at http://localhost:4173 (start it with `just demo`). This dev URL has no signing API.",
   "wallet.wrongNetwork":
@@ -203,10 +206,14 @@ const en = {
   "run.hash": "Transaction hash",
   "run.explorer": "View on Cardanoscan",
   "run.dismiss": "Dismiss",
+  "step.note.slow":
+    "Preprod accepted the transaction but has not included it yet. The hash is final; the dashboard keeps watching.",
+  "run.pending":
+    "The transaction was submitted to preprod but the network has not included it yet. Preprod is slow right now; open the hash above to check it.",
   "run.timeout":
     "The transaction was submitted, but confirmation is taking longer than expected. Check the explorer.",
   "step.building": "Building the transaction",
-  "step.signing": "Signing with the preprod demo wallet",
+  "step.signing": "Signing with this session's demo credential",
   "step.signingWallet": "Waiting for your wallet signature",
   "step.submitting": "Submitting to preprod",
   "step.confirming": "Waiting for block confirmation",
@@ -382,7 +389,10 @@ const es: Record<MessageKey, string> = {
   "wallet.demoTitle": "Modo demo",
   "wallet.demoExit": "Salir del modo demo",
   "wallet.demoActive":
-    "Modo demo activo: el servidor firma con una wallet de preprod. Las acciones son transacciones reales en preprod, sin extensión.",
+    "Modo demo activo: cada sesión del navegador recibe su propia credencial de preprod y el servidor firma transacciones reales. Sin extensión.",
+  "wallet.demoCredential": "Credencial demo (preprod)",
+  "wallet.demoCredentialHint":
+    "Clave nueva por sesión; firma el servidor. Cada credencial puede inscribirse una vez por campaña.",
   "wallet.devHint":
     "Para probar sin wallet, abrí el demo server en http://localhost:4173 (se inicia con `just demo`). Esta URL de desarrollo no tiene el API de firma.",
   "wallet.wrongNetwork":
@@ -431,10 +441,14 @@ const es: Record<MessageKey, string> = {
   "run.hash": "Hash de la transacción",
   "run.explorer": "Ver en Cardanoscan",
   "run.dismiss": "Cerrar",
+  "step.note.slow":
+    "Preprod aceptó la transacción pero todavía no la incluyó. El hash es definitivo; el dashboard sigue esperando.",
+  "run.pending":
+    "La transacción se envió a preprod pero la red todavía no la incluyó. Preprod está lenta ahora; abrí el hash de arriba para verificarla.",
   "run.timeout":
     "La transacción se envió, pero la confirmación está tardando más de lo esperado. Revisá el explorador.",
   "step.building": "Construyendo la transacción",
-  "step.signing": "Firmando con la wallet demo de preprod",
+  "step.signing": "Firmando con la credencial demo de esta sesión",
   "step.signingWallet": "Esperando la firma de tu wallet",
   "step.submitting": "Enviando a preprod",
   "step.confirming": "Esperando confirmación en bloque",
@@ -533,6 +547,18 @@ const ERROR_MESSAGES: Record<string, Record<Lang, string>> = {
   "Demo action limit reached": {
     en: "The demo action limit was reached.",
     es: "Se alcanzó el límite de acciones del demo.",
+  },
+  "Nothing is vested yet in this campaign": {
+    en: "Nothing has vested yet in this campaign; the vesting timeline has not started.",
+    es: "Todavía no hay nada vestido en esta campaña; el vesting no comenzó.",
+  },
+  "No unlocked position is available": {
+    en: "No position is unlocked yet in this campaign; the lock time has not passed.",
+    es: "Todavía no hay una posición desbloqueada en esta campaña; no pasó el tiempo de bloqueo.",
+  },
+  "This demo session reached its action limit": {
+    en: "This demo session reached its action limit. Reload the page for a fresh demo credential.",
+    es: "Esta sesión demo alcanzó su límite de acciones. Recargá la página para obtener una credencial nueva.",
   },
 };
 

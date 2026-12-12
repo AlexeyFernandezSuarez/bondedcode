@@ -4,6 +4,7 @@ import { config as loadDotenv } from "dotenv";
 import {
   BlockfrostProvider,
   customNetwork,
+  MeshTxBuilder,
   MeshWallet,
   type NetworkInput,
   YaciProvider,
@@ -197,6 +198,58 @@ export async function createWalletFromEnv(env: GiftCardEnv): Promise<{
   });
   await wallet.init();
   return { wallet, provider };
+}
+
+/**
+ * A fresh 24-word mnemonic for a throwaway test wallet (demo credentials).
+ * These words are never persisted or logged; the caller keeps them in memory.
+ */
+export function brewMnemonic(): string[] {
+  return MeshWallet.brew() as string[];
+}
+
+/**
+ * A mnemonic-backed wallet against an **existing** provider. `accountIndex`
+ * derives a different account from the same words, which lets a server hold a
+ * pool of demo credentials without storing extra secrets.
+ */
+export async function createWalletFromMnemonic(
+  words: string[],
+  provider: ChainProvider,
+  networkId: 0 | 1,
+  accountIndex = 0,
+): Promise<MeshWallet> {
+  const wallet = new MeshWallet({
+    networkId,
+    fetcher: provider,
+    submitter: provider,
+    key: { type: "mnemonic", words },
+    accountIndex,
+  });
+  await wallet.init();
+  return wallet;
+}
+
+/**
+ * Fund one or more addresses from `wallet` in a single transaction. Used by the
+ * demo server to give each browser session a spendable preprod credential.
+ */
+export async function fundOutputs(options: {
+  wallet: MeshWallet;
+  provider: ChainProvider;
+  outputs: { address: string; assets: { unit: string; quantity: string }[] }[];
+}): Promise<string> {
+  const { wallet, provider, outputs } = options;
+  if (outputs.length === 0) throw new Error("nothing to fund");
+  const utxos = await wallet.getUtxos();
+  const builder = new MeshTxBuilder({ fetcher: provider, submitter: provider });
+  for (const output of outputs) builder.txOut(output.address, output.assets);
+  const unsigned = await builder
+    .changeAddress(await wallet.getChangeAddress())
+    .selectUtxosFrom(utxos)
+    .complete();
+  const signed = await wallet.signTx(unsigned, false);
+  return wallet.submitTx(signed);
 }
 
 /**

@@ -16,9 +16,15 @@ services:
       - key: CARDANO_NETWORK
         value: preprod
       - key: DEMO_CAMPAIGNS
-        value: "4"
+        value: "5"
       - key: DEMO_LIMIT
-        value: "200"
+        value: "300"
+      - key: DEMO_LANES
+        value: "8"
+      - key: DEMO_SESSION_ACTIONS
+        value: "12"
+      - key: DEMO_SESSION_FUND_ADA
+        value: "25000000"
       - key: DEMETER_API_KEY
         sync: false
       - key: DEMO_MNEMONIC

@@ -31,6 +31,7 @@ out of scope beyond how it is composed.
 | 5 | Permissionless campaign creation: no factory or on-chain allowlist. | Medium (phishing) | **Accepted residual risk**: the dashboard shows a curated list and every card prints the campaign address and NFT; a factory/allowlist is roadmap |
 | 6 | Campaign datum grows with the `enrolled` set; min-ADA bounds the cohort size. | Low | **Documented**: the state carries 2 ADA, enough for a few dozen credentials; larger cohorts need a funded state or a registry |
 | 7 | External audit absent; ContractsLibrary is pre-release and unaudited. | Medium | **Accepted**: documented in README and threat model; first 30-day milestone |
+| 8 | The off-chain `enrolled` set appended the credential, while Aiken's `list.push` prepends. Every enrollment after the first failed the datum equality on preprod (unit tests did not exercise the encoded datum). | High (participants could not enroll) | **Fixed**: the builder prepends; verified by enrolling five distinct credentials on `DEMO20` (six positions). |
 
 ## 3. Invariants and tests
 

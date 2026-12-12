@@ -270,7 +270,9 @@ export class CampaignContract {
             ...c,
             allocated: c.allocated + c.rewardPerUser,
             participants: c.participants + 1n,
-            enrolled: [...c.enrolled, userHash],
+            // Aiken's list.push prepends (`[elem, ..self]`); the datum must match the
+            // validator's expected `enrolled` set exactly.
+            enrolled: [userHash, ...c.enrolled],
         };
         const position = {
             campaignNftPolicy: c.nftPolicy,

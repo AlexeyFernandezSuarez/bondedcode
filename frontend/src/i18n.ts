@@ -42,9 +42,15 @@ const en = {
   "create.localOnly":
     "Campaign created on-chain, but this URL has no registry API; it was saved in this browser only.",
   "create.ada": "ADA",
+  "create.walletNeedsProvider":
+    "This browser has no provider key; use the demo signer below, or run the dev server with frontend/.env.local.",
+  "create.demoHint":
+    "No wallet? Create it with the demo signer on preprod. The campaign owner will be the demo wallet.",
+  "create.demoSubmit": "Create with the demo signer",
   "create.err.noProvider":
     "The create form needs a browser provider: run the dev server with frontend/.env.local, or use the CLI.",
   "create.err.tokenName": "The campaign name must be 1–32 bytes.",
+  "create.err.rewardPolicy": "The reward policy is required (the reward asset cannot be ADA).",
   "create.err.rewardPerUser": "The reward per participant must be greater than zero.",
   "create.err.budget": "The budget must be at least the reward per participant.",
   "create.err.lockAmount": "The lock amount must be greater than zero.",
@@ -55,6 +61,7 @@ const en = {
   "create.err.lockName": "A lock policy needs a lock asset name.",
   "create.step.building": "Building the transaction",
   "create.step.signing": "Waiting for your wallet signature",
+  "create.step.signingDemo": "Signing with the demo signer",
   "create.step.submitting": "Submitting to preprod",
   "create.step.confirming": "Waiting for confirmation",
   "create.step.confirmed": "Confirmed on preprod",
@@ -263,9 +270,15 @@ const es: Record<MessageKey, string> = {
   "create.localOnly":
     "La campaña se creó on-chain, pero esta URL no tiene API de registro; quedó guardada solo en este navegador.",
   "create.ada": "ADA",
+  "create.walletNeedsProvider":
+    "Este navegador no tiene key de provider; usá el firmante demo de abajo, o corré el dev server con frontend/.env.local.",
+  "create.demoHint":
+    "¿Sin wallet? Creala con el firmante demo en preprod. El dueño de la campaña será la wallet demo.",
+  "create.demoSubmit": "Crear con el firmante demo",
   "create.err.noProvider":
     "El formulario necesita un provider en el navegador: corré el dev server con frontend/.env.local, o usá la CLI.",
   "create.err.tokenName": "El nombre debe tener entre 1 y 32 bytes.",
+  "create.err.rewardPolicy": "La policy de la recompensa es obligatoria (la recompensa no puede ser ADA).",
   "create.err.rewardPerUser": "La recompensa por participante debe ser mayor que cero.",
   "create.err.budget": "El budget debe ser al menos la recompensa por participante.",
   "create.err.lockAmount": "El monto a bloquear debe ser mayor que cero.",
@@ -276,6 +289,7 @@ const es: Record<MessageKey, string> = {
   "create.err.lockName": "Si hay policy de lock, hace falta el nombre del activo.",
   "create.step.building": "Construyendo la transacción",
   "create.step.signing": "Esperando la firma de tu wallet",
+  "create.step.signingDemo": "Firmando con el firmante demo",
   "create.step.submitting": "Enviando a preprod",
   "create.step.confirming": "Esperando confirmación",
   "create.step.confirmed": "Confirmado en preprod",

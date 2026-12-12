@@ -689,10 +689,13 @@ export default function App() {
         />
       ) : page === "create" ? (
         <CreateCampaign
+          key={campaigns[0]?.policyId ?? "no-template"}
           lang={lang}
           setup={providerSetup}
           networkId={networkId}
           settings={campaigns[0]?.settings ?? null}
+          demoAvailable={demoAvailable === true}
+          template={campaigns[0] ?? null}
           onBack={goDashboard}
           onCreated={(deployment) => {
             setCampaigns((prev) => [...prev, deployment]);

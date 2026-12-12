@@ -133,6 +133,30 @@ function validDeployment(d) {
   return null;
 }
 
+function validCreateBody(d) {
+  if (!d || typeof d !== "object") return "invalid body";
+  const isHex = (v) => typeof v === "string" && /^[0-9a-fA-F]{2,64}$/.test(v) && v.length % 2 === 0;
+  if (typeof d.tokenName !== "string" || d.tokenName.length === 0 || Buffer.byteLength(d.tokenName) > 32) {
+    return "invalid tokenName";
+  }
+  if (!d.rewardPolicy || !/^[0-9a-fA-F]{56}$/.test(d.rewardPolicy)) return "invalid rewardPolicy";
+  if (!isHex(d.rewardNameHex)) return "invalid rewardNameHex";
+  if (d.lockPolicy && !/^[0-9a-fA-F]{56}$/.test(d.lockPolicy)) return "invalid lockPolicy";
+  if (d.lockPolicy && !isHex(d.lockNameHex)) return "invalid lockNameHex";
+  for (const key of ["rewardPerUser", "budget", "lockAmount"]) {
+    if (typeof d[key] !== "string" || !/^[0-9]+$/.test(d[key]) || d[key].length > 24) {
+      return `invalid ${key}`;
+    }
+  }
+  for (const key of ["lockUntil", "vestStart", "vestEnd", "vestRecovery", "end"]) {
+    if (typeof d[key] !== "number" || !Number.isFinite(d[key])) return `invalid ${key}`;
+  }
+  if (!(d.end <= d.vestStart && d.vestStart < d.vestEnd && d.vestEnd < d.vestRecovery)) {
+    return "invalid schedule";
+  }
+  return null;
+}
+
 async function persistCampaigns() {
   const file = join(offchain, "campaigns.json");
   const tmp = `${file}.tmp`;
@@ -391,6 +415,71 @@ const server = createServer(async (req, res) => {
 
     if (url.pathname === "/campaigns.json" && req.method === "GET") {
       return json(res, 200, campaignList);
+    }
+
+    if (url.pathname === "/api/create-campaign" && req.method === "POST") {
+      const body = await readBody(req);
+      const invalid = validCreateBody(body);
+      if (invalid) return json(res, 400, { error: invalid });
+      if (campaignPosts >= CAMPAIGN_POST_LIMIT) {
+        return json(res, 429, { error: "campaign registration limit reached" });
+      }
+      try {
+        const args = {
+          tokenName: body.tokenName,
+          rewardPolicy: body.rewardPolicy,
+          rewardNameHex: body.rewardNameHex,
+          rewardPerUser: BigInt(body.rewardPerUser),
+          budget: BigInt(body.budget),
+          lockPolicy: body.lockPolicy,
+          lockNameHex: body.lockNameHex,
+          lockAmount: BigInt(body.lockAmount),
+          lockUntil: body.lockUntil,
+          vestStart: body.vestStart,
+          vestEnd: body.vestEnd,
+          vestRecovery: body.vestRecovery,
+          end: body.end,
+          ownerAddress: primary.address,
+        };
+        const { built, scripts, seed, datum } = await primary.contract.createCampaign(args);
+        await built.sign();
+        await built.submit();
+        await waitForTx(primary.provider, built.txHash, primary.address);
+        const deployment = {
+          network: env.env.network,
+          tokenName: args.tokenName,
+          tokenNameHex: scripts.tokenNameHex,
+          seed,
+          policyId: scripts.policyId,
+          campaignAddress: scripts.campaignAddress,
+          settings,
+          rewardPolicy: args.rewardPolicy,
+          rewardNameHex: args.rewardNameHex,
+          lockPolicy: args.lockPolicy,
+          lockNameHex: args.lockNameHex,
+          rewardPerUser: String(args.rewardPerUser),
+          budget: String(args.budget),
+          lockAmount: String(args.lockAmount),
+          lockUntil: args.lockUntil,
+          vestStart: args.vestStart,
+          vestEnd: args.vestEnd,
+          vestRecovery: args.vestRecovery,
+          end: args.end,
+          owner: datum.owner,
+          ownerAddress: primary.address,
+          createdAt: Date.now(),
+        };
+        campaignList.unshift(deployment);
+        campaignPosts += 1;
+        campaignWriteQueue = campaignWriteQueue.then(persistCampaigns);
+        await campaignWriteQueue;
+        console.log(`[demo] campaign created by demo signer: ${deployment.tokenName} (${deployment.policyId})`);
+        return json(res, 201, { ok: true, deployment, txHash: built.txHash });
+      } catch (error) {
+        return json(res, 400, {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
     }
 
     if (url.pathname === "/api/campaigns" && req.method === "POST") {

@@ -150,15 +150,21 @@ The dashboard has a **server-side demo mode**: the browser does not need a
 CIP-30 wallet. `server/demo.mjs` signs `enroll` / `claim` / `unlock` with a
 **preprod wallet** and returns the tx hash. The mnemonic stays on the server.
 
-#### Create a campaign from the UI (optional, wallet)
+#### Create a campaign from the UI
 
-`#create` connects a CIP-30 wallet, validates the terms, previews the maximum
-positions and TVL, then builds, signs and submits the campaign. On success it
-registers the deployment with `POST /api/campaigns`; the server verifies the
-campaign UTxO on-chain (NFT + datum + address), rejects duplicates and appends
-atomically. On a static host without the API, the campaign is saved in the
-browser only (the chain is the source of truth). The form needs a browser
-provider (`frontend/.env.local`) or the CLI for keyless environments.
+`#create` validates the terms, previews the maximum positions and TVL, then
+creates the campaign. Two signers:
+
+- **CIP-30 wallet** (protocol owner): builds and signs in the browser, then
+  registers the deployment with `POST /api/campaigns`.
+- **Demo signer** (no wallet or extension): the hosted server builds, signs and
+  submits with the preprod demo wallet via `POST /api/create-campaign`; the
+  campaign owner is the demo wallet. This is what makes the form usable on the
+  hosted URL with no key in the bundle.
+
+The server verifies the campaign UTxO on-chain (NFT + datum + address), rejects
+duplicates and appends atomically. On a static host without the API, the
+campaign is saved in the browser only (the chain is the source of truth).
 
 #### Recommended: hosted demo
 

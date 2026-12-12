@@ -473,7 +473,7 @@ Two deliberate limits:
 - `aiken check`: 54 checks, 0 errors, 0 warnings (41 campaign, 6 receipt, 7 gift card).
 - `just test` includes the Yaci devnet end-to-end test.
 
-Everything runs with one command:
+Build and verify the whole stack:
 
 ```bash
 just build   # on-chain blueprint, then the off-chain library

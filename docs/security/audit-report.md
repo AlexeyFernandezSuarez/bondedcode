@@ -29,9 +29,10 @@ out of scope beyond how it is composed.
 | 3 | Repeat enrollment: the original design allowed one wallet to open several positions. | Medium (product semantics) | **Resolved by design**: `enrolled` set in the datum; one enrollment per credential, permanently; test `fail_enroll_same_user_twice` |
 | 4 | Receipt NFTs could be minted outside an enrollment or by another credential. | Medium | **Mitigated**: mint requires the campaign-state input; the asset name is the credential hash and must authorize; tests `fail_mint_without_campaign_input`, `fail_mint_unauthorized`, `fail_burn_unauthorized`, `fail_mint_wrong_quantity` |
 | 5 | Permissionless campaign creation: no factory or on-chain allowlist. | Medium (phishing) | **Accepted residual risk**: the dashboard shows a curated list and every card prints the campaign address and NFT; a factory/allowlist is roadmap |
-| 6 | Campaign datum grows with the `enrolled` set; min-ADA bounds the cohort size. | Low | **Documented**: the state carries 2 ADA, enough for a few dozen credentials; larger cohorts need a funded state or a registry |
+| 6 | Campaign datum grows with the `enrolled` set, so the state UTxO's min-ADA grows with every credential (~5.7k lovelace each). | Medium (campaign bricks mid-cohort) | **Fixed**: the builder reserves **10 ADA** in the state UTxO (≈1,000 credentials, past the transaction-size limit) and `Close` preserves the state's ADA; `fail_close_drains_campaign_ada` covers the close side |
 | 7 | External audit absent; ContractsLibrary is pre-release and unaudited. | Medium | **Accepted**: documented in README and threat model; first 30-day milestone |
 | 8 | The off-chain `enrolled` set appended the credential, while Aiken's `list.push` prepends. Every enrollment after the first failed the datum equality on preprod (unit tests did not exercise the encoded datum). | High (participants could not enroll) | **Fixed**: the builder prepends; verified by enrolling five distinct credentials on `DEMO20` (six positions). |
+| 9 | Seeding a nine-position pool hit the growing min-ADA at the seventh enrollment: a fixed 3 ADA state output no longer met the ledger minimum, and the builder refused the transaction. | High (campaign stops accepting enrollments) | **Fixed**: see finding 6 (10 ADA reserve). Reproduced on preprod and re-run successfully through nine positions in `DEMO26`. |
 
 ## 3. Invariants and tests
 
@@ -65,10 +66,11 @@ git clone https://github.com/AlexeyFernandezSuarez/bondedcode.git /tmp/traccion
 cd /tmp/traccion && just build && just test
 ```
 
-Preprod evidence (hashes and policy IDs) is in the README’s “Preprod deployment”
-table. The uniqueness/receipt path was exercised with `DEMO7` on preprod:
-create, enroll (receipt minted), second enroll rejected, claim, unlock (receipt
-burned).
+Preprod evidence (hashes and policy IDs) is in the README's “Preprod deployment”
+table. The uniqueness/receipt path was exercised on preprod: `DEMO20` enrolled
+six distinct credentials (one position each, second enrollment of the demo
+credential rejected), `DEMO26` enrolled nine and served claim/unlock, and the
+full lifecycle (`DEMO16`) covers create → enroll → claim → unlock → close.
 
 ## 5. Limitations
 

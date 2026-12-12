@@ -1,17 +1,13 @@
 # Tracción — vested incentive campaigns on Cardano
 
-> **Naming note.** The GitHub repository is `bondedcode` because that is the name
-> the organizer approved keeping. The product is **Tracción** (working name): a
-> vested incentive campaign engine for Cardano.
-
-Tracción is an incentive campaign engine for Cardano. A protocol or DAO
-configures a campaign once — reward asset and budget, reward per participant,
-qualifying asset and lock amount, enrollment deadline, lock period and vesting
-schedule. Participants lock the qualifying asset; the campaign creates a
-position and a ContractsLibrary **linear vesting** UTxO for the reward. Rewards
-vest over time; participants claim vested rewards and unlock the principal after
-the lock period. The owner closes the campaign after the enrollment deadline and
-recovers the unallocated budget.
+**Tracción** is a vested incentive campaign engine for Cardano. A protocol or
+DAO configures a campaign once — reward asset and budget, reward per
+participant, qualifying asset and lock amount, enrollment deadline, lock period
+and vesting schedule. Participants lock the qualifying asset; the campaign
+creates a position and a ContractsLibrary **linear vesting** UTxO for the
+reward. Rewards vest over time; participants claim vested rewards and unlock
+the principal after the lock period. The owner closes the campaign after the
+enrollment deadline and recovers the unallocated budget.
 
 The dashboard attributes **TVL, rewards allocated, vested and claimed** to each
 campaign, on-chain and publicly.
@@ -28,8 +24,8 @@ enrollment and requires burning it on unlock.
 **starts in demo mode**: no wallet, no extension, no setup. The create form also
 works there through the demo signer.
 
-**Local, one command:** `node server/demo.mjs` → <http://localhost:4173> (run it
-inside WSL on Windows; see the notes below).
+**Local, one command:** `just demo` → <http://localhost:4173> (inside WSL on
+Windows; it builds the frontend and starts the signer; see the notes below).
 
 ## Why this exists
 
@@ -64,17 +60,18 @@ input.
 ## Architecture
 
 ```
-bondedcode/                     # repo name (historical)
-├── Justfile                    # build / test / clean / frontend
-├── AGENTS.md / CLAUDE.md       # AI-agent guidance (scaffold contract)
-├── .env                        # shared connection seam
-├── on-chain/                   # Aiken: campaign.ak, test_token.ak, scaffold gift card
+traccion/
+├── Justfile                    # build / test / clean / frontend / demo
+├── .env                        # shared connection seam (public values only)
+├── on-chain/                   # Aiken: campaign.ak, receipt.ak, scaffold gift card
 ├── off-chain/                  # MeshJS: campaign.ts, campaign-cli.ts, Settings/scaffold
 ├── devnet/                     # Yaci DevKit: scaffold end-to-end test
-├── blueprint/                  # CIP-57 Plutus blueprint (build artifact)
+├── blueprint/                  # CIP-57 Plutus blueprint (Docker needs it)
 ├── frontend/                   # Vite + React + MeshJS dashboard
-├── docs/                       # rules, security, submission pack
-└── specs/features/002-vested-campaigns/
+├── server/                     # server-side demo signer (preprod)
+├── docs/                       # pitch, deployment and security docs
+├── Dockerfile                  # hosted demo image
+└── render.yaml                 # Render Blueprint
 ```
 
 The `cardano-init` scaffold's gift card example (`giftcard.ak` and the gift-card
@@ -86,8 +83,8 @@ end-to-end test. It is **not** the product; Tracción is the campaign engine.
 | Path | How | Needs |
 |---|---|---|
 | **Hosted demo (judges)** | the URL at the top | nothing — it starts in demo mode |
-| **Local demo** | `node server/demo.mjs` → <http://localhost:4173> | `off-chain/.env.local` with `DEMETER_API_KEY` + `MNEMONIC` |
-| **Wallet dev server** | `just frontend` → <http://localhost:5173> | a preprod provider key and a CIP-30 wallet |
+| **Local demo** | `just demo` → <http://localhost:4173> | `off-chain/.env.local` with `DEMETER_API_KEY` + `MNEMONIC` |
+| **Wallet dev server** | `just build` then `just frontend` → <http://localhost:5173> | a preprod provider key and a CIP-30 wallet |
 
 Build and test everything:
 
@@ -97,8 +94,10 @@ just test     # Aiken checks + off-chain tests + Yaci devnet end-to-end
 ```
 
 `just frontend` is the Vite dev server, **not** the judge path: judges use the
-hosted demo or `node server/demo.mjs`. On Windows the Node toolchain lives in
-WSL, so run `just build`, `just test` and the demo server inside WSL.
+hosted demo or `just demo`. Both consume the off-chain library from
+`off-chain/dist`, so run `just build` once after cloning. On Windows the Node
+toolchain lives in WSL, so run `just build`, `just test` and the demo inside
+WSL.
 
 ### Judge tour (60 seconds)
 
@@ -238,7 +237,7 @@ Docker), the exact environment variables and the security notes.
    off-chain key, not this one.
 4. Make sure `off-chain/settings.json` (ContractsLibrary Settings) and
    `off-chain/campaigns.json` exist. They are committed; `just demo` copies the
-   **last campaign** to `frontend/public/campaigns.json`.
+   **last five campaigns** to `frontend/public/campaigns.json`.
 5. Run:
 
    ```bash
@@ -258,7 +257,10 @@ Docker), the exact environment variables and the security notes.
 | `MNEMONIC` | `off-chain/.env.local` | Preprod test wallet that signs demo txs. |
 | `DEMO_MNEMONIC` | host env | Optional override for the signer. |
 | `VITE_BLOCKFROST_PROJECT_ID` / `VITE_DEMETER_BLOCKFROST_URL` / `VITE_KOIOS_TOKEN` | `frontend/.env.local` | Read-only dashboard provider. |
-| `PORT` / `HOST` / `DEMO_LIMIT` | host env | Server bind/limit (optional; defaults `4173` / `0.0.0.0` / `60`). |
+| `PORT` / `HOST` / `DEMO_LIMIT` | host env | Server bind/limit (optional; defaults `4173` / `0.0.0.0` / `300`). |
+| `DEMO_CAMPAIGNS` | host env | How many campaigns the server serves (default `5`). |
+| `DEMO_LANES` | host env | Pre-seeded pool accounts for claim/unlock (default `8`). |
+| `DEMO_SESSION_ACTIONS` / `DEMO_SESSION_MAX` / `DEMO_SESSION_TTL_MINUTES` | host env | Per-session limits (defaults `12` / `80` / `720`). |
 
 #### Hosting
 
@@ -269,13 +271,14 @@ the repo.
 
 #### Notes
 
-- The demo server serves the **4 most recent** campaigns in
+- The demo server serves the **5 most recent** campaigns in
   `off-chain/campaigns.json` (`DEMO_CAMPAIGNS` changes the count) and
-  `just demo` syncs the same list to the frontend. The committed set is built
-  so every action can be exercised: `DEMO22` is **open for enrollment until
-  2026-12-15 19:45 UTC**, `DEMO20` is closed with **six positions** (five
-  distinct credentials plus the demo wallet) and is the claim/unlock demo for
-  the judges. `CAMP-1797055718` is the campaign created from the hosted form.
+  `just demo` syncs the same list to the frontend. The committed set lets a
+  judge exercise every action: `DEMO24` and `DEMO25` are **open for enrollment
+  until 2026-12-15**, `DEMO26` is the **claim/unlock pool** (nine vested
+  positions; each session consumes one), `DEMO20` shows a populated six-position
+  campaign for TVL, and `CAMP-1797055718` is the campaign created from the
+  hosted form.
 - Each card shows its real state (`Enrollment open` / `Enrollment closed`) and
   the exact dates; an action that is not available yet is disabled with the
   date it opens, and a failing transaction stops at the real step with the
@@ -356,9 +359,6 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | DEMO26 unlock txs (hosted demo) | `8fa9c64cdc572b4489138fe11e8cfa1e6b8d49e5e26783a3de7bfab1b4cfe4e2`, `6cdfc7c73c1745019399fd809929bcaee80a6776443fd88a65fdd6129ab1c3c9` |
 | Form-created campaign (CAMP-1797055718) | `c4755b27892e47517d19e20f49f638ae0f3bb6c74f9210bcb3d88863` |
 | CAMP create tx (hosted form) | `a9c03f1987578653f1956313346a2a385fecefac0dd4c5af4c071bfceca205b4` |
-| Hosted claim/unlock test (DEMO21, consumed) | `be0b2da6ebe012ebcc3497746429fac6186160ff2365322ad4f97dc044454d4f3231` |
-| DEMO21 claim tx | `96bce9f4c6ee7f8d6a37ec4e2c157074c8a843daba08933e11656ff200ecff57` |
-| DEMO21 unlock tx | `e6ea3e5ce6ecf8467a3878fbd01c39cc39577ff30454ab270f76f89657f9b848` |
 | Full lifecycle (DEMO16) | `be8eef8ac21b166d6ccb8ddd770988056bcfb0f8a7bd81db2507828344454d4f3136` |
 | DEMO16 create tx | `c43044e93d50fc7a8bc8c026dc10b554ea80312729de4fd2622d235216fa236f` |
 | DEMO16 enroll tx | `93de64e7d2777128f555c24578f827fbb09f662b2ba59a9749a6f495aa77667f` |
@@ -366,26 +366,15 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | DEMO16 unlock tx | `79b6f9583ebf42c4de5541ac36931b7d12f613539488c0f1e7a73530c46249dd` |
 | DEMO16 close tx | `ab0236b1d1ccb3aa6d3c769c48d2e4a743af72de6d059fdf27938d61323b5e19` |
 | Earlier uniqueness test (DEMO7) | create `7a231d25…`, enroll `2c8fc1a7…`, claim `b770b8a1…`, unlock `38b1f954…` |
-| Earlier batch (DEMO2) | `3d647ea3e1d1748c98859c8d312701d4c357564ed9cdf0c81b62516244454d4f32` |
-| DEMO2 create tx | `8819b44bd5cbbdabc64436d201c7b00f0005b564efbdd4c99c3efcf78cd436f9` |
-| DEMO2 enroll tx | `fd5775c54e5754f08c6df24c72e5505fc28581a9ca93f6d61f7c8ababc7700e5` |
-| DEMO2 claim tx | `ced557b039f78d8b4a5dd5f1ae68df46a584a9fc2000841a8a44ccd8b63ee9f6` |
-| DEMO2 unlock tx | `0a9f6eccf6cecaa8a7d795616e56440d15a08b33df6a9a1bedf5fcca3e206fc6` |
-| Earlier batch (DEMO) | `378c0bdc404243789174e5b061ff743db50f6bc156b3029c06096d1c44454d4f` |
-| DEMO create tx | `69f695aee23b55395a6670d782a2cbe94ed095236e2833a6eb675eedae3b04b8` |
-| DEMO enroll tx | `ec07dd6c6777519a16bb280e00bbc6e9d71e3f48ae896918fc56a0bd2b692104` |
 | Reward token (TIDE) policy | `28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf` |
 | Lock token (LOCK) policy | `483126afd0064c940833bf272e336cb5a1bff2d439c47864dad77a03` |
-| CAMP3 create tx | `f42af6c429f4bfe3cc7d85117bbb3276d1c2fd41ccf6fa25bd9e89ed9dff334f` |
-| CAMP3 enroll tx | `143910450c53610cdc74b6c66de3fb87eef0744f1690a054042e44c668b8e373` |
-| CAMP3 claim tx | `b6a9ffd8be5dd87ae1e7c1d88b0648367271288ee7c18ff41ee54017ac8183b0` |
-| CAMP3 unlock tx | `eff1c6dffe394d0da179bb64a5f910e02348516c542dc02e7386ff7fc7d3379d` |
-| CAMP3 close tx | `5034a78421e25459cff8398d373c359fa7db080ebc39ada6fc861bdef51d1e84` |
 
-The CAMP3 lifecycle is the end-to-end evidence (create → enroll → claim →
-unlock → close); the DEMO22/DEMO21/DEMO20 set gives the dashboard three live
-campaigns: one open for enrollment and two vested for claim/unlock. The Settings instance above is the
-ContractsLibrary instance the campaign reads for `pause_protocol`.
+The `DEMO16` rows are the full end-to-end evidence (create → enroll → claim →
+unlock → close). The committed set adds the live dashboard story: open
+enrollment in `DEMO24`/`DEMO25`, nine claimable positions in `DEMO26`, six
+positions of TVL in `DEMO20`, and the form-created `CAMP-1797055718`. The
+Settings instance above is the ContractsLibrary instance the campaigns read
+for `pause_protocol`.
 
 The final commit is the one submitted to the hackathon, so this table is
 updated from the final preprod run.
@@ -407,7 +396,6 @@ updated from the final preprod run.
   close, unlock, and the campaign invariants.
 - `off-chain/src/campaign.ts` / `campaign-cli.ts`.
 - `frontend/` — campaign dashboard and actions.
-- `specs/features/002-vested-campaigns/` — the product spec.
 
 ## Security model
 
@@ -485,10 +473,11 @@ Two deliberate limits:
 - `aiken check`: 54 checks, 0 errors, 0 warnings (41 campaign, 6 receipt, 7 gift card).
 - `just test` includes the Yaci devnet end-to-end test.
 
-Run the security gate:
+Everything runs with one command:
 
 ```bash
-bash scripts/security-check.sh --full
+just build   # on-chain blueprint, then the off-chain library
+just test    # Aiken checks + off-chain tests + ephemeral devnet e2e
 ```
 
 ## Team
@@ -500,8 +489,8 @@ Cardano/Aiken/Mesh/ContractsLibrary tooling.
 ## Links
 
 - Repository: <https://github.com/AlexeyFernandezSuarez/bondedcode>
+- Hosted demo: <https://traccion-demo.onrender.com/>
 - Hackathon: <https://alwaystrue.io/hackathon>
-- Submission pack: [`docs/submission-pack/`](docs/submission-pack/)
 
 > Testnet prototype. Not financial advice.
 
@@ -518,5 +507,4 @@ con el tiempo; el participante reclama lo vestido y desbloquea el principal. El
 owner cierra la campaña y recupera el budget no asignado. El dashboard muestra
 TVL atribuido, recompensas asignadas, vestidas y reclamadas.
 
-El repo se llama `bondedcode` por indicación del organizador; el producto es
-Tracción.
+Demo hosteada: <https://traccion-demo.onrender.com/> · Repo: <https://github.com/AlexeyFernandezSuarez/bondedcode>.

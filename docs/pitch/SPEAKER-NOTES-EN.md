@@ -16,8 +16,8 @@ English slides (roberm's guidance) and keep the numbers in English.
 > public record. It is live on preprod today, built with cardano-init and
 > ContractsLibrary.”
 
-Do not read the stats. Point at them: two campaigns, tests, and the fact that
-this category did not exist.
+Do not read the stats. Point at them: five campaigns served, the test count,
+and the fact that this category did not exist.
 
 ## 0:45 — Slide 2 · Problem
 
@@ -61,8 +61,9 @@ close.
 2. With no CIP-30 wallet installed the page is **already in demo mode** (if a
    wallet is present, click **Try it — no wallet needed**). Say: “the server signs
    preprod transactions; no extension, no setup for the judges.”
-3. On **DEMO24** (open) press **Enroll**. Narrate the timeline as it moves:
-   building → signing → submitting → confirming → confirmed.
+3. On **DEMO24** (open) press **Enroll**. Every browser gets its own demo
+   credential, so the same click works for every judge. Narrate the timeline as
+   it moves: building → funding → signing → submitting → confirming → confirmed.
 4. Point at the tx hash and open Cardanoscan. Then back: the numbers on the card
    changed because the dashboard re-read the chain.
 5. On **DEMO26** (the seeded claim/unlock pool) press **Claim**, then

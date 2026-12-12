@@ -282,6 +282,10 @@ devnet. Never hand-edit the connection URLs.
 
 ## Pitch
 
+The pitch PDF is **mandatory** and due by **2026-12-14 end of day UTC** (the
+organizers said the 15th is already the 15th in Asia; presentations, if
+shortlisted, happen on the 15th). It is already in the final commit.
+
 `docs/pitch/Traccion-Pitch-EN.pdf` is the 13-slide deck (16:9, English) and
 `docs/pitch/SPEAKER-NOTES-EN.md` is the 20-minute script with the demo walkthrough
 and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with

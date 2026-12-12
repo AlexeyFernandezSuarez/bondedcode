@@ -64,7 +64,7 @@ Working memory across sessions. Max ~60 lines. No secrets.
       put the URL in README and the final form.
 - [ ] Record the 3-minute video (`docs/pitch/VIDEO-SHOT-LIST-EN.md`).
 - [ ] Submit the final form (Dec 13, 18:00 UTC) with repo + SHA + URL.
-- [ ] Pitch PDF is already committed (also required by Dec 15 if not shortlisted).
+- [ ] Pitch PDF is already committed; mandatory, due **Dec 14 end of day UTC**.
 - [ ] Optional after submission: run `/new_ai_project adapt` for the full SDD
       harness.
 

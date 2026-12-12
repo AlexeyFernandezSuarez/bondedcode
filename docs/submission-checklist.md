@@ -80,8 +80,8 @@ Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 
 - [ ] Pitch de ~20 min: problema, demo, arquitectura, seguridad, modelo de
       negocio/rentabilidad.
-- [ ] Si no quedamos shortlisted: subir el PDF al repo antes del **15 dic
-      18:00 UTC** (15:00 AR).
+- [ ] Pitch PDF obligatorio en el repo antes del **14 dic, fin del día UTC**
+      (ya está en el commit final).
 - [ ] Si quedamos shortlisted: presentar en la llamada grabada del 15 dic.
 
 ## Evidencia para la entrevista

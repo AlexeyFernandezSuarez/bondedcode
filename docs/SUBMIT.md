@@ -59,8 +59,9 @@ it appears in `#announcements`.
 ## After the deadline
 
 - **Do not push.** The fork is the artefact under evaluation.
-- If the project is not shortlisted, the pitch PDF must be in the repository by
-  **2026-12-15 18:00 UTC**; it already is, so no action.
+- The pitch PDF is **mandatory** and due by **2026-12-14 end of day UTC**. It is
+  already in the repository, so no action; the 15th is for presentations if
+  shortlisted.
 - Keep the hosted demo warm if it is free-tier (a pinger on `/api/health`), but
   do not change the code.
 

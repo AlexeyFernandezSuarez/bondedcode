@@ -102,8 +102,8 @@ Every attack in this table has a named negative test in
 | Campaign ADA drained on enrollment | The caller routes the campaign's min-ADA to their change | The state output keeps at least the input's lovelace | `fail_enroll_drains_campaign_ada` |
 | Campaign ADA left behind on close | The owner output takes less lovelace than the state held | The owner output keeps at least the input's lovelace | `fail_close_drains_campaign_ada` |
 | Same credential enrolls twice | Duplicate positions and rewards for one user | The `enrolled` set rejects a credential that is already there | `fail_enroll_same_user_twice` |
-| Receipt minted outside an enrollment | Fake proof NFTs | The receipt policy requires a campaign-state input | `fail_mint_without_campaign_input` |
-| Receipt minted/burned by another credential | Theft of the receipt | The asset name is the credential hash and must authorize | `fail_mint_unauthorized`, `fail_burn_unauthorized` |
+| Receipt minted outside an enrollment | Fake proof NFTs | The receipt policy requires a campaign-state input, and `Close` mints no receipt | `fail_mint_without_campaign_input`, `fail_close_mints_receipt` |
+| Receipt minted/burned by another credential | Theft of the receipt | The asset name is the credential hash and must authorize; `Enroll` mints only the enrolling credential | `fail_mint_unauthorized`, `fail_burn_unauthorized`, `fail_enroll_mints_other_receipt` |
 | Receipt with the wrong quantity | Duplicate receipts | Exactly one asset entry with quantity ±1 | `fail_mint_wrong_quantity` |
 | Position without the receipt | An enrollment without proof | `Enroll` requires exactly one receipt in the position | `fail_enroll_without_receipt`, `fail_enroll_receipt_wrong_policy` |
 | Unlock without burning the receipt | A receipt that outlives the position | `Unlock` requires mint −1 and no output keeps it | `fail_unlock_without_receipt_burn`, `fail_unlock_receipt_not_in_input`, `fail_unlock_wrong_receipt_asset` |

@@ -109,7 +109,7 @@ WSL, so run `just build`, `just test` and the demo server inside WSL.
 3. The open campaign: press **Enroll**. The timeline shows build → sign →
    submit → confirm and ends with the tx hash on Cardanoscan; the numbers
    refresh from the chain (one more position, more TVL, more allocated).
-4. `DEMO14` and `DEMO13` are closed and vested: **Claim** and **Unlock** succeed
+4. `DEMO19` and `DEMO17` are closed and vested: **Claim** and **Unlock** succeed
    there (one campaign for the video, one for a judge).
 5. Every card states its state and dates. Actions that cannot run **yet**
    (enrollment closed, nothing vested, still locked) are disabled and say
@@ -152,7 +152,7 @@ CIP-30 wallet. `server/demo.mjs` signs `enroll` / `claim` / `unlock` with a
 Open the **Live demo** URL (top of this README or the submission form). With no
 CIP-30 wallet installed the dashboard **starts in demo mode automatically**;
 otherwise press **“Try it — no wallet needed”** (“Probar en modo demo”). Then
-**Enroll** on `DEMO12`. No extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
+**Enroll** on `DEMO18`. No extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
 
 `docs/DEPLOY.md` has the full recipe (Render Blueprint, Railway or plain
 Docker), the exact environment variables and the security notes.
@@ -239,8 +239,8 @@ the repo.
 - The demo server serves the **2 most recent** campaigns in
   `off-chain/campaigns.json` (`DEMO_CAMPAIGNS` changes the count) and
   `just demo` syncs the same list to the frontend. The committed set is built
-  so every action can be exercised: `DEMO12` is **open for enrollment until
-  2026-12-15 19:45 UTC**, and `DEMO14`/`DEMO13` are closed with a vested position
+  so every action can be exercised: `DEMO18` is **open for enrollment until
+  2026-12-15 19:45 UTC**, and `DEMO19`/`DEMO17` are closed with a vested position
   each (one for the video, one for a judge).
 - Each card shows its real state (`Enrollment open` / `Enrollment closed`) and
   the exact dates; an action that is not available yet is disabled with the
@@ -298,22 +298,22 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | Network | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign script address | `addr_test1wpkqlugv7767wlvjc9q3gtqcgnuuc2fyx8emc08cltzs2zcd4p83p` |
-| Vested campaign for the video (DEMO13) | `c4067ab02dd5ae8de87b5237f14bc8d33e17ad747b7c1ea49a44002544454d4f3133` |
-| DEMO13 create tx | `ac7168f908752322f150c156155e07348fcc9f037e4f58365c84f50379f6de8b` |
-| DEMO13 enroll tx | `9e2b0f8765c4388d640e180a7d7aebfc94e3b8a9dbe448998c07ea2e985ee2bf` |
-| Vested campaign for judges (DEMO14) | `3ee6e905839e78db2f4f6451ad5cd949117147e3d9137c76e5494ff544454d4f3134` |
-| DEMO14 create tx | `36e0dbf5167581254cbad9b7b48358a2526259d20ee0f56f5bec9bf7838ea190` |
-| DEMO14 enroll tx | `e8f8d4d6868a97c936ceca9992acdc157c3e154881812fe8b39570f8f120a226` |
-| Open campaign (DEMO12) | `207aca291dd9ee0463e9199b188096d45937629b425fba10e8eef52f44454d4f3132` |
-| DEMO12 create tx | `dd87f5141b92a6bd4af06c5858fc169c1a5038b0e7612e03a4e06f707ef0a869` |
-| DEMO12 enroll tx | `16fc797c1f4ded7808c38a152519ae6c8467dd4403aa04b22a44432881976c74` |
-| Full lifecycle on the new contract (DEMO15) | `df7fd6d433c15c06a25058ad647ddacca9383d70f1cc9e9d723bb63f44454d4f3135` |
-| DEMO15 create tx | `6f75ece50f75cf24f9c04a066f1e428a22538cd8e213f4fdc432af64e6726ce8` |
-| DEMO15 enroll tx | `afc3173be3e8b936510a3bc3cf244a5614d1981e5beb2e261c0e3be2b5ca9083` |
-| DEMO15 claim tx | `15dabfe2aa8217579c2678b665b072d182d951f23c3ccaf9ac1a1aa27e92dfca` |
-| DEMO15 unlock tx | `348cf9e91ddccdd8a051ce7dfa70ae18ea58a8ca74fc4bb63a0cd8b28ad4b75b` |
-| DEMO15 close tx | `4a3fe07c4a3d2ec760d7a1eb7e2534108f48d5aa5fadbe35705d021a49de74a9` |
+| Campaign script address (one per campaign) | DEMO17 `addr_test1wq6xph7q4723swgzm7czh22e8wwdhga52z9fczmcf0x898gdhp5eq` · DEMO19 `addr_test1wrpcg38hww3s69zrutfgrvr3dpe3aqj6jchkhy0jpjsjepccefgd4` · DEMO18 `addr_test1wznmmhn3q88shah3azz4ps584wk4r9u9vl8er02dzq9dtsc9e4vh8` |
+| Vested campaign for the video (DEMO17) | `ce14ced42d70858da91f4be969a59e666255e3f8354138c130a72ba244454d4f3137` |
+| DEMO17 create tx | `f77b6f88579aca896feb599e314cbe8953e5b9de677d5059dbefc3446d575c76` |
+| DEMO17 enroll tx | `3fdecfb6b5c7bb94c8a4720edbc5ec93fc5b8ab6896ded38c3f971b803cc8ab7` |
+| Vested campaign for judges (DEMO19) | `21528d01888d07ea235a261b51b7c0145083404935ddbe6527717ca644454d4f3139` |
+| DEMO19 create tx | `2f180c747bed034678ea4e56230ae70109e5ef49a24003802c96960972bd7ef0` |
+| DEMO19 enroll tx | `a80fe477088ff1328a771064910cbc979f37566b0e7c68eac91f6be16649bef2` |
+| Open campaign (DEMO18) | `851578b2fd7193494a0206385b8c9da12e3d53ceff5fbd396ca9d9b444454d4f3138` |
+| DEMO18 create tx | `3afb6c634f02c55c9b6e24d138b2fe67a239540b0e2a0a250318dc2ba874071a` |
+| DEMO18 enroll tx | `b771571f05d4755362d42d5cd3a1ee8c14ffb1828ace8e136b9fe362155f9302` |
+| Full lifecycle (DEMO16) | `be8eef8ac21b166d6ccb8ddd770988056bcfb0f8a7bd81db2507828344454d4f3136` |
+| DEMO16 create tx | `c43044e93d50fc7a8bc8c026dc10b554ea80312729de4fd2622d235216fa236f` |
+| DEMO16 enroll tx | `93de64e7d2777128f555c24578f827fbb09f662b2ba59a9749a6f495aa77667f` |
+| DEMO16 claim tx | `c47944a57d263f23a19aacfc7a11b7baa2f22778d2d4b8800050d7be725f7749` |
+| DEMO16 unlock tx | `79b6f9583ebf42c4de5541ac36931b7d12f613539488c0f1e7a73530c46249dd` |
+| DEMO16 close tx | `ab0236b1d1ccb3aa6d3c769c48d2e4a743af72de6d059fdf27938d61323b5e19` |
 | Earlier uniqueness test (DEMO7) | create `7a231d25…`, enroll `2c8fc1a7…`, claim `b770b8a1…`, unlock `38b1f954…` |
 | Earlier batch (DEMO2) | `3d647ea3e1d1748c98859c8d312701d4c357564ed9cdf0c81b62516244454d4f32` |
 | DEMO2 create tx | `8819b44bd5cbbdabc64436d201c7b00f0005b564efbdd4c99c3efcf78cd436f9` |
@@ -332,7 +332,7 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | CAMP3 close tx | `5034a78421e25459cff8398d373c359fa7db080ebc39ada6fc861bdef51d1e84` |
 
 The CAMP3 lifecycle is the end-to-end evidence (create → enroll → claim →
-unlock → close); the DEMO12/DEMO14/DEMO13 set gives the dashboard three live
+unlock → close); the DEMO18/DEMO19/DEMO17 set gives the dashboard three live
 campaigns: one open for enrollment and two vested for claim/unlock. The Settings instance above is the
 ContractsLibrary instance the campaign reads for `pause_protocol`.
 

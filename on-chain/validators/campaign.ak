@@ -53,8 +53,6 @@ pub type CampaignDatum {
   end: Int,
   // Credential hashes already enrolled in this campaign (permanent uniqueness).
   enrolled: List<ByteArray>,
-  // Policy of the per-(campaign, credential) receipt NFT.
-  receipt_policy: PolicyId,
 }
 
 pub type PositionDatum {
@@ -65,7 +63,6 @@ pub type PositionDatum {
   lock_name: AssetName,
   lock_amount: Int,
   unlock_at: Int,
-  receipt_policy: PolicyId,
 }
 
 pub type CampaignState {
@@ -83,6 +80,9 @@ pub type CampaignParams {
   settings_policy: PolicyId,
   settings_token_name: AssetName,
   vesting_script_hash: ScriptHash,
+  // Policy of the per-(campaign, credential) receipt NFT. A parameter, not a
+  // datum field: the campaign address commits to it.
+  receipt_policy: PolicyId,
 }
 
 // ---------------------------------------------------------------- validator
@@ -91,6 +91,7 @@ validator campaign(
   settings_policy: PolicyId,
   settings_token_name: AssetName,
   vesting_script_hash: ScriptHash,
+  receipt_policy: PolicyId,
 ) {
   spend(
     datum: Option<Data>,
@@ -107,6 +108,7 @@ validator campaign(
         settings_policy,
         settings_token_name,
         vesting_script_hash,
+        receipt_policy,
       },
     )
   }
@@ -223,10 +225,10 @@ pub fn validate(
         },
         // The position locks exactly the qualifying asset for this user and
         // carries exactly one receipt NFT for (campaign, credential).
-        c.receipt_policy != "",
+        params.receipt_policy != "",
         p == expected_position(c, user),
         quantity_of(position_output.value, c.lock_policy, c.lock_name) >= c.lock_amount,
-        quantity_of(position_output.value, c.receipt_policy, user_hash) == 1,
+        quantity_of(position_output.value, params.receipt_policy, user_hash) == 1,
         // The vesting UTxO matches the campaign schedule and amount.
         vd == expected_vesting(c, user),
         quantity_of(vesting_output.value, c.reward_policy, c.reward_name) == c.reward_per_user,
@@ -277,15 +279,15 @@ pub fn validate(
         authorization.is_authorized(p.user, extra_signatories, withdrawals),
         is_entirely_after(validity_range, p.unlock_at - 1),
         p.lock_amount > 0,
-        p.receipt_policy != "",
+        params.receipt_policy != "",
         // The position holds the receipt, the transaction burns exactly one,
         // and no output keeps it.
-        quantity_of(self_input.output.value, p.receipt_policy, user_hash) == 1,
-        quantity_of(mint, p.receipt_policy, user_hash) == -1,
+        quantity_of(self_input.output.value, params.receipt_policy, user_hash) == 1,
+        quantity_of(mint, params.receipt_policy, user_hash) == -1,
         list.all(
           outputs,
           fn(output) {
-            quantity_of(output.value, p.receipt_policy, user_hash) == 0
+            quantity_of(output.value, params.receipt_policy, user_hash) == 0
           },
         ),
         quantity_of(self_input.output.value, p.lock_policy, p.lock_name) >= p.lock_amount,
@@ -340,7 +342,6 @@ fn expected_position(c: CampaignDatum, user: Credential) -> PositionDatum {
     lock_name: c.lock_name,
     lock_amount: c.lock_amount,
     unlock_at: c.lock_until,
-    receipt_policy: c.receipt_policy,
   }
 }
 
@@ -409,6 +410,7 @@ fn params() -> CampaignParams {
     settings_policy: test_settings_policy,
     settings_token_name: test_settings_token_name,
     vesting_script_hash: vesting_script,
+    receipt_policy: test_receipt_policy,
   }
 }
 
@@ -432,7 +434,6 @@ fn campaign_datum() -> CampaignDatum {
     vest_recovery: now + 4_000,
     end: now + 1_000,
     enrolled: [],
-    receipt_policy: test_receipt_policy,
   }
 }
 
@@ -485,7 +486,7 @@ fn position_output(p: PositionDatum) -> Output {
     address: from_script(campaign_script),
     value: from_lovelace(1_500_000)
       |> add(p.lock_policy, p.lock_name, p.lock_amount)
-      |> add(p.receipt_policy, credential_hash(p.user), 1),
+      |> add(test_receipt_policy, credential_hash(p.user), 1),
     datum: InlineDatum(position_state_data(p)),
     reference_script: None,
   }
@@ -572,7 +573,7 @@ fn position_input(p: PositionDatum) -> Input {
       address: from_script(campaign_script),
       value: from_lovelace(1_500_000)
         |> add(p.lock_policy, p.lock_name, p.lock_amount)
-        |> add(p.receipt_policy, credential_hash(p.user), 1),
+        |> add(test_receipt_policy, credential_hash(p.user), 1),
       datum: InlineDatum(position_state_data(p)),
       reference_script: None,
     },
@@ -592,7 +593,7 @@ fn unlock_tx_with(p: PositionDatum) -> Transaction {
     inputs: [position_input(p)],
     outputs: [user_output],
     mint: from_lovelace(0)
-      |> add(p.receipt_policy, credential_hash(p.user), -1),
+      |> add(test_receipt_policy, credential_hash(p.user), -1),
     extra_signatories: [user_key],
     validity_range: after(p.unlock_at),
   }
@@ -1244,7 +1245,7 @@ test fail_unlock_wrong_receipt_asset() fail {
     Transaction {
       ..unlock_tx_with(p),
       mint: from_lovelace(0)
-        |> add(p.receipt_policy, owner_key, -1),
+        |> add(test_receipt_policy, owner_key, -1),
     },
   )
 }

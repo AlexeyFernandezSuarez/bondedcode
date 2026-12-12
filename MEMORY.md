@@ -5,10 +5,10 @@ Working memory across sessions. Max ~60 lines. No secrets.
 ## Current state
 - Product: **Tracción**, vested incentive campaign engine on Cardano. Repo name
   `bondedcode` is historical and organizer-approved.
-- Preprod: `DEMO12` open (until 2026-12-15 19:46 UTC), `DEMO14` and `DEMO13`
+- Preprod: `DEMO18` open (until 2026-12-15 19:46 UTC), `DEMO19` and `DEMO17`
   closed and vested (one for the video, one for a judge); `DEMO15` is the
   lifecycle evidence on the receipt-enforced contract. Script address
-  `addr_test1wpkqlugv…`. Settings live.
+  `addr_test1wpkx9axs…`. Settings live.
 - Uniqueness: one enrollment per credential per campaign (`enrolled` set) +
   receipt NFT (asset name = credential hash). The contract now **requires** the
   receipt in the position on enroll and its **burn on unlock**.
@@ -50,7 +50,7 @@ Working memory across sessions. Max ~60 lines. No secrets.
 - Never tell judges to install a wallet: the demo path requires zero setup.
 - A validator change changes the script hash **and the campaign address**:
   campaigns created before the change are no longer served. Create one final
-  batch after the last validator edit (this is why `DEMO13`/`DEMO14`/`DEMO12`
+  batch after the last validator edit (this is why `DEMO17`/`DEMO19`/`DEMO18`
   exist). Mesh's serializer wants a raw array for a Plutus list, not `mList`.
 - The organizers **fork the repo at the deadline** (2026-12-13 18:00 UTC). Push
   the final commit and tag before that; no changes are accepted after.

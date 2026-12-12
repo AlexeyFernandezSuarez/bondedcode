@@ -53,7 +53,7 @@ Marcar todo antes del **13 dic 2026, 18:00 UTC** (15:00 Argentina).
 - [x] Script address, policy IDs y tx hashes copiados al README.
 - [x] Frontend compila y está cableado; demo server-side probado contra preprod
       (enroll, claim, unlock reales).
-- [x] Campaña abierta para jueces: `DEMO12` hasta el 15 dic 19:45 UTC; `DEMO14`/`DEMO13`
+- [x] Campaña abierta para jueces: `DEMO18` hasta el 15 dic 19:45 UTC; `DEMO19`/`DEMO17`
       queda 100% vestida para probar Claim/Unlock.
 
 ## Antes de entregar

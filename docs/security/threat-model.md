@@ -145,9 +145,9 @@ evidence.
 - **Pre-release dependencies.** `contracts-library-aiken v0.1.0` and
   `@contracts-library/meshjs 0.2.0` are beta and unaudited. Versions are pinned;
   the vesting/Settings risk is inherited.
-- **Receipt policy trust.** The campaign owner sets `receipt_policy` in the
-  datum; the contract checks presence and burn but not that it is the canonical
-  policy for the campaign NFT. Uniqueness is independent (the `enrolled` set).
+- **Receipt policy binding.** `receipt_policy` is a campaign validator
+  parameter: the campaign address commits to it. Uniqueness also uses the
+  `enrolled` set.
 - **Permissionless campaign creation.** There is no factory or on-chain
   allowlist: anyone can deploy a campaign with their own NFT and terms. The
   dashboard mitigates it with a curated list and an on-chain verify line

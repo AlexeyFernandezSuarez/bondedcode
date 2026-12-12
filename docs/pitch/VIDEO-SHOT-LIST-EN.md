@@ -2,13 +2,13 @@
 
 Screen-recording script. Every line under **Say** is what you speak; everything
 under **Do** is what you click or point at. The demo is real preprod: rehearse
-once on `DEMO12` (enroll) and `DEMO13` (claim/unlock), then record.
+once on `DEMO18` (enroll) and `DEMO17` (claim/unlock), then record.
 
 ## Before you hit record (5 minutes)
 
 - [ ] Demo server running: `node server/demo.mjs` **inside WSL** (on Windows,
       `just demo` fails: the `node_modules` are Linux). Wait for
-      `Campaigns served: DEMO12, DEMO14, DEMO13` (≈2 min), then open
+      `Campaigns served: DEMO18, DEMO19, DEMO17` (≈2 min), then open
       `http://localhost:4173/?lang=en`. With no CIP-30 wallet the page starts
       **already in demo mode**; `?demo=1` forces it if you have one installed.
 - [ ] Or use the hosted Render URL (same behaviour, no local setup).
@@ -27,9 +27,9 @@ once on `DEMO12` (enroll) and `DEMO13` (claim/unlock), then record.
 
 | Campaign | State | Use in the video |
 |---|---|---|
-| `DEMO12` | enrollment open until 2026-12-15 19:45 UTC | enroll (creates a real position + receipt) |
-| `DEMO13` | closed, vested | claim + unlock (the video copy) |
-| `DEMO14` | closed, vested | leave it untouched for the judges |
+| `DEMO18` | enrollment open until 2026-12-15 19:45 UTC | enroll (creates a real position + receipt) |
+| `DEMO17` | closed, vested | claim + unlock (the video copy) |
+| `DEMO19` | closed, vested | leave it untouched for the judges |
 
 ---
 
@@ -54,7 +54,7 @@ once on `DEMO12` (enroll) and `DEMO13` (claim/unlock), then record.
 
 ## 0:32 – 0:52 · What a campaign is
 
-**Do:** scroll to `DEMO12`. Point at the **Enrollment open** tag, then the budget
+**Do:** scroll to `DEMO18`. Point at the **Enrollment open** tag, then the budget
 bar, then the **Cost per TVL** metric, then the campaign address line.
 
 **Say:**
@@ -65,7 +65,7 @@ bar, then the **Cost per TVL** metric, then the campaign address line.
 
 ## 0:52 – 1:10 · Enroll
 
-**Do:** click **Enroll** on `DEMO12`. Do not scroll away.
+**Do:** click **Enroll** on `DEMO18`. Do not scroll away.
 
 **Say:**
 > “I enroll: I lock fifty LOCK until the deadline and the campaign allocates one
@@ -97,7 +97,7 @@ Click **Dismiss** to close the timeline.
 
 ## 1:50 – 2:20 · Claim and unlock
 
-**Do:** scroll to `DEMO13` (closed, vested). Click **Claim**. Wait for
+**Do:** scroll to `DEMO17` (closed, vested). Click **Claim**. Wait for
 **Confirmed on preprod**; point at the hash. Then click **Unlock** and wait for
 confirmation.
 
@@ -109,7 +109,7 @@ confirmation.
 
 ## 2:20 – 2:38 · Guardrails, not surprises
 
-**Do:** scroll back to `DEMO12`. Hover **Claim** (disabled) so the tooltip shows,
+**Do:** scroll back to `DEMO18`. Hover **Claim** (disabled) so the tooltip shows,
 then point at the hint line with the vesting dates.
 
 **Say:**
@@ -120,7 +120,7 @@ then point at the hint line with the vesting dates.
 
 ## 2:38 – 2:52 · The evidence
 
-**Do:** open the repo README and show the preprod table (DEMO12/DEMO14/DEMO13
+**Do:** open the repo README and show the preprod table (DEMO18/DEMO19/DEMO17
 hashes) and the test counts. Keep it to one screen; do not scroll fast.
 
 **Say:**

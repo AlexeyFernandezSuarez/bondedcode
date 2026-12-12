@@ -51,7 +51,6 @@ export function decodeCampaignDatum(plutusData) {
         vestRecovery: Number(decodeInt(f[15])),
         end: Number(decodeInt(f[16])),
         enrolled: (f[17]?.list ?? []).map((item) => item?.bytes ?? ""),
-        receiptPolicy: decodeBytes(f[18]),
     };
 }
 /** Decode a `CampaignState.Position` inline datum. */
@@ -70,7 +69,6 @@ export function decodePositionDatum(plutusData) {
         lockName: decodeBytes(f[4]),
         lockAmount: decodeInt(f[5]),
         unlockAt: Number(decodeInt(f[6])),
-        receiptPolicy: decodeBytes(f[7]),
     };
 }
 /** Decode a contracts-library linear vesting inline datum. */
@@ -114,7 +112,6 @@ function campaignDatumData(c) {
         intData(c.vestRecovery),
         intData(c.end),
         c.enrolled.map((hash) => bytesData(hash)),
-        bytesData(c.receiptPolicy),
     ]);
 }
 function campaignStateData(c) {
@@ -129,7 +126,6 @@ function positionDatumData(p) {
         bytesData(p.lockName),
         intData(p.lockAmount),
         intData(p.unlockAt),
-        bytesData(p.receiptPolicy),
     ]);
 }
 function positionStateData(p) {
@@ -167,12 +163,14 @@ export class CampaignContract {
         const policyId = resolveScriptHash(policyScript, LANGUAGE_VERSION);
         const vesting = vestingScript();
         const vestingHash = resolveScriptHash(vesting.code, vesting.version);
+        const receiptScript = applyParamsToScript(findValidator(bundledBlueprint, "receipt.mint"), [builtinByteString(policyId), builtinByteString(tokenNameHex)], "JSON");
+        const receiptPolicyId = resolveScriptHash(receiptScript, LANGUAGE_VERSION);
         const campaignScript = applyParamsToScript(findValidator(bundledBlueprint, "campaign.spend"), [
             builtinByteString(this.settings.policyId),
             builtinByteString(this.settings.tokenName),
             builtinByteString(vestingHash),
+            builtinByteString(receiptPolicyId),
         ], "JSON");
-        const receiptScript = applyParamsToScript(findValidator(bundledBlueprint, "receipt.mint"), [builtinByteString(policyId), builtinByteString(tokenNameHex)], "JSON");
         return {
             campaignScript,
             campaignAddress: this.builder.scriptAddress({
@@ -180,7 +178,7 @@ export class CampaignContract {
                 version: LANGUAGE_VERSION,
             }),
             receiptScript,
-            receiptPolicyId: resolveScriptHash(receiptScript, LANGUAGE_VERSION),
+            receiptPolicyId,
             policyScript,
             policyId,
             unit: policyId + tokenNameHex,
@@ -221,7 +219,6 @@ export class CampaignContract {
             vestRecovery: args.vestRecovery,
             end: args.end,
             enrolled: [],
-            receiptPolicy: scripts.receiptPolicyId,
         };
         const rewardUnit = args.rewardPolicy + args.rewardNameHex;
         const built = await this.builder.build([
@@ -283,7 +280,6 @@ export class CampaignContract {
             lockName: c.lockName,
             lockAmount: c.lockAmount,
             unlockAt: c.lockUntil,
-            receiptPolicy: c.receiptPolicy,
         };
         const vesting = {
             beneficiary: user,

@@ -41,7 +41,7 @@ ships should feel calm, not rushed.
 - [ ] Cardanoscan tab opened once, then closed.
 - [ ] `aiken check` summary and README test table on screen for 3–4 seconds.
 - [ ] `#create` preview with max positions / TVL / pool visible.
-- [ ] End card: repo + hosted URL + “Testnet prototype”.
+- [ ] End card: `github.com/AlexeyFernandezSuarez/traccion` + `https://traccion-demo.onrender.com/` + “Testnet prototype”.
 
 ## Copy for captions (optional, burn in)
 

@@ -255,7 +255,7 @@ the repo.
 
 #### Notes
 
-- The demo server serves the **2 most recent** campaigns in
+- The demo server serves the **4 most recent** campaigns in
   `off-chain/campaigns.json` (`DEMO_CAMPAIGNS` changes the count) and
   `just demo` syncs the same list to the frontend. The committed set is built
   so every action can be exercised: `DEMO22` is **open for enrollment until

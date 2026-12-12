@@ -465,7 +465,7 @@ async function confirmedOnChain(provider, txHash, address) {
 
 /** Keep watching a slow transaction after the job reported it as pending. */
 async function watchConfirmation(job, provider, txHash) {
-  const deadline = Date.now() + 600_000;
+  const deadline = Date.now() + 1_800_000;
   while (Date.now() < deadline) {
     await sleep(20_000);
     try {
@@ -874,6 +874,23 @@ const server = createServer(async (req, res) => {
       const id = url.pathname.slice("/api/jobs/".length);
       const job = jobs.get(id);
       if (!job) return json(res, 404, { error: "job not found" });
+      // Self-healing: every poll of a pending job re-checks the chain, so a
+      // transaction included after the initial wait still flips to confirmed.
+      if (job.status === "confirming" && job.txHash) {
+        try {
+          const tx = await primary.provider.fetchTxInfo(job.txHash);
+          if (tx?.block) {
+            update(job, {
+              status: "confirmed",
+              step: "confirmed",
+              note: null,
+              detail: "Confirmed on preprod.",
+            });
+          }
+        } catch {
+          // still not indexed
+        }
+      }
       return json(res, 200, job);
     }
 

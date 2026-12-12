@@ -63,23 +63,34 @@ for (let index = 1; index <= COUNT; index += 1) {
 console.log(`Campaign: ${deployment.tokenName} · ${deployment.campaignAddress}`);
 console.log(`Pool accounts: 0 (demo wallet) + ${lanes.map((lane) => lane.index).join(", ")}`);
 
-const unfunded = [];
+// Top up only what each account is missing: a lane may already hold change
+// from an earlier batch, and a blind "any UTxO means funded" check would leave
+// it without enough LOCK for a new position.
+const balanceOf = (utxos, unit) =>
+  utxos.reduce(
+    (sum, utxo) =>
+      sum +
+      BigInt(utxo.output.amount.find((asset) => asset.unit === unit)?.quantity ?? "0"),
+    0n,
+  );
+const tops = [];
 for (const lane of lanes) {
   const utxos = await provider.fetchAddressUTxOs(lane.address);
-  if (utxos.length === 0) unfunded.push(lane);
+  const ada = balanceOf(utxos, "lovelace");
+  const lock = balanceOf(utxos, lockUnit);
+  const needAda = FUND_ADA - ada;
+  const needLock = lockAmount + FUND_LOCK_EXTRA - lock;
+  if (needAda > 0n || needLock > 0n) {
+    const assets = [];
+    if (needAda > 0n) assets.push({ unit: "lovelace", quantity: needAda.toString() });
+    if (needLock > 0n) assets.push({ unit: lockUnit, quantity: needLock.toString() });
+    tops.push({ address: lane.address, assets });
+  }
 }
-if (unfunded.length > 0) {
-  const assets = [
-    { unit: "lovelace", quantity: FUND_ADA.toString() },
-    { unit: lockUnit, quantity: (lockAmount + FUND_LOCK_EXTRA).toString() },
-  ];
-  const txHash = await fundOutputs({
-    wallet: payer,
-    provider,
-    outputs: unfunded.map((lane) => ({ address: lane.address, assets })),
-  });
-  console.log(`funded ${unfunded.length} accounts in ${txHash}`);
-  for (const lane of unfunded) await waitForTx(provider, txHash, lane.address);
+if (tops.length > 0) {
+  const txHash = await fundOutputs({ wallet: payer, provider, outputs: tops });
+  console.log(`topped up ${tops.length} accounts in ${txHash}`);
+  for (const lane of tops) await waitForTx(provider, txHash, lane.address);
 } else {
   console.log("pool accounts already funded");
 }

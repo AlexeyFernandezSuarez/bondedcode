@@ -105,15 +105,14 @@ WSL.
    open `http://localhost:4173`.
 2. With no CIP-30 wallet installed, the demo **starts in demo mode by itself**;
    otherwise click **Try it — no wallet needed**.
-3. Press **Enroll** on `DEMO24` (open until 2026-12-15 19:47 UTC). Every browser
+3. Press **Enroll** on `TRACE25` (open until 2026-12-15 20:03 UTC). Every browser
    gets its own demo credential, so enrollment is not a one-shot: the timeline
    shows build → fund → sign → submit → confirm and ends with the tx hash on
    Cardanoscan; the numbers refresh from the chain (one more position, more TVL,
    more allocated).
-4. Press **Claim** and then **Unlock** on `DEMO26`, a campaign seeded with nine
-   vesting positions for exactly this (six were still available at the last
-   check): each judge session claims and unlocks one. `DEMO20` keeps six
-   positions for the TVL view.
+4. Press **Claim** and then **Unlock** on `TRACE26`, a campaign seeded with nine
+   vesting positions for exactly this: each judge session claims and unlocks
+   one. `TRACE20` keeps six positions for the TVL view.
 5. Every card states its state and dates. Actions that cannot run **yet**
    (enrollment closed, nothing vested, still locked) are disabled and say
    exactly when they open; if a transaction fails, the timeline stops at the
@@ -160,7 +159,7 @@ logged or persisted; the session cookie only carries an opaque id). The first
 `Enroll` funds that credential from the demo wallet and enrolls it, so a second
 judge is never told "already enrolled". For `Claim`/`Unlock`, the server uses
 the session's own position when it has one, then a pool of pre-seeded accounts
-derived from the deploy mnemonic (`DEMO_LANES`); `DEMO26` holds nine such
+derived from the deploy mnemonic (`DEMO_LANES`); `TRACE26` holds nine such
 positions. The deploy mnemonic stays on the server, never in the browser or the
 repo.
 
@@ -185,7 +184,7 @@ campaign is saved in the browser only (the chain is the source of truth).
 Open the **Live demo** URL (top of this README or the submission form). With no
 CIP-30 wallet installed the dashboard **starts in demo mode automatically**;
 otherwise press **“Try it — no wallet needed”** (“Probar en modo demo”). Then
-**Enroll** on `DEMO24`. No extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
+**Enroll** on `TRACE25`. No extension, no `.env`, no setup. The free host may sleep: the first load can take ~1 minute.
 
 `docs/DEPLOY.md` has the full recipe (Render Blueprint, Railway or plain
 Docker), the exact environment variables and the security notes.
@@ -238,7 +237,7 @@ Docker), the exact environment variables and the security notes.
    off-chain key, not this one.
 4. Make sure `off-chain/settings.json` (ContractsLibrary Settings) and
    `off-chain/campaigns.json` exist. They are committed; `just demo` copies the
-   **last five campaigns** to `frontend/public/campaigns.json`.
+   **last four campaigns** to `frontend/public/campaigns.json`.
 5. Run:
 
    ```bash
@@ -272,14 +271,12 @@ the repo.
 
 #### Notes
 
-- The demo server serves the **5 most recent** campaigns in
-  `off-chain/campaigns.json` (`DEMO_CAMPAIGNS` changes the count) and
-  `just demo` syncs the same list to the frontend. The committed set lets a
-  judge exercise every action: `DEMO24` and `DEMO25` are **open for enrollment
-  until 2026-12-15**, `DEMO26` is the **claim/unlock pool** (nine vested
-  positions; each session consumes one), `DEMO20` shows a populated six-position
-  campaign for TVL, and `CAMP-1797055718` is the campaign created from the
-  hosted form.
+- The demo server serves the campaigns in `off-chain/campaigns.json` (up to
+  `DEMO_CAMPAIGNS`) and `just demo` syncs the same list to the frontend. The
+  committed set lets a judge exercise every action: `TRACE24` is open until
+  2026-12-14 20:41 UTC, `TRACE25` until **2026-12-15 20:03 UTC**, `TRACE26` is
+  the **claim/unlock pool** (nine vested positions; each session consumes one),
+  and `TRACE20` shows a populated six-position campaign for TVL.
 - Each card shows its real state (`Enrollment open` / `Enrollment closed`) and
   the exact dates; an action that is not available yet is disabled with the
   date it opens, and a failing transaction stops at the real step with the
@@ -295,7 +292,7 @@ the repo.
 - `off-chain/seed-lanes.mjs` seeds the claim/unlock pool: it funds accounts
   1..N derived from `MNEMONIC` and enrolls them before the campaign's lock time.
   `off-chain/seed-positions.mjs` does the same with random throwaway wallets
-  (used for `DEMO20`).
+  (used for `TRACE20`).
 - If the demo button does not appear, `/api/health` is not reachable: the
   server is not running or the route is blocked.
 
@@ -346,38 +343,34 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | Network | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign script address (one per campaign) | DEMO20 `addr_test1wz7u4yn8l6xrj4f77qm7lkxjg6gpxtj3ksa9muk4yuctdcg4yjw7x` · DEMO24 `addr_test1wq9pjv3cqzthlzc5cafqv0ntafujwgmzetw8vqxejtz5g3g6n00rg` · DEMO25 `addr_test1wq7dvx2nyw7ahmpdv6nypxucqet87fvjhs86ttzjax723pqvte0rg` · DEMO26 `addr_test1wpjmph8gnfzns6kmmzycl4lylp2n4m60amp760p7m8l9m7stmrr8y` · CAMP-1797055718 `addr_test1wq8n40nnn3kx0xnnc5r3sdefh7yag22aqljq0c67ch6qlycup98cq` |
-| Populated campaign (DEMO20, 6 positions) | `7c22fc67957fd66c58b5097a7dc234b876c920aed9e56ef3e6c67c8a44454d4f3230` |
-| DEMO20 create tx | `0ed9b39e9530a465516972f7f145ff37c30d56a4cd2311ba120e1c3356240c1c` |
-| DEMO20 enroll txs | demo `cccfd75368ed663c2d82ba395f96c7a2dcd9757cb05a6e972a385d931429654e` · fleet `e24df3427fda0583ddcbf51459f581766ae32773609df1fdeb30ce73dff5f5c0`, `c03046a06624132955fd92c7adbd57cf37ad6b05e31a1d747da7e7209c0de725`, `674da361f54dc2805e4248077b6d55ff80d66c779f2e39caed10b581214c718a`, `513dddb49eb668bd6a614bb0d3018d570081aa9af0ec1ae77f23e887e8f7685b`, `f6fbe76b22fa3e03861b43e3b17c56c51b3720cd23e9eb10cb32d82d788a1a69` |
-| Open campaign for enrollment (DEMO24) | `b4c4d43a329debbe4e6ebaf3fd846fae7b82d882608625879e2f79b544454d4f3234` |
-| DEMO24 create tx | `a355a91b381ff64a7fb8847818c2a2df5a662b26713943001248beb5ab7a8c31` |
-| DEMO24 enroll txs | hosted demo sessions `e3f8accde27ba516c9b9104282807d5da1a93f06c850d6b983bb30dfc605057c`, `d329c1757cb3f3946288e8d228f80566d914861488554ce9fac7c483d531808d`, `4e94144992067adb4c68e7181f8864aae79d5b6b8d1b72c55a3897a2a0eef5f9`, `9211353eb35f2ca32edbcd35346ff59a2c09208ac0f211faec7fc1d8f2a95024` |
-| Open campaign for the video (DEMO25) | `fc015050ae62dc5ea48f3dab1b99013ebfee416d84f2ec55bf9e430344454d4f3235` |
-| DEMO25 create tx | `f449d38a2283c0ac336c0bdc08c29c7786c34e3e34451f8c5545330cf4464fc9` |
-| DEMO25 enroll tx | _reserved for the video_ |
-| Claim/unlock pool (DEMO26, 9 positions) | `eae5c38190b3e16f96e69fe993e3894d54a311a99ffc40f7001bf52144454d4f3236` |
-| DEMO26 create tx | `c45e844a8e705b7e3a487ac09a2afc466d3d03603b6e58a9f7b42a6453952781` |
-| DEMO26 enroll txs | demo `50e56365dc11a6087d9d3d3702aeeeeb6d8f02a7f771f18640d29e78a845ce20` · accounts `72aacc8d4e2ea611d787d29ee650d672997a4bdf89218b0fbae188444a3babb5`, `c0329b4d31be74d4c3adf3bdd72bd26377155f3f3d83eda22bd86d43c0b5ca91`, `63d38febe5bf43a03fbbfc1b9144ba10e3d578b81baff2738d6de1b67cf892fc`, `6f57d891b2e5be938ef54bafc2647d07266f84fa61a558088294437fdca18e48`, `1c4781bb2b75aff5e5e70b2ab728b04a72bd8c4af9311c4ce49f6987d38ba611`, `122514420c14c99ac89d5e8a6bc47d5ee061e46f7b4a4c47c091a0657e0075ea`, `623d56925598530a9111827a9dea9e1d3161a2f74a60b66571239507f85731dc`, `b9da6fbd764087d37bfda93a40ce293c92437c64804cfd9f9a48ae00d9933320` |
-| DEMO26 claim txs (hosted demo) | `851d2f1c3d86a790ad34298d9391313e65f3eea6c599804f440e7329a75f1f0d`, `b9909b88259cb52e73a0630d8b7bf121ca8b1589a47c8938f06241416e484ed8`, `dac5a89ea3b7c8117417ed8d0ec3202253849648620373cc13142fb33f3a4ed5` |
-| DEMO26 unlock txs (hosted demo) | `8fa9c64cdc572b4489138fe11e8cfa1e6b8d49e5e26783a3de7bfab1b4cfe4e2`, `6cdfc7c73c1745019399fd809929bcaee80a6776443fd88a65fdd6129ab1c3c9` |
-| Form-created campaign (CAMP-1797055718) | `c4755b27892e47517d19e20f49f638ae0f3bb6c74f9210bcb3d88863` |
-| CAMP create tx (hosted form) | `a9c03f1987578653f1956313346a2a385fecefac0dd4c5af4c071bfceca205b4` |
-| Full lifecycle (DEMO16) | `be8eef8ac21b166d6ccb8ddd770988056bcfb0f8a7bd81db2507828344454d4f3136` |
-| DEMO16 create tx | `c43044e93d50fc7a8bc8c026dc10b554ea80312729de4fd2622d235216fa236f` |
-| DEMO16 enroll tx | `93de64e7d2777128f555c24578f827fbb09f662b2ba59a9749a6f495aa77667f` |
-| DEMO16 claim tx | `c47944a57d263f23a19aacfc7a11b7baa2f22778d2d4b8800050d7be725f7749` |
-| DEMO16 unlock tx | `79b6f9583ebf42c4de5541ac36931b7d12f613539488c0f1e7a73530c46249dd` |
-| DEMO16 close tx | `ab0236b1d1ccb3aa6d3c769c48d2e4a743af72de6d059fdf27938d61323b5e19` |
-| Earlier uniqueness test (DEMO7) | create `7a231d25…`, enroll `2c8fc1a7…`, claim `b770b8a1…`, unlock `38b1f954…` |
+| Campaign script address (one per campaign) | TRACE20 `addr_test1wzeyqhdz3u7g6e00qa6qx456az0g55mlpzp5pjk09mys6hql8t0mn` · TRACE24 `addr_test1wpa7v5rd7z4s0jqsg2pl6q55zck2ghkyw0u08mdhtelnnxql7klmk` · TRACE25 `addr_test1wz8hsnwvhqnlsgefx059cp3y7g0uw4g84xhshhkvt0zfwmq2gx4mn` · TRACE26 `addr_test1wr9xwuv78f0ne97nkzatgg33jkczy7hk7y7cu56t46nyqnc476leu` |
+| Populated campaign (TRACE20, 6 positions) | `50778789f485f2926525d2fef5a220c7f1544201e15022800ca50f7d54524143453230` |
+| TRACE20 create tx | `7ee9b2454282a7e3ebb86bb4c4a9b537d1cfb5fc87d70dd11f559cb163a757ca` |
+| TRACE20 enroll txs | demo `8eef92ac669ac051b522f5481f41acb07a645ecf335fa9162a29272717ff735f` · fleet `d608ae8a18a439cb070ad7cf8fb84e674704dda678bd74d93e0fd0efc6dcdca2`, `674ad7a3427b5183c18e3d07d964771bafaeb9649d88492202444dcab18cb06f`, `e35c012f9edd5642fad16df047d6168a572a3c9dcc5db04eea931e8144604207`, `856f795192295559b367894de153d993eb2251ff274680437caf6d387023241a`, `7a66f68c0585284c06de4c31dbc6bf6f3c4c28c7f3b2e2d6bc5be5a8ed4ebbad` |
+| Open campaign until 14 Dec (TRACE24) | `a2b550f71e52aeae775c042c55dac68f2895db4fbd9cc33060fae9c954524143453234` |
+| TRACE24 create tx | `87afe103be9834e2388181c59cea71cbb1c8321b489b600819034b19cd5592ea` |
+| Open campaign until 15 Dec + video (TRACE25) | `8190d7abf2b1db7cff9fd9e205c063c621ecb9ba13ce3d0ebd67dce954524143453235` |
+| TRACE25 create tx | `0a26191a7196ffb36eff830482e0a6db942d9657f7dd7d40eb43d9526523cd60` |
+| TRACE25 enroll tx | _reserved for the video and judges_ |
+| Claim/unlock pool (TRACE26, 9 positions) | `609c13c609db4e4caadc607612dce4b650b77e3fa42e92a55e5c2ec254524143453236` |
+| TRACE26 create tx | `6de6fb323432cc5d8c9fca423c06d8d6a980d4c0f85ac141adb7bb9ce12f4906` |
+| TRACE26 enroll txs | `4f7f62532d7d315be713a0f21fdad650a242470fd31f71ccd0b917173ebf3b84`, `a27df1be568e418cdbcb696bba66e6e4be1de61dc4b160e01b7bfc862b8b3662`, `14a152e285e9a43ea6813b8286b890e14460902dc4e3939458044bc4da30fc9d`, `a8321bb553c8604d67ab0da9c20e1f7e7e041732e9bcadaef9c8bcb211674069`, `fe261d7f4c9922fb2acdb358b85b822eef7d6dee5ccc6cfd4a5dba1e54226115`, `0dc417229678c42698c8d4e32a24f04f4357f2623bfa63c51fab606a38e0a0a2`, `d76d2e60de83949790c812a70d91cddcc07ffd0059ee4cc0285994d8589ca26b`, `37946597716c5701b4c5500e3de78f25b9e5a343938d5718f2c0bc6ab4e27a78`, `7b1f3f6ac22732617532f91b7bead6ec45cbb5745d9660a2b193ff28d47625a2` |
+| TRACE26 claim tx | `e33c10c482257dd723e2f88edfe973130d51d690579059b9d56c0c7020bb8425` |
+| TRACE26 unlock tx | `824e4f25811b7a3e0ec3931ed3c6d5f4366a6b94cc88a5925cb0faba92c111f8` |
+| Lifecycle evidence (TRACE27, current validator) | `824093276696061ce8096bfffe0b0d06a5b638de5bd41524d8143ff154524143453237` |
+| TRACE27 address | `addr_test1wp5992ezvw2tyn5w0uxadzw0vyq59j82svas4nau5tfe88qg3yskv` |
+| TRACE27 create tx | `f358d2259d0dd9d76344d5f3cd9dc9265036231df175e33f759be51a06df11c4` |
+| TRACE27 enroll tx | `17087994e77ab7e33d5e994db5a5c33b61832967793702070039a6caa6e3dcab` |
+| TRACE27 claim tx | `7056e80747aefe5c39564f18086c4c6e47bc565806102415fcc1f99cbd5b0001` |
+| TRACE27 unlock tx | `05dc2d649aba319f0a1f159f86608dbf6eebfc23faa0ab657025e2c7263b784d` |
+| TRACE27 close tx | `9abd4ee00535d1c1ae7a79448442176e2d356732a25e3a5138f49502fc152ba4` |
 | Reward token (TIDE) policy | `28e2a1936c7be1c9aee0de18bcd65671f60db520d72f59e590cfd0bf` |
 | Lock token (LOCK) policy | `483126afd0064c940833bf272e336cb5a1bff2d439c47864dad77a03` |
 
-The `DEMO16` rows are the full end-to-end evidence (create → enroll → claim →
-unlock → close). The committed set adds the live dashboard story: open
-enrollment in `DEMO24`/`DEMO25`, nine positions seeded in `DEMO26` (six still
-claimable), six positions of TVL in `DEMO20`, and the form-created
-`CAMP-1797055718`. The
+The committed set is the live dashboard story: open enrollment in `TRACE24` and
+`TRACE25`, nine positions seeded in `TRACE26` for claim/unlock, and six
+positions of TVL in `TRACE20`. The full lifecycle on the current validator is
+`TRACE27` (create → enroll → claim → unlock → close). The
 Settings instance above is the ContractsLibrary instance the campaigns read
 for `pause_protocol`.
 
@@ -419,6 +412,9 @@ Core invariants:
 - The vesting UTxO matches the campaign's reward asset, amount, beneficiary,
   locker and schedule.
 - Each enrollment creates exactly one position and one vesting UTxO.
+- `Enroll` mints exactly the enrolling credential's receipt and no other
+  receipt-policy asset; `Close` mints no receipt at all. The receipt policy's
+  weaker campaign-input rule is therefore tightened by the campaign validator.
 - Closing preserves the campaign NFT and pays the remaining budget to the owner.
 - The state output never keeps less ADA than it had, so an enrollment cannot
   route the campaign's min-ADA to the caller. The off-chain builder reserves
@@ -442,7 +438,7 @@ Two deliberate limits:
 
 ## Tests
 
-- `on-chain/validators/campaign.ak`: **41 unit tests** (4 happy paths, 37
+- `on-chain/validators/campaign.ak`: **43 unit tests** (4 happy paths, 39
   negatives). Each attack in the threat model maps to at least one test:
 
   | Attack | Tests |
@@ -471,11 +467,13 @@ Two deliberate limits:
   | Receipt minted by another credential | `fail_mint_unauthorized` |
   | Receipt burned by another credential | `fail_burn_unauthorized` |
   | Receipt with the wrong quantity | `fail_mint_wrong_quantity` |
+  | Receipt minted in a close transaction | `fail_close_mints_receipt` |
+  | Receipt minted for another credential during enroll | `fail_enroll_mints_other_receipt` |
 - `on-chain/validators/receipt.ak`: **6 tests** for the receipt policy (mint,
   burn, campaign binding, authorization, quantity).
 - `on-chain/validators/giftcard.ak`: the scaffold's 7 tests (kept for the
   devnet end-to-end path).
-- `aiken check`: 54 checks, 0 errors, 0 warnings (41 campaign, 6 receipt, 7 gift card).
+- `aiken check`: 56 checks, 0 errors, 0 warnings (43 campaign, 6 receipt, 7 gift card).
 - `just test` includes the Yaci devnet end-to-end test.
 
 Build and verify the whole stack:

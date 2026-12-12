@@ -1035,6 +1035,13 @@ select:focus {
   font-weight: 600;
 }
 
+.field-hint {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #5b6b66;
+}
+
 .form-grid input {
   min-height: 40px;
 }

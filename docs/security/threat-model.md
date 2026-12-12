@@ -110,7 +110,7 @@ Every attack in this table has a named negative test in
 
 ## 6. Test coverage
 
-`on-chain/validators/campaign.ak` ships 41 unit tests: 4 happy paths and 37
+`on-chain/validators/campaign.ak` ships 43 unit tests: 4 happy paths and 39
 negatives, at least one per attack in section 5.
 
 | Attack (section 5) | Invariant | Tests |
@@ -128,7 +128,7 @@ negatives, at least one per attack in section 5.
 | Wrong principal | the position locks exactly the campaign's amount | `fail_enroll_wrong_lock_amount` |
 | Datum confusion | a position datum cannot be spent as campaign state | `fail_enroll_with_position_datum` |
 
-`aiken check`: **54 checks, 0 errors, 0 warnings** (41 campaign, 6 receipt, 7 gift card). `just test` also runs the
+`aiken check`: **56 checks, 0 errors, 0 warnings** (43 campaign, 6 receipt, 7 gift card). `just test` also runs the
 scaffold's devnet end-to-end test. The final preprod run records the tx hashes as
 evidence.
 

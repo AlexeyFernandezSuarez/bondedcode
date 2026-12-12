@@ -129,7 +129,8 @@ export default function CreateCampaign({
   if (form.tokenName.trim().length === 0 || new TextEncoder().encode(form.tokenName).length > 32) {
     errors.push("create.err.tokenName");
   }
-  if (!/^[0-9a-fA-F]{56}$/.test(form.rewardPolicy)) errors.push("create.err.rewardPolicy");
+  // The reward policy is prefilled from the newest campaign and is validated
+  // silently (the submit button stays disabled); it never adds an error row.
   if (num(form.rewardPerUser) <= 0) errors.push("create.err.rewardPerUser");
   if (num(form.budget) < num(form.rewardPerUser)) errors.push("create.err.budget");
   if (num(form.lockAmount) <= 0) errors.push("create.err.lockAmount");
@@ -138,14 +139,17 @@ export default function CreateCampaign({
   if (!(date(form.vestStart) < date(form.vestEnd) && date(form.vestEnd) < date(form.vestRecovery))) {
     errors.push("create.err.vestOrder");
   }
-  // The reward policy has its own specific message above; validate the optional
-  // lock policy once, with the generic policy message.
+  // Validate the optional lock policy once, with the generic policy message.
   if (form.lockPolicy && !/^[0-9a-fA-F]{56}$/.test(form.lockPolicy)) {
     errors.push("create.err.policy");
   }
   if (form.lockPolicy && form.lockName.trim() === "") errors.push("create.err.lockName");
 
-  const usable = (demoMode || walletMode) && errors.length === 0 && !busy;
+  const validRewardPolicy = /^[0-9a-fA-F]{56}$/.test(form.rewardPolicy);
+  // Deduplicate so a field can never render the same message twice.
+  const uniqueErrors = [...new Set(errors)];
+  const usable =
+    (demoMode || walletMode) && validRewardPolicy && uniqueErrors.length === 0 && !busy;
   const rewardUnit = form.rewardPolicy
     ? `${form.rewardPolicy}${stringToHex(form.rewardName)}`
     : "lovelace";
@@ -393,6 +397,7 @@ export default function CreateCampaign({
             value={form.rewardPolicy}
             onChange={(e) => setForm({ ...form, rewardPolicy: e.target.value })}
           />
+          <span className="field-hint">{t("create.rewardPolicyHint")}</span>
         </label>
         <label>
           {t("create.rewardName")}
@@ -491,9 +496,9 @@ export default function CreateCampaign({
         </div>
       </div>
 
-      {errors.length > 0 && (
+      {uniqueErrors.length > 0 && (
         <ul className="create-errors">
-          {errors.map((key) => (
+          {uniqueErrors.map((key) => (
             <li key={key}>{t(key)}</li>
           ))}
         </ul>

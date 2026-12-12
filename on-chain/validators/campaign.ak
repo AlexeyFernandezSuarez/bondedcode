@@ -19,7 +19,7 @@ use cardano/address.{
   from_verification_key,
 }
 use cardano/assets.{
-  AssetName, Assets, PolicyId, add, from_lovelace, lovelace_of,
+  AssetName, Assets, PolicyId, add, flatten, from_lovelace, lovelace_of,
 }
 use cardano/transaction.{
   InlineDatum, Input, NoDatum, Output, OutputReference, Transaction, placeholder,
@@ -234,6 +234,12 @@ pub fn validate(
         // The position locks exactly the qualifying asset for this user and
         // carries exactly one receipt NFT for (campaign, credential).
         params.receipt_policy != "",
+        // Only the enrolling credential's receipt may be minted here, and no
+        // other receipt-policy asset can be created in the same transaction.
+        // This binds the receipt mint to the enrollment shape instead of
+        // trusting the receipt policy's weaker "campaign NFT input" rule.
+        quantity_of(mint, params.receipt_policy, user_hash) == 1,
+        only_receipt_for(mint, params.receipt_policy, user_hash),
         p == expected_position(c, user),
         quantity_of(position_output.value, c.lock_policy, c.lock_name) >= c.lock_amount,
         quantity_of(position_output.value, params.receipt_policy, user_hash) == 1,
@@ -269,6 +275,9 @@ pub fn validate(
         authorization.is_authorized(c.owner, extra_signatories, withdrawals),
         is_entirely_after(validity_range, c.end - 1),
         quantity_of(self_input.output.value, c.nft_policy, c.nft_name) == 1,
+        // Closing a campaign can never mint a receipt: the receipt policy's
+        // campaign-input rule would otherwise allow it in the same tx.
+        no_receipt_mints(mint, params.receipt_policy),
       }
     }
 
@@ -297,6 +306,7 @@ pub fn validate(
         // and no output keeps it.
         quantity_of(self_input.output.value, params.receipt_policy, user_hash) == 1,
         quantity_of(mint, params.receipt_policy, user_hash) == -1,
+        only_receipt_for(mint, params.receipt_policy, user_hash),
         list.all(
           outputs,
           fn(output) {
@@ -312,6 +322,23 @@ pub fn validate(
 // ---------------------------------------------------------------- helpers
 
 /// Quantity of an asset in a value; an empty policy means lovelace.
+/// True when the only asset minted under `policy` is `name` (other policies
+/// are ignored). Used to bind a receipt mint or burn to one credential.
+fn only_receipt_for(mint: Assets, policy: PolicyId, name: AssetName) -> Bool {
+  list.all(flatten(mint), fn(entry) {
+    let (asset_policy, asset_name, _) = entry
+    asset_policy != policy || asset_name == name
+  })
+}
+
+/// True when the transaction mints or burns nothing under `policy`.
+fn no_receipt_mints(mint: Assets, policy: PolicyId) -> Bool {
+  list.all(flatten(mint), fn(entry) {
+    let (asset_policy, _, _) = entry
+    asset_policy != policy
+  })
+}
+
 fn quantity_of(value: Assets, policy: PolicyId, name: AssetName) -> Int {
   if policy == "" {
     assets.lovelace_of(value)
@@ -387,6 +414,8 @@ fn expected_vesting(c: CampaignDatum, user: Credential) -> VestingDatum {
 const owner_key = #"11111111111111111111111111111111111111111111111111111111"
 
 const user_key = #"22222222222222222222222222222222222222222222222222222222"
+
+const other_key = #"33333333333333333333333333333333333333333333333333333333"
 
 const nft_policy = #"44444444444444444444444444444444444444444444444444444444"
 
@@ -543,6 +572,8 @@ fn enroll_tx_with(c: CampaignDatum) -> Transaction {
     ..placeholder,
     inputs: [campaign_input_with(c)],
     outputs: [campaign_output(c2), position_output(p), vesting_output(v, c)],
+    mint: from_lovelace(0)
+      |> add(test_receipt_policy, user_key, 1),
     extra_signatories: [user_key],
     reference_inputs: [mock_settings_input(False)],
     validity_range: between(now, now + 100),
@@ -717,7 +748,28 @@ test fail_enroll_with_position_datum() fail {
   )
 }
 
+test fail_enroll_mints_other_receipt() fail {
+  let c = campaign_datum()
+  let tx = Transaction {
+    ..enroll_tx_with(c),
+    mint: from_lovelace(0)
+      |> add(test_receipt_policy, user_key, 1)
+      |> add(test_receipt_policy, other_key, 1),
+  }
+  run_enroll_with(c, tx)
+}
+
 // ---- close: happy path and failures
+
+test fail_close_mints_receipt() fail {
+  let c = campaign_datum()
+  let tx = Transaction {
+    ..close_tx_with(c),
+    mint: from_lovelace(0)
+      |> add(test_receipt_policy, user_key, 1),
+  }
+  run_close_with(c, tx)
+}
 
 test success_close() {
   run_close_with(campaign_datum(), close_tx_with(campaign_datum()))

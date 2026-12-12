@@ -16,7 +16,7 @@ English slides (roberm's guidance) and keep the numbers in English.
 > public record. It is live on preprod today, built with cardano-init and
 > ContractsLibrary.”
 
-Do not read the stats. Point at them: five campaigns served, the test count,
+Do not read the stats. Point at them: four campaigns served, the test count,
 and the fact that this category did not exist.
 
 ## 0:45 — Slide 2 · Problem
@@ -61,25 +61,24 @@ close.
 2. With no CIP-30 wallet installed the page is **already in demo mode** (if a
    wallet is present, click **Try it — no wallet needed**). Say: “the server signs
    preprod transactions; no extension, no setup for the judges.”
-3. On **DEMO24** (open) press **Enroll**. Every browser gets its own demo
+3. On **TRACE25** (open) press **Enroll**. Every browser gets its own demo
    credential, so the same click works for every judge. Narrate the timeline as
    it moves: building → funding → signing → submitting → confirming → confirmed.
 4. Point at the tx hash and open Cardanoscan. Then back: the numbers on the card
    changed because the dashboard re-read the chain.
-5. On **DEMO26** (the seeded claim/unlock pool) press **Claim**, then
+5. On **TRACE26** (the seeded claim/unlock pool) press **Claim**, then
    **Unlock**. Say: “This is the lifecycle working, not a mock.” Each browser
    gets its own demo credential, so Enroll is repeatable for every judge.
-6. Point at **Claim** on DEMO24: it is disabled, with a tooltip that says when
+6. Point at **Claim** on TRACE25: it is disabled, with a tooltip that says when
    vesting starts. “The UI does not let you start a transaction that cannot
    succeed; the date is on the card.” If a transaction does fail (for example the
    wallet has no position), the timeline stops at the real step with the
    validator's reason.
 
 **If the demo fails** (cold start, provider down): stay on slide 5, use the
-screenshot, and read the hashes: DEMO26 create `c45e844a…`, enroll
-`50e56365…`, claim `dac5a89e…`, unlock `6cdfc7c7…`; DEMO24 create
-`a355a91b…`, hosted enroll `4e941449…`; DEMO20 create `0ed9b39e…`, enroll
-`cccfd753…`. The README lists the full table. Say: “the transactions are public; we can verify
+screenshot, and read the hashes: TRACE26 create `6de6fb32…`, enroll
+`4f7f6253…`; TRACE25 create `0a26191a…`; TRACE20 create `7ee9b245…`, enroll
+`8eef92ac…`; TRACE26 claim `e33c10c4…`, unlock `824e4f25…`. The README lists the full table. Say: “the transactions are public; we can verify
 them together after the call.”
 
 ## 12:30 — Slide 6 · Defensibility
@@ -93,7 +92,7 @@ them together after the call.”
 
 > “The threat model lists what an attacker would try: fake campaign UTxOs, double
 > claim, budget inflation, unauthorized close, paused protocol. Each maps to a
-> validator rule and a test. 54 Aiken checks (41 campaign + 6 receipt), the devnet e2e
+> validator rule and a test. 56 Aiken checks (43 campaign + 6 receipt), the devnet e2e
 > suite. There is no admin key over user funds: the owner can close and recover
 > the unallocated budget, nothing else.”
 

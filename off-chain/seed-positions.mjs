@@ -18,6 +18,7 @@ import { settingsRefFor } from "./dist/settings.js";
 import { CampaignContract } from "./dist/campaign.js";
 
 const COUNT = Number(process.env.COUNT ?? "5");
+const TOKEN = process.env.TOKEN ?? "";
 const FUND_ADA = 150_000_000;
 const FUND_LOCK = 60;
 
@@ -28,8 +29,10 @@ const { wallet: payer, provider } = await createWalletFromEnv(env.env);
 const network = await resolveNetwork(env.env, provider);
 const settings = settingsRefFor(loadDeployment(), env.env.networkId);
 const campaigns = JSON.parse(await readFile("campaigns.json", "utf8"));
-const deployment = campaigns.at(-1);
-if (!deployment) throw new Error("No campaign in campaigns.json");
+const deployment = TOKEN
+  ? campaigns.find((item) => item.tokenName === TOKEN)
+  : campaigns.at(-1);
+if (!deployment) throw new Error(`No campaign ${TOKEN || "(last entry)"} in campaigns.json`);
 
 const lockUnit = deployment.lockPolicy + deployment.lockNameHex;
 const payerAddress = await payer.getChangeAddress();

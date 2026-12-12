@@ -35,7 +35,7 @@ and the `DEMO_SESSION_*` limits are not secret; `render.yaml` already sets them.
    Expected:
 
    ```json
-   {"ok":true,"campaign":"DEMO26","campaigns":[...],"sessions":true,"lanes":8,"network":"preprod"}
+   {"ok":true,"campaign":"TRACE26","campaigns":[...],"sessions":true,"lanes":8,"network":"preprod"}
    ```
 
 6. Open the root URL. The hero should say **"Live on Cardano preprod"** and the

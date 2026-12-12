@@ -7,13 +7,11 @@
 //// campaign state, and only the credential named in the asset can mint or burn
 //// it. The receipt lives inside the position UTxO and is burned on unlock.
 ////
-//// The mint is bound to a transaction that consumes the campaign state, not to
-//// the campaign spend's redeemer (a minting policy cannot read another script's
-//// redeemer). That is sufficient: the state can only be spent by `Enroll`
-//// (the enrolling credential authorizes) or `Close` (owner-only). A receipt
-//// minted alongside a close has no position, and `Unlock` requires the Position
-//// UTxO, so it carries no economic value. Tightening this further would change
-//// the policy hash and therefore every deployed campaign address.
+//// This policy can only see the campaign state as an input, not the campaign
+//// spend's redeemer. The campaign validator closes that gap: `Enroll` mints
+//// exactly the enrolling credential's receipt and nothing else under this
+//// policy, and `Close` mints nothing under it. Together they bind the receipt
+//// to a real enrollment without the policy needing the redeemer.
 
 use aiken/builtin
 use aiken/collection/list

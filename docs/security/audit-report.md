@@ -27,12 +27,12 @@ out of scope beyond how it is composed.
 | 1 | `Enroll` did not constrain the ADA of the campaign state output; an enrollee could route the campaign's min-ADA to their change. | Low (≈0.8 tADA per campaign, testnet) | **Fixed**: `lovelace_of(state_output) >= lovelace_of(self_input)`; test `fail_enroll_drains_campaign_ada` |
 | 2 | `Close` could pay the owner less ADA than the state held. | Low | **Fixed**: same constraint on the owner output; test `fail_close_drains_campaign_ada` |
 | 3 | Repeat enrollment: the original design allowed one wallet to open several positions. | Medium (product semantics) | **Resolved by design**: `enrolled` set in the datum; one enrollment per credential, permanently; test `fail_enroll_same_user_twice` |
-| 4 | Receipt NFTs could be minted outside an enrollment or by another credential. | Medium | **Mitigated**: mint requires the campaign-state input; the asset name is the credential hash and must authorize; tests `fail_mint_without_campaign_input`, `fail_mint_unauthorized`, `fail_burn_unauthorized`, `fail_mint_wrong_quantity` |
+| 4 | Receipt NFTs could be minted outside an enrollment or by another credential. | Medium | **Fixed**: the policy still requires the campaign-state input and the named credential's authorization, and the campaign validator now mints **only the enrolling credential's receipt** on `Enroll` and **no receipt** on `Close`; tests `fail_mint_without_campaign_input`, `fail_mint_unauthorized`, `fail_burn_unauthorized`, `fail_mint_wrong_quantity`, `fail_close_mints_receipt`, `fail_enroll_mints_other_receipt` |
 | 5 | Permissionless campaign creation: no factory or on-chain allowlist. | Medium (phishing) | **Accepted residual risk**: the dashboard shows a curated list and every card prints the campaign address and NFT; a factory/allowlist is roadmap |
 | 6 | Campaign datum grows with the `enrolled` set, so the state UTxO's min-ADA grows with every credential (~5.7k lovelace each). | Medium (campaign bricks mid-cohort) | **Fixed**: the builder reserves **10 ADA** in the state UTxO (≈1,000 credentials, past the transaction-size limit) and `Close` preserves the state's ADA; `fail_close_drains_campaign_ada` covers the close side |
 | 7 | External audit absent; ContractsLibrary is pre-release and unaudited. | Medium | **Accepted**: documented in README and threat model; first 30-day milestone |
-| 8 | The off-chain `enrolled` set appended the credential, while Aiken's `list.push` prepends. Every enrollment after the first failed the datum equality on preprod (unit tests did not exercise the encoded datum). | High (participants could not enroll) | **Fixed**: the builder prepends; verified by enrolling five distinct credentials on `DEMO20` (six positions). |
-| 9 | Seeding a nine-position pool hit the growing min-ADA at the seventh enrollment: a fixed 3 ADA state output no longer met the ledger minimum, and the builder refused the transaction. | High (campaign stops accepting enrollments) | **Fixed**: see finding 6 (10 ADA reserve). Reproduced on preprod and re-run successfully through nine positions in `DEMO26`. |
+| 8 | The off-chain `enrolled` set appended the credential, while Aiken's `list.push` prepends. Every enrollment after the first failed the datum equality on preprod (unit tests did not exercise the encoded datum). | High (participants could not enroll) | **Fixed**: the builder prepends; verified by enrolling five distinct credentials on `TRACE20` (six positions). |
+| 9 | Seeding a nine-position pool hit the growing min-ADA at the seventh enrollment: a fixed 3 ADA state output no longer met the ledger minimum, and the builder refused the transaction. | High (campaign stops accepting enrollments) | **Fixed**: see finding 6 (10 ADA reserve). Reproduced on preprod and re-run successfully through nine positions in `TRACE26`. |
 
 ## 3. Invariants and tests
 
@@ -49,7 +49,7 @@ short version:
   for the full principal;
 - receipt mint requires the campaign input; burn requires the credential.
 
-`aiken check`: **54 checks, 0 errors, 0 warnings** — 41 campaign tests, 6 receipt
+`aiken check`: **56 checks, 0 errors, 0 warnings** — 43 campaign tests, 6 receipt
 tests, 7 gift-card (scaffold) tests.
 
 ## 4. Evidence
@@ -67,10 +67,11 @@ cd /tmp/traccion && just build && just test
 ```
 
 Preprod evidence (hashes and policy IDs) is in the README's “Preprod deployment”
-table. The uniqueness/receipt path was exercised on preprod: `DEMO20` enrolled
+table. The uniqueness/receipt path was exercised on preprod: `TRACE20` enrolled
 six distinct credentials (one position each, second enrollment of the demo
-credential rejected), `DEMO26` enrolled nine and served claim/unlock, and the
-full lifecycle (`DEMO16`) covers create → enroll → claim → unlock → close.
+credential rejected), `TRACE26` enrolled nine and served claim/unlock, and
+`TRACE27` covers the full lifecycle on the current validator (create → enroll
+→ claim → unlock → close).
 
 ## 5. Limitations
 

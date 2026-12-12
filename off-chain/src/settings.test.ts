@@ -1,3 +1,7 @@
+/**
+ * Offline tests for the Settings bindings: script/NFT derivation, datum
+ * encoding and the pause flag round-trip. No wallet, provider or network.
+ */
 import { mConStr0, serializeData } from "@meshsdk/core";
 import { settingsDatumToData } from "@contracts-library/meshjs";
 import { describe, expect, it } from "vitest";

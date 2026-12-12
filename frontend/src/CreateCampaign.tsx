@@ -1,3 +1,15 @@
+/**
+ * Campaign creation form (`#create`).
+ *
+ * Two signing paths:
+ *   - demo signer: the hosted server builds, signs and submits with the preprod
+ *     demo wallet (no extension, no provider key in the browser);
+ *   - CIP-30 wallet: the browser builds the transaction and the wallet signs it,
+ *     then the deployment is registered with POST /api/campaigns.
+ *
+ * The form validates the same relationships the validator enforces, so an
+ * invalid campaign is rejected before a transaction is built.
+ */
 import { useEffect, useMemo, useState } from "react";
 import { BrowserWallet, stringToHex } from "@meshsdk/core";
 import {
@@ -9,8 +21,10 @@ import type { ProviderSetup } from "./provider";
 
 type Step = "building" | "signing" | "submitting" | "confirming" | "confirmed";
 
+/** Timeline shown while the campaign transaction is confirmed. */
 const STEPS: Step[] = ["building", "signing", "submitting", "confirming", "confirmed"];
 
+/** Decode a UTF-8 asset name stored as hex. */
 function hexToText(hex: string): string {
   try {
     const bytes = new Uint8Array((hex.match(/../g) ?? []).map((b) => parseInt(b, 16)));
@@ -20,11 +34,16 @@ function hexToText(hex: string): string {
   }
 }
 
+/** Format a timestamp for `<input type="datetime-local">` in local time. */
 function toLocalInput(ms: number): string {
   const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60_000);
   return d.toISOString().slice(0, 16);
 }
 
+/**
+ * Campaign form. Amounts are kept as strings while editing and converted to
+ * BigInt only when the transaction is built.
+ */
 export default function CreateCampaign({
   lang,
   setup,
@@ -60,6 +79,9 @@ export default function CreateCampaign({
 
   const now = Date.now();
   const hour = 3_600_000;
+  // Sensible defaults; `template` (the newest campaign) supplies the assets and
+  // amounts so a judge can create a compatible campaign without hunting for
+  // policy ids. The user can still edit every field.
   const [form, setForm] = useState({
     tokenName: `CAMP-${Math.floor(now / 1000)}`,
     rewardPolicy: template?.rewardPolicy ?? "",
@@ -76,6 +98,8 @@ export default function CreateCampaign({
     vestRecovery: toLocalInput(now + 3 * hour),
   });
 
+  // Fill the asset fields from the newest campaign once, without overwriting
+  // anything the user has already typed.
   useEffect(() => {
     if (templateApplied || !template) return;
     setForm((prev) => ({
@@ -99,6 +123,8 @@ export default function CreateCampaign({
     num(form.rewardPerUser) > 0 ? Math.floor(num(form.budget) / num(form.rewardPerUser)) : 0;
   const estimatedTvl = maxParticipants * num(form.lockAmount);
 
+  // Validation mirrors the on-chain checks (positive amounts, budget covers at
+  // least one reward, enrollment closes before vesting starts, vesting order).
   const errors: MessageKey[] = [];
   if (form.tokenName.trim().length === 0 || new TextEncoder().encode(form.tokenName).length > 32) {
     errors.push("create.err.tokenName");
@@ -126,6 +152,7 @@ export default function CreateCampaign({
     : "lovelace";
   const rewardBalance = balance[rewardUnit] ?? "0";
 
+  /** Enable a CIP-30 wallet, verify its network and read its balance. */
   async function connect(id: string) {
     setError("");
     if (!setup) {
@@ -151,6 +178,7 @@ export default function CreateCampaign({
     }
   }
 
+  /** Normalize the form into the JSON body both signing paths share. */
   function formBody() {
     return {
       tokenName: form.tokenName.trim(),
@@ -169,6 +197,12 @@ export default function CreateCampaign({
     };
   }
 
+  /**
+   * Create the campaign: demo mode delegates to POST /api/create-campaign;
+   * wallet mode builds, signs, submits and registers with POST /api/campaigns.
+   * A registration failure still keeps the deployment on screen (the chain is
+   * the source of truth) and stores it locally.
+   */
   async function create() {
     if (busy) return;
     if (!demoMode && (!setup || !wallet || !settings)) return;
@@ -226,6 +260,8 @@ export default function CreateCampaign({
       setStep("confirming");
       setTxHash(built.txHash);
 
+      // Preprod can take minutes under load; wait for the tx outputs to be
+      // indexable before building the deployment record.
       const started = Date.now();
       while (Date.now() - started < 120_000) {
         try {

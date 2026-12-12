@@ -1,3 +1,19 @@
+/**
+ * Tracción dashboard.
+ *
+ * Single-page React app with three hash routes:
+ *   #campaigns  live campaigns, metrics and the participant actions
+ *   #protocols  value proposition, pricing and launch steps
+ *   #create     campaign creation (CIP-30 wallet or the hosted demo signer)
+ *
+ * Chain access has two modes:
+ *   - wallet mode: MeshJS + a CIP-30 wallet + a provider key from the runner;
+ *   - demo mode: the server owns a per-session preprod key and the dashboard
+ *     talks to /api/status, /api/session and /api/{enroll,claim,unlock}.
+ *
+ * Every displayed amount and state comes from the chain; the UI only disables
+ * an action early when the campaign datum says it cannot succeed yet.
+ */
 import { useEffect, useMemo, useState } from "react";
 import { BrowserWallet, resolvePaymentKeyHash, type TxWallet } from "@meshsdk/core";
 import {
@@ -25,7 +41,9 @@ const NETWORK_ID: Record<NetworkName, 0 | 1> = {
   mainnet: 1,
 };
 
+/** Participant/owner actions exposed by the campaign contract. */
 type ActionKind = "enroll" | "claim" | "unlock" | "close";
+/** Ordered timeline steps shown while a transaction is built and confirmed. */
 type StepKey = "building" | "signing" | "submitting" | "confirming" | "confirmed";
 type StepState = "pending" | "active" | "done" | "error";
 
@@ -55,6 +73,7 @@ const STEP_ORDER: StepKey[] = [
   "confirmed",
 ];
 
+/** Decode a UTF-8 asset name stored as hex (e.g. `54494445` → `TIDE`). */
 function hexToText(hex: string): string {
   try {
     const bytes = new Uint8Array(
@@ -66,6 +85,10 @@ function hexToText(hex: string): string {
   }
 }
 
+/**
+ * Create the initial action timeline. The demo and wallet paths share the
+ * steps but word the signing step differently (server credential vs wallet).
+ */
 function makeRun(
   kind: ActionKind,
   policyId: string,
@@ -111,6 +134,10 @@ function makeRun(
   };
 }
 
+/**
+ * `/api/status` serializes BigInt as strings (JSON has no BigInt). Rebuild the
+ * numeric fields so the UI can keep doing exact integer arithmetic.
+ */
 function reviveView(raw: any): CampaignView {
   const campaign = raw?.campaign ?? {};
   return {
@@ -131,6 +158,11 @@ function reviveView(raw: any): CampaignView {
   } as CampaignView;
 }
 
+/**
+ * Fold one `/api/jobs/:id` response into the visible timeline: completed steps
+ * stay done, the current step turns active, and a failure marks the exact step
+ * that failed (never a generic "something went wrong").
+ */
 function applyJob(
   run: ActionRun,
   job: any,
@@ -171,6 +203,10 @@ function applyJob(
   };
 }
 
+/**
+ * Transaction timeline: building → signing → submitting → confirming →
+ * confirmed, with the tx hash and a Cardanoscan link as soon as it exists.
+ */
 function ActionTimeline({
   run,
   t,
@@ -229,18 +265,27 @@ function ActionTimeline({
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// CampaignView holds BigInt amounts; plain JSON.stringify would throw.
+/** Abbreviate a long hash/address for display without losing its ends. */
 const short = (value: string, head = 10, tail = 6) =>
   value.length <= head + tail + 1
     ? value
     : `${value.slice(0, head)}…${value.slice(-tail)}`;
 
+/**
+ * Snapshot the campaign views so `refreshUntilChanged` can tell whether an
+ * action changed the chain state. CampaignView holds BigInt amounts, which
+ * plain JSON.stringify would reject.
+ */
 const serializeViews = (views: Record<string, CampaignView>) =>
   JSON.stringify(views, (_key, value) =>
     typeof value === "bigint" ? value.toString() : value,
   );
 
 
+/**
+ * Application shell. All state is local: there is no backend session beyond the
+ * demo server's opaque cookie, and the chain is the source of truth.
+ */
 export default function App() {
   const [providerSetup] = useState(() => tryCreateProvider());
   const provider = providerSetup?.provider ?? null;
@@ -275,11 +320,14 @@ export default function App() {
     return hash === "#protocols" ? "protocols" : hash === "#create" ? "create" : "dashboard";
   });
 
+  // Re-render periodically so the action buttons enable/disable as the
+  // campaign schedule advances even without a network event.
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
 
+  // Hash routing: the static build needs no server-side route configuration.
   useEffect(() => {
     const onHash = () => {
       const hash = window.location.hash;
@@ -309,11 +357,13 @@ export default function App() {
       hour12: false,
     });
 
+  // Keep <html lang> and the document title in sync with the language toggle.
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title = t("app.documentTitle");
   }, [lang, t]);
 
+  // Campaign list comes from a static JSON written by the off-chain CLI.
   useEffect(() => {
     fetch("./campaigns.json")
       .then((r) => (r.ok ? r.json() : []))
@@ -321,6 +371,7 @@ export default function App() {
       .catch((e) => setLoadError(String(e)));
   }, []);
 
+  // The demo server advertises itself; a static host simply answers 404.
   useEffect(() => {
     fetch("/api/health")
       .then((r) => (r.ok ? r.json() : null))
@@ -361,6 +412,8 @@ export default function App() {
     };
   }, [demo, wallet]);
 
+  // Refresh the on-chain view whenever the campaign list or the signing mode
+  // changes. `refreshViews` is stable enough for this effect's purpose.
   useEffect(() => {
     if (campaigns.length === 0) return;
     void refreshViews();
@@ -381,6 +434,11 @@ export default function App() {
     setLang(next);
   }
 
+  /**
+   * Read every campaign's state. In demo mode this is one `/api/status` call
+   * (the server also returns chain time); otherwise it queries the provider
+   * directly with a read-only wallet.
+   */
   async function refreshViews(): Promise<Record<string, CampaignView>> {
     if (demoAvailable || demo) {
       try {
@@ -438,6 +496,7 @@ export default function App() {
   // The indexer can lag a few seconds behind the block. After a confirmed
   // transaction, poll until the numbers actually change instead of showing the
   // pre-transaction state next to "Confirmed".
+  /** Poll until the chain view differs from `before` (or the timeout). */
   async function refreshUntilChanged(before: string) {
     for (let attempt = 0; attempt < 8; attempt += 1) {
       const next = await refreshViews();
@@ -446,6 +505,7 @@ export default function App() {
     }
   }
 
+  /** Wait until an indexer can serve the transaction (wallet path). */
   async function waitForTxHash(txHash: string): Promise<boolean> {
     if (!provider) return false;
     const started = Date.now();
@@ -461,6 +521,11 @@ export default function App() {
     return false;
   }
 
+  /**
+   * Follow a demo job until it is confirmed or fails. Preprod can be slow, so
+   * the window is generous; when it ends with a hash on screen the message
+   * says "still confirming" instead of pretending the action failed.
+   */
   async function pollJob(jobId: string) {
     const started = Date.now();
     // Preprod can take several minutes under load; the server keeps the job
@@ -484,6 +549,7 @@ export default function App() {
     );
   }
 
+  /** Connect a CIP-30 wallet and refuse a wallet on the wrong network. */
   async function connect(id: string) {
     setMsg("");
     if (!provider) {
@@ -509,6 +575,11 @@ export default function App() {
     }
   }
 
+  /**
+   * Run one campaign action. Demo mode delegates build/sign/submit to the
+   * server and follows the job; wallet mode builds locally, asks the CIP-30
+   * wallet to sign, submits and waits for the tx.
+   */
   async function act(kind: ActionKind, deployment: CampaignDeployment) {
     const before = serializeViews(views);
     if (demo) {

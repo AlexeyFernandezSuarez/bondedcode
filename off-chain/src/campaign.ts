@@ -67,6 +67,8 @@ const MIN_ADA = 3_000_000n;
 // had, so the reserve flows from enrollment to enrollment.
 const STATE_ADA = 10_000_000n;
 
+// ---------------------------------------------------------------- data model
+
 /** The chain surface the contract needs. A Mesh provider is both. */
 export type CampaignProvider = IFetcher & ISubmitter;
 
@@ -96,6 +98,11 @@ export type CampaignDeployment = {
   createdAt: number;
 };
 
+/**
+ * Every script and address for one campaign. The campaign and receipt scripts
+ * are parameterized by the Settings instance, the vesting script hash, the
+ * campaign NFT and the receipt policy, so each campaign has its own address.
+ */
 export type CampaignScripts = {
   campaignScript: string;
   campaignAddress: string;
@@ -109,6 +116,11 @@ export type CampaignScripts = {
   receiptPolicyId: string;
 };
 
+/**
+ * Campaign state as stored in the state UTxO datum. It carries the immutable
+ * configuration plus the mutable counters and the `enrolled` set that enforces
+ * one enrollment per credential.
+ */
 export type CampaignDatum = {
   owner: Credential;
   nftPolicy: string;
@@ -131,6 +143,10 @@ export type CampaignDatum = {
   enrolled: string[];
 };
 
+/**
+ * Position state: the locked principal of one participant. `unlock_at` is the
+ * campaign-wide lock deadline; the receipt NFT lives in this UTxO.
+ */
 export type PositionDatum = {
   campaignNftPolicy: string;
   campaignNftName: string;
@@ -141,6 +157,10 @@ export type PositionDatum = {
   unlockAt: number;
 };
 
+/**
+ * Dashboard view: the campaign datum plus every position and vesting UTxO at
+ * the campaign's addresses, with the aggregate accounting derived from them.
+ */
 export type CampaignView = {
   campaign: CampaignDatum;
   campaignUtxo: UTxO;
@@ -166,14 +186,19 @@ type Json = {
   int?: number | bigint;
 };
 
+// ---------------------------------------------------------------- datum codec
+
+/** Decode the ledger JSON shape returned by Mesh into a byte string (hex). */
 function decodeBytes(value: Json | undefined): string {
   return value?.bytes ?? "";
 }
 
+/** Decode the ledger JSON shape into a BigInt (amounts are arbitrary precision). */
 function decodeInt(value: Json | undefined): bigint {
   return BigInt(value?.int ?? 0);
 }
 
+/** Decode a ledger credential (`Constr(0, [keyHash])` or `Constr(1, [scriptHash])`). */
 function decodeCredential(value: Json | undefined): Credential {
   const kind = Number(value?.constructor ?? 0);
   const hash = decodeBytes(value?.fields?.[0]);
@@ -181,6 +206,7 @@ function decodeCredential(value: Json | undefined): Credential {
 }
 
 /** Decode a `CampaignState.Campaign` inline datum. */
+/** Decode a campaign state datum from its inline Plutus data. */
 export function decodeCampaignDatum(plutusData: string): CampaignDatum {
   const state = deserializeDatum<Json>(plutusData);
   const f = state?.fields?.[0]?.fields;
@@ -208,6 +234,7 @@ export function decodeCampaignDatum(plutusData: string): CampaignDatum {
 }
 
 /** Decode a `CampaignState.Position` inline datum. */
+/** Decode a position datum from its inline Plutus data. */
 export function decodePositionDatum(plutusData: string): PositionDatum {
   const state = deserializeDatum<Json>(plutusData);
   if (Number(state?.constructor ?? 0) !== 1) throw new Error("Not a position datum");
@@ -225,6 +252,7 @@ export function decodePositionDatum(plutusData: string): PositionDatum {
 }
 
 /** Decode a contracts-library linear vesting inline datum. */
+/** Decode a ContractsLibrary vesting datum from its inline Plutus data. */
 export function decodeVestingDatum(plutusData: string): VestingDatum {
   const datum = deserializeDatum<Json>(plutusData);
   const f = datum?.fields;
@@ -302,6 +330,12 @@ function unit(policy: string, name: string): string {
   return policy === "" ? "lovelace" : policy + name;
 }
 
+// ---------------------------------------------------------------- contract
+
+/**
+ * Input of `createCampaign`. Asset names are hex; amounts are BigInt in the
+ * asset's smallest unit; times are POSIX milliseconds.
+ */
 export type CreateCampaignArgs = {
   tokenName: string;
   rewardPolicy: string;
@@ -319,6 +353,11 @@ export type CreateCampaignArgs = {
   ownerAddress?: string;
 };
 
+/**
+ * Off-chain bindings for one campaign family (a Settings instance and the
+ * ContractsLibrary vesting script). Every method that writes takes the
+ * deployment it belongs to, so one instance can serve several campaigns.
+ */
 export class CampaignContract {
   private readonly provider: CampaignProvider;
   private readonly wallet: TxWallet;
@@ -451,7 +490,10 @@ export class CampaignContract {
     return { built, scripts, seed: seedRef, datum };
   }
 
-  /** The campaign state UTxO (the one carrying the campaign NFT). */
+  /**
+   * The campaign state UTxO: the output at the campaign address that carries
+   * the campaign NFT and an inline datum.
+   */
   async findCampaignUtxo(deployment: CampaignDeployment): Promise<UTxO | undefined> {
     const scripts = this.getScripts(deployment.tokenName, deployment.seed);
     const utxos = await this.provider.fetchAddressUTxOs(
@@ -461,7 +503,14 @@ export class CampaignContract {
     return utxos.find((u) => u.output.plutusData !== undefined);
   }
 
-  /** Enroll the wallet (or `userAddress`) and create the vesting position. */
+  /**
+   * Enroll a credential and create its position plus vesting UTxO.
+   *
+   * The payer signs for the participant, the campaign keeps exactly
+   * `budget - allocated` reward, the state datum prepends the credential hash
+   * to `enrolled` (Aiken's `list.push` prepends), and the receipt policy mints
+   * one NFT named after the credential.
+   */
   async enroll(
     deployment: CampaignDeployment,
     options: { userAddress?: string } = {},
@@ -614,7 +663,10 @@ export class CampaignContract {
     return undefined;
   }
 
-  /** Claim the currently vested reward (ContractsLibrary `claimParts`). */
+  /**
+   * Claim the reward vested at `validFrom` (ContractsLibrary `claimParts`).
+   * Reverts with "Nothing vested yet" before the vesting start.
+   */
   async claim(
     deployment: CampaignDeployment,
     options: { userAddress?: string; validFrom?: number } = {},
@@ -665,7 +717,10 @@ export class CampaignContract {
     return undefined;
   }
 
-  /** Unlock the principal after `unlockAt`. */
+  /**
+   * Return the principal after `unlockAt` and burn the receipt NFT. The output
+   * goes to the position's participant; the validator requires the burn.
+   */
   async unlock(
     deployment: CampaignDeployment,
     options: { userAddress?: string } = {},

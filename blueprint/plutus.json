@@ -505,6 +505,7 @@
     },
     "test_token/Action": {
       "title": "Action",
+      "description": "Mint consumes the seed UTxO exactly once; burn only allows the negative\n quantity, so the demo token cannot be inflated later.",
       "anyOf": [
         {
           "title": "Mint",

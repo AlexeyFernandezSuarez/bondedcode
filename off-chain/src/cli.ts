@@ -14,18 +14,26 @@ import {
 } from "./node.js";
 import { launchSettings } from "./settings.js";
 
-// Runnable entry point for `just dev` / `npm start` and the Settings and gift
-// card commands. It submits real transactions when the blueprint is bundled and
-// the required environment variables are present, and degrades to guidance
-// otherwise. The blueprint is bundled from ../blueprint/plutus.json before this
-// runs (the npm "pre" hooks call scripts/bundle-blueprint.mjs).
-//
-//   npm start                                 # status: blueprint + env + settings
-//   npx tsx src/cli.ts settings-init [delayMs] # launch the Settings instance
-//   npx tsx src/cli.ts pause | unpause         # propose + apply the pause flag
-//   npx tsx src/cli.ts create <name> <lovelace>
-//   npx tsx src/cli.ts redeem <createTxHash>
+/**
+ * Scaffold CLI: ContractsLibrary Settings instance and the gift-card example.
+ *
+ * The campaign engine itself lives in `campaign-cli.ts`; this CLI is kept
+ * because the Settings instance it launches is what every campaign references,
+ * and because `just test` exercises the gift card on a Yaci devnet end to end.
+ *
+ * It submits real transactions when the blueprint is bundled and the required
+ * environment variables are present, and degrades to guidance otherwise. The
+ * blueprint is bundled from ../blueprint/plutus.json before this runs (the npm
+ * "pre" hooks call scripts/bundle-blueprint.mjs).
+ *
+ *   npm start                                  # status: blueprint + env + settings
+ *   npx tsx src/cli.ts settings-init [delayMs] # launch the Settings instance
+ *   npx tsx src/cli.ts pause | unpause         # propose + apply the pause flag
+ *   npx tsx src/cli.ts create <name> <lovelace>
+ *   npx tsx src/cli.ts redeem <createTxHash>
+ */
 
+/** `npm start`: report the bundled blueprint, env readiness and Settings state. */
 async function printStatus(): Promise<void> {
   if (!hasBundledBlueprint()) {
     console.log("No blueprint bundled.");
@@ -67,6 +75,7 @@ async function printStatus(): Promise<void> {
   }
 }
 
+/** Fail fast with actionable guidance when the blueprint or env is missing. */
 function requireEnv(): GiftCardEnv {
   if (!hasBundledBlueprint()) {
     throw new Error(
@@ -84,6 +93,7 @@ function requireEnv(): GiftCardEnv {
   return env.env;
 }
 
+/** Provider + wallet + Settings bindings for a command that writes. */
 async function connect() {
   const env = requireEnv();
   const deployment = loadDeployment();
@@ -96,6 +106,11 @@ async function connect() {
   return createGiftCardContractFromEnv({ env, deployment });
 }
 
+/**
+ * Launch the protocol Settings instance (pause_protocol = false) and persist
+ * its reference in settings.json. `applyDelay` is the minimum delay between
+ * proposing and applying a change.
+ */
 async function settingsInit(applyDelay: number): Promise<void> {
   const env = requireEnv();
   const { wallet, provider } = await createWalletFromEnv(env);
@@ -124,6 +139,7 @@ async function settingsInit(applyDelay: number): Promise<void> {
   console.log(`  saved to ${DEPLOYMENT_FILE}; gift cards are bound to it.`);
 }
 
+/** Propose and apply pause_protocol; campaigns keep claims/unlocks open. */
 async function setPaused(paused: boolean): Promise<void> {
   const { settings, provider, wallet } = await connect();
   const address = await wallet.getChangeAddress();
@@ -162,6 +178,7 @@ async function setPaused(paused: boolean): Promise<void> {
   console.log(`  tx: ${applyTx}`);
 }
 
+/** Gift-card demo: mint a one-shot token and lock lovelace at the script. */
 async function create(tokenName: string, lovelace: string): Promise<void> {
   const { contract, wallet, provider } = await connect();
 
@@ -181,6 +198,7 @@ async function create(tokenName: string, lovelace: string): Promise<void> {
   console.log(`  npx tsx src/cli.ts redeem ${txHash}`);
 }
 
+/** Gift-card demo: redeem the locked gift; fails while the protocol is paused. */
 async function redeem(createTxHash: string): Promise<void> {
   const { contract, provider, wallet } = await connect();
 
@@ -201,6 +219,7 @@ async function redeem(createTxHash: string): Promise<void> {
   console.log(`  tx: ${txHash}`);
 }
 
+/** Parse the subcommand and dispatch it. */
 async function main(): Promise<void> {
   const [command, ...args] = process.argv.slice(2);
 

@@ -1,3 +1,10 @@
+/* ==========================================================================
+   Tracción dashboard styles
+   --------------------------------------------------------------------------
+   One stylesheet for the three views. Sections below are grouped by area:
+   base/typography, header and navigation, hero and stats, campaign cards,
+   action timeline, forms, protocol page, and responsive rules.
+   ========================================================================== */
 :root {
   color-scheme: light;
   --bg: #f5f7f6;
@@ -239,6 +246,7 @@ button:focus-visible,
   overflow-wrap: anywhere;
 }
 
+/* ------------------------------------------------------------- campaign cards */
 .campaign-head {
   display: flex;
   flex-wrap: wrap;
@@ -998,6 +1006,7 @@ select:focus {
 }
 
 /* ------------------------------------------------------------- create ---- */
+/* ------------------------------------------------------------- create form */
 .create-head {
   display: flex;
   flex-wrap: wrap;

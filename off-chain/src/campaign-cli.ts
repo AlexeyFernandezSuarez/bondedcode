@@ -28,24 +28,30 @@ import {
 } from "./node.js";
 import { chainTime, settingsRefFor } from "./settings.js";
 
+/** Deployments created by this CLI (public chain data, safe to commit). */
 const FILE = "campaigns.json";
+/** Dev-only demo tokens minted by `mint-test`. */
 const TOKENS_FILE = "test-tokens.json";
 
+/** Read the deployment list; a missing file means "no campaigns yet". */
 function readCampaigns(): CampaignDeployment[] {
   if (!existsSync(FILE)) return [];
   return JSON.parse(readFileSync(FILE, "utf8")) as CampaignDeployment[];
 }
 
+/** Persist the deployment list as pretty JSON with a trailing newline. */
 function saveCampaigns(list: CampaignDeployment[]): void {
   writeFileSync(FILE, `${JSON.stringify(list, null, 2)}\n`);
 }
 
+/** The newest campaign is the default target of the action commands. */
 function pickCampaign(): CampaignDeployment {
   const list = readCampaigns();
   if (list.length === 0) throw new Error(`No campaigns in ${FILE}. Run create first.`);
   return list[list.length - 1];
 }
 
+/** Read `--name value` from argv; a missing or flag-like value uses the fallback. */
 function arg(name: string, fallback?: string): string | undefined {
   const i = process.argv.indexOf(name);
   if (i === -1) return fallback;
@@ -54,12 +60,18 @@ function arg(name: string, fallback?: string): string | undefined {
   return value;
 }
 
+/** Like `arg`, but a missing value is a usage error. */
 function requireArg(name: string): string {
   const value = arg(name);
   if (!value) throw new Error(`Missing ${name}`);
   return value;
 }
 
+/**
+ * Load the environment, connect the wallet/provider and resolve the Settings
+ * instance every campaign transaction references. On a Yaci devnet it also
+ * tops the wallet up from the faucet.
+ */
 async function connect() {
   const env = loadEnv();
   if (!env.ok) {
@@ -90,6 +102,7 @@ async function connect() {
   return { env: env.env, wallet, provider, contract, address, settings };
 }
 
+/** Sign, submit and wait until the tx is indexable at `address`. */
 async function submitAndWait(
   provider: ChainProvider,
   label: string,
@@ -107,6 +120,7 @@ async function submitAndWait(
   await waitForTx(provider, built.txHash, address);
 }
 
+/** `mint-test`: mint the dev-only one-shot test token and remember its unit. */
 async function mintTest() {
   const { contract, provider, address } = await connect();
   const tokenName = arg("--token", "TIDE")!;
@@ -124,6 +138,10 @@ async function mintTest() {
   console.log(`unit: ${unit}`);
 }
 
+/**
+ * `create`: mint the campaign NFT, lock the reward budget and write
+ * campaigns.json. Relative schedule flags are minutes from chain time.
+ */
 async function create() {
   const { contract, provider, env, address, settings } = await connect();
 
@@ -203,6 +221,7 @@ async function create() {
   console.log(`saved to ${FILE}`);
 }
 
+/** `enroll`: lock the qualifying asset and create the position + vesting. */
 async function enroll() {
   const { contract, provider, address } = await connect();
   const deployment = pickCampaign();
@@ -216,6 +235,7 @@ async function enroll() {
   await submitAndWait(provider, "enroll", built, address);
 }
 
+/** `claim`: withdraw the reward vested at chain time. */
 async function claim() {
   const { contract, provider, address } = await connect();
   const deployment = pickCampaign();
@@ -223,6 +243,7 @@ async function claim() {
   await submitAndWait(provider, "claim", built, address);
 }
 
+/** `unlock`: return the principal and burn the receipt NFT. */
 async function unlock() {
   const { contract, provider, address } = await connect();
   const deployment = pickCampaign();
@@ -230,6 +251,7 @@ async function unlock() {
   await submitAndWait(provider, "unlock", built, address);
 }
 
+/** `close`: after `end`, return the unallocated budget to the owner. */
 async function close() {
   const { contract, provider, address } = await connect();
   const deployment = pickCampaign();
@@ -237,6 +259,7 @@ async function close() {
   await submitAndWait(provider, "close", built, address);
 }
 
+/** `status`: print the campaign view with BigInt amounts as strings. */
 async function status() {
   const { contract } = await connect();
   const deployment = pickCampaign();
@@ -250,6 +273,7 @@ async function status() {
   );
 }
 
+/** Dispatch the subcommand; no subcommand prints the usage line. */
 async function main() {
   const cmd = process.argv[2];
   if (cmd === "mint-test") return mintTest();

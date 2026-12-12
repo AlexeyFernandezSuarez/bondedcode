@@ -139,6 +139,7 @@ const sessions = new Map();
 const laneCache = new Map();
 const busyLanes = new Set();
 
+/** Read the opaque session id from the Cookie header (never the key material). */
 function cookieSid(req) {
   const header = req.headers.cookie ?? "";
   for (const part of header.split(";")) {
@@ -148,6 +149,11 @@ function cookieSid(req) {
   return null;
 }
 
+/**
+ * Set the session cookie. HttpOnly keeps the id away from client scripts;
+ * Secure is added only when the request arrived over HTTPS (Render sets
+ * x-forwarded-proto).
+ */
 function setSessionCookie(req, res, id) {
   const secure =
     String(req.headers["x-forwarded-proto"] ?? "").includes("https") ||
@@ -158,6 +164,10 @@ function setSessionCookie(req, res, id) {
   );
 }
 
+/**
+ * Brew a throwaway preprod credential for one browser session. The mnemonic is
+ * kept in memory with the wallet and contracts; it is never logged or returned.
+ */
 async function makeSession() {
   const words = brewMnemonic();
   const wallet = await createWalletFromMnemonic(words, primary.provider, env.env.networkId);
@@ -191,6 +201,11 @@ async function makeSession() {
   };
 }
 
+/**
+ * Resolve the caller's session, creating one when the cookie is missing or
+ * expired. Sessions are pruned by TTL and bounded by SESSION_MAX (oldest
+ * evicted first), so memory stays bounded under public traffic.
+ */
 async function getSession(req, res) {
   const sid = cookieSid(req);
   const existing = sid ? sessions.get(sid) : null;
@@ -214,6 +229,7 @@ async function getSession(req, res) {
   return session;
 }
 
+/** Signer descriptor for the session's own credential. */
 async function sessionActor(session) {
   return {
     wallet: session.wallet,
@@ -225,6 +241,10 @@ async function sessionActor(session) {
   };
 }
 
+/**
+ * Signer for a pre-seeded pool account (`accountIndex` derived from the deploy
+ * mnemonic). Cached because deriving and initializing a wallet is not free.
+ */
 async function laneActor(index) {
   const cached = laneCache.get(index);
   if (cached) return cached;
@@ -263,6 +283,7 @@ async function laneActor(index) {
   return actor;
 }
 
+/** Signer descriptor for the deploy/demo wallet itself (pool lane 0). */
 async function demoActor() {
   return {
     wallet: primary.wallet,
@@ -274,6 +295,11 @@ async function demoActor() {
   };
 }
 
+/**
+ * Give the session wallet enough tADA (and lock tokens) for one enrollment in
+ * this campaign. Funding is remembered per campaign so a retry does not pay
+ * twice.
+ */
 async function ensureFunded(session, deployment) {
   if (session.funded.has(deployment.policyId)) return;
   const lockUnit = deployment.lockPolicy
@@ -299,6 +325,12 @@ async function ensureFunded(session, deployment) {
   console.log(`[demo] session funded: ${session.address} (${txHash})`);
 }
 
+/**
+ * Whether `actor` has an actionable UTxO for `kind` right now: a vesting UTxO
+ * whose start time passed (claim) or a position whose unlock time passed
+ * (unlock). Provider errors are treated as "no" so one slow lane does not
+ * abort the scan.
+ */
 async function hasPosition(kind, deployment, actor, now) {
   try {
     if (kind === "claim") {
@@ -334,6 +366,11 @@ async function resolveActors(kind, deployment, session) {
   return actors;
 }
 
+/**
+ * Validate a deployment posted by the wallet path (POST /api/campaigns). It
+ * checks shape and network, not the chain: the route verifies the campaign
+ * UTxO on-chain before persisting.
+ */
 function validDeployment(d) {
   if (!d || typeof d !== "object") return "invalid body";
   const isStr = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max;
@@ -360,6 +397,7 @@ function validDeployment(d) {
   return null;
 }
 
+/** Validate the campaign form body before building it with the demo signer. */
 function validCreateBody(d) {
   if (!d || typeof d !== "object") return "invalid body";
   const isHex = (v) => typeof v === "string" && /^[0-9a-fA-F]{2,64}$/.test(v) && v.length % 2 === 0;
@@ -384,6 +422,10 @@ function validCreateBody(d) {
   return null;
 }
 
+/**
+ * Persist the in-memory campaign list (newest first) atomically. The queue in
+ * the route handlers serializes concurrent writes.
+ */
 async function persistCampaigns() {
   const file = join(offchain, "campaigns.json");
   const tmp = `${file}.tmp`;
@@ -397,8 +439,10 @@ let actions = 0;
 const DEMO_LIMIT = Number(process.env.DEMO_LIMIT ?? "300");
 const COOLDOWN_MS = 8_000;
 
+/** Promise-based delay used by retries and polling. */
 const sleep = (ms) => new Promise((resolveSleep) => setTimeout(resolveSleep, ms));
 
+/** Provider/network errors worth retrying (rate limits, resets, timeouts). */
 function isTransient(error) {
   const message = String(error instanceof Error ? error.message : error);
   return /429|rate.?limit|too many requests|ECONNRESET|ETIMEDOUT|fetch failed|network|timeout|ledger refused/i.test(
@@ -406,6 +450,7 @@ function isTransient(error) {
   );
 }
 
+/** Write a JSON response that is never cached by the browser or a proxy. */
 function json(res, status, body) {
   res.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
@@ -414,10 +459,16 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+/** Patch a job and stamp its update time (the UI polls this object). */
 function update(job, patch) {
   Object.assign(job, patch, { updatedAt: Date.now() });
 }
 
+/**
+ * Retry a build/submit/fund step with exponential backoff and jitter. Only
+ * transient provider errors are retried; a deterministic failure surfaces
+ * immediately with its real message.
+ */
 async function withRetry(job, label, fn, attempts = 4) {
   let last;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
@@ -485,6 +536,11 @@ async function watchConfirmation(job, provider, txHash) {
   }
 }
 
+/**
+ * Build → sign → submit → confirm one action with a specific credential. The
+ * job object is the UI's progress feed; a confirmed block is the source of
+ * truth.
+ */
 async function runAction(job, signer) {
   const { contract } = signer;
   update(job, {
@@ -551,6 +607,11 @@ async function runAction(job, signer) {
   return built.txHash;
 }
 
+/**
+ * Reserve the credential, enforce the per-session cooldown/limits and run the
+ * action in the background. Returns immediately so the HTTP request stays
+ * fast; the caller polls /api/jobs/:id.
+ */
 async function startJob(kind, deployment, session, actor) {
   const now = Date.now();
   const cooldownKey = `${session.id}:${kind}`;

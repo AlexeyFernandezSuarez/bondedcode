@@ -147,6 +147,14 @@ pub fn validate(
   )
 
   when redeemer is {
+    // Enroll: create the participant's position and reward vesting.
+    //
+    // The transaction must consume the campaign state, keep exactly one state
+    // output with the same NFT and an unchanged configuration, create exactly
+    // one position (with the principal and the receipt NFT) and one vesting
+    // UTxO, preserve the unallocated reward, and be authorized by the enrolling
+    // credential. The deadline and the protocol pause flag are checked against
+    // the transaction's validity interval.
     Enroll { user } -> {
       expect Campaign(c) = state
       let user_hash = credential_hash(user)
@@ -235,6 +243,8 @@ pub fn validate(
       }
     }
 
+    // Close: after `end`, the owner recovers the unallocated budget and the
+    // campaign NFT. The owner output must keep at least the state UTxO's ADA.
     Close -> {
       expect Campaign(c) = state
 
@@ -262,6 +272,9 @@ pub fn validate(
       }
     }
 
+    // Unlock: after the lock deadline, the participant gets the principal back
+    // and the receipt NFT is burned. The receipt must be in the position, the
+    // mint field must burn exactly one, and no output may keep it.
     Unlock -> {
       expect Position(p) = state
       let user_hash = credential_hash(p.user)
@@ -298,6 +311,7 @@ pub fn validate(
 
 // ---------------------------------------------------------------- helpers
 
+/// Quantity of an asset in a value; an empty policy means lovelace.
 fn quantity_of(value: Assets, policy: PolicyId, name: AssetName) -> Int {
   if policy == "" {
     assets.lovelace_of(value)
@@ -306,6 +320,7 @@ fn quantity_of(value: Assets, policy: PolicyId, name: AssetName) -> Int {
   }
 }
 
+/// Decode a campaign state output; fails on a position or a missing datum.
 fn decode_campaign(output: Output) -> CampaignDatum {
   expect InlineDatum(raw) = output.datum
   expect state: CampaignState = raw
@@ -313,6 +328,7 @@ fn decode_campaign(output: Output) -> CampaignDatum {
   c
 }
 
+/// Decode a position state output; fails on a campaign datum.
 fn decode_position(output: Output) -> PositionDatum {
   expect InlineDatum(raw) = output.datum
   expect state: CampaignState = raw
@@ -320,12 +336,14 @@ fn decode_position(output: Output) -> PositionDatum {
   p
 }
 
+/// Decode a ContractsLibrary vesting datum from an output.
 fn decode_vesting(output: Output) -> VestingDatum {
   expect InlineDatum(raw) = output.datum
   expect v: VestingDatum = raw
   v
 }
 
+/// The hash that identifies a credential (key or script), used in `enrolled`.
 fn credential_hash(credential: Credential) -> ByteArray {
   when credential is {
     VerificationKey(hash) -> hash
@@ -333,6 +351,7 @@ fn credential_hash(credential: Credential) -> ByteArray {
   }
 }
 
+/// The only position the campaign accepts for `user` (all fields copied).
 fn expected_position(c: CampaignDatum, user: Credential) -> PositionDatum {
   PositionDatum {
     campaign_nft_policy: c.nft_policy,
@@ -345,6 +364,7 @@ fn expected_position(c: CampaignDatum, user: Credential) -> PositionDatum {
   }
 }
 
+/// The only vesting datum the campaign accepts: one asset, campaign schedule.
 fn expected_vesting(c: CampaignDatum, user: Credential) -> VestingDatum {
   VestingDatum {
     beneficiary: user,

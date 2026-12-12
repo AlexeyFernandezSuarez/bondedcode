@@ -1,14 +1,26 @@
+/**
+ * "For protocols" view (`#protocols`).
+ *
+ * Commercial pitch for the protocol that funds a campaign: value proposition,
+ * illustrative pricing with a fee calculator, and the launch steps. Every
+ * number shown here is illustrative and labelled as such in the copy.
+ */
 import { useMemo, useState } from "react";
 import { type Lang, translator, type MessageKey } from "./i18n";
 
 type Strings = ReturnType<typeof translator>;
 
+/** Value propositions, kept as i18n keys so both languages stay in sync. */
 const FEATURES: { title: MessageKey; text: MessageKey }[] = [
   { title: "pro.feature1.title", text: "pro.feature1.text" },
   { title: "pro.feature2.title", text: "pro.feature2.text" },
   { title: "pro.feature3.title", text: "pro.feature3.text" },
 ];
 
+/**
+ * Protocol-facing page. The 2% fee in the calculator is illustrative pricing
+ * for the business pitch, not a value read from the contracts.
+ */
 export default function Protocols({
   lang,
   onBack,

@@ -6,6 +6,8 @@ use aiken/collection/list
 use cardano/assets.{PolicyId, quantity_of}
 use cardano/transaction.{OutputReference, Transaction}
 
+/// Mint consumes the seed UTxO exactly once; burn only allows the negative
+/// quantity, so the demo token cannot be inflated later.
 pub type Action {
   Mint
   Burn

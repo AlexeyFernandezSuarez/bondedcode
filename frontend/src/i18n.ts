@@ -1,3 +1,11 @@
+/**
+ * ES/EN copy and error translation.
+ *
+ * The English map is the reference: `MessageKey` is derived from it, so a
+ * missing Spanish key is a type error. `translateError` maps the validator's
+ * and demo server's error strings to friendly copy without hiding the original
+ * message when it is unknown.
+ */
 // Minimal i18n for the Tracción dashboard. No dependency: a typed dictionary,
 // browser-language detection, a persisted toggle, and locale-aware dates/numbers.
 export type Lang = "en" | "es";
@@ -562,6 +570,10 @@ const ERROR_MESSAGES: Record<string, Record<Lang, string>> = {
   },
 };
 
+/**
+ * Translate a known error message by substring, in either language. Unknown
+ * messages are returned verbatim: the real reason is always shown.
+ */
 export function translateError(message: string, lang: Lang): string {
   for (const [needle, translations] of Object.entries(ERROR_MESSAGES)) {
     if (message.includes(needle)) return translations[lang];

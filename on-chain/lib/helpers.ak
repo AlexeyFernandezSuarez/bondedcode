@@ -1,3 +1,9 @@
+//// Test helpers shared by the validators' unit tests.
+////
+//// They build the minimal Settings reference input and mock outputs the
+//// validators read, so tests exercise the real validation logic without a
+//// chain. Nothing here is part of the deployed validators.
+
 use cardano/address
 use cardano/assets.{add, from_lovelace, zero}
 use cardano/transaction.{
@@ -16,6 +22,7 @@ pub const test_settings_policy =
 
 pub const test_settings_token_name = "settings"
 
+/// A deterministic zero transaction id with the given output index.
 pub fn mock_output_reference(index: Int) -> OutputReference {
   OutputReference {
     transaction_id: #"0000000000000000000000000000000000000000000000000000000000000000",
@@ -23,6 +30,7 @@ pub fn mock_output_reference(index: Int) -> OutputReference {
   }
 }
 
+/// A minimal input: dummy key address, no value, no datum.
 pub fn mock_input(output_reference: OutputReference) -> Input {
   Input {
     output_reference,
@@ -57,6 +65,7 @@ pub fn mock_settings_input(pause_protocol: Bool) -> Input {
 }
 
 /// A transaction carrying the Settings UTxO as a reference input.
+/// Attach the mock Settings UTxO to a transaction as a reference input.
 pub fn with_settings(tx: Transaction, pause_protocol: Bool) -> Transaction {
   Transaction { ..tx, reference_inputs: [mock_settings_input(pause_protocol)] }
 }

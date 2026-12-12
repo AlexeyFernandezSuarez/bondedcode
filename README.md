@@ -111,7 +111,7 @@ WSL.
    Cardanoscan; the numbers refresh from the chain (one more position, more TVL,
    more allocated).
 4. Press **Claim** and then **Unlock** on `DEMO26`, a campaign seeded with nine
-   vesting positions for exactly this (seven were still available at the last
+   vesting positions for exactly this (six were still available at the last
    check): each judge session claims and unlocks one. `DEMO20` keeps six
    positions for the TVL view.
 5. Every card states its state and dates. Actions that cannot run **yet**
@@ -289,6 +289,9 @@ the repo.
 - Preprod inclusion is usually under a minute, but under load it has taken
   5–10 minutes. The job keeps waiting up to 10 minutes and the dashboard up to
   15; the tx hash and its Cardanoscan link stay on screen the whole time.
+- Before reporting success the server checks the action's **effect** on the
+  campaign (participants, claimed or TVL). A transaction included in a block but
+  rejected by the script is reported as an error, not as confirmed.
 - `off-chain/seed-lanes.mjs` seeds the claim/unlock pool: it funds accounts
   1..N derived from `MNEMONIC` and enrolls them before the campaign's lock time.
   `off-chain/seed-positions.mjs` does the same with random throwaway wallets
@@ -372,8 +375,9 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 
 The `DEMO16` rows are the full end-to-end evidence (create → enroll → claim →
 unlock → close). The committed set adds the live dashboard story: open
-enrollment in `DEMO24`/`DEMO25`, nine claimable positions in `DEMO26`, six
-positions of TVL in `DEMO20`, and the form-created `CAMP-1797055718`. The
+enrollment in `DEMO24`/`DEMO25`, nine positions seeded in `DEMO26` (six still
+claimable), six positions of TVL in `DEMO20`, and the form-created
+`CAMP-1797055718`. The
 Settings instance above is the ContractsLibrary instance the campaigns read
 for `pause_protocol`.
 

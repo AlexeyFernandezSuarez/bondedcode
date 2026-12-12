@@ -138,9 +138,8 @@ export default function CreateCampaign({
   if (!(date(form.vestStart) < date(form.vestEnd) && date(form.vestEnd) < date(form.vestRecovery))) {
     errors.push("create.err.vestOrder");
   }
-  if (form.rewardPolicy && !/^[0-9a-fA-F]{56}$/.test(form.rewardPolicy)) {
-    errors.push("create.err.policy");
-  }
+  // The reward policy has its own specific message above; validate the optional
+  // lock policy once, with the generic policy message.
   if (form.lockPolicy && !/^[0-9a-fA-F]{56}$/.test(form.lockPolicy)) {
     errors.push("create.err.policy");
   }

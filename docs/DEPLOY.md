@@ -84,6 +84,9 @@ HTTPS (Caddy/Nginx) if it is public.
 - Claim/unlock also use a pool of accounts derived from the deploy mnemonic
   (`DEMO_LANES`, account indexes 1..N) whose positions are pre-seeded by
   `off-chain/seed-lanes.mjs`; no extra secret is stored for them.
+- After a transaction is confirmed, the server checks its effect on the
+  campaign (participants, claimed or TVL): a transaction included with a script
+  failure is reported as an error, never as a success.
 - Abuse limits are on by default: 8 s cooldown per session and action,
   `DEMO_SESSION_ACTIONS` per session, `DEMO_LIMIT` total actions, 10-minute job
   retention, no endpoint that sends funds anywhere except the campaign

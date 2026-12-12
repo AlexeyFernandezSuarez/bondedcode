@@ -375,24 +375,49 @@ function validDeployment(d) {
   if (!d || typeof d !== "object") return "invalid body";
   const isStr = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max;
   const isHex = (v, len) => typeof v === "string" && new RegExp(`^[0-9a-fA-F]{${len}}$`).test(v);
-  const isEvenHex = (v) => typeof v === "string" && /^[0-9a-fA-F]{2,64}$/.test(v) && v.length % 2 === 0;
+  const isEvenHex = (v, min = 0, max = 64) =>
+    typeof v === "string" &&
+    v.length >= min &&
+    v.length <= max &&
+    v.length % 2 === 0 &&
+    /^[0-9a-fA-F]*$/.test(v);
   const isNum = (v) => typeof v === "string" && /^[0-9]+$/.test(v) && v.length <= 24;
+  const isTime = (v) => typeof v === "number" && Number.isFinite(v) && v > 0;
   if (!isStr(d.tokenName, 64) || Buffer.byteLength(d.tokenName) > 32) return "invalid tokenName";
-  if (!isEvenHex(d.tokenNameHex)) return "invalid tokenNameHex";
+  if (!isEvenHex(d.tokenNameHex, 2)) return "invalid tokenNameHex";
   if (!isHex(d.policyId, 56)) return "invalid policyId";
   if (typeof d.campaignAddress !== "string" || !d.campaignAddress.startsWith("addr_test1")) {
     return "invalid campaignAddress";
   }
-  if (!d.settings || !isHex(d.settings.policyId, 56) || typeof d.settings.address !== "string") {
+  if (
+    !d.settings ||
+    !isHex(d.settings.policyId, 56) ||
+    !isEvenHex(d.settings.tokenName, 2) ||
+    typeof d.settings.address !== "string" ||
+    !d.settings.address.startsWith("addr_test1")
+  ) {
     return "invalid settings";
   }
-  if (!isNum(d.rewardPerUser) || !isNum(d.budget) || !isNum(d.lockAmount)) return "invalid amounts";
-  if (!d.seed || typeof d.seed.txHash !== "string" || typeof d.seed.outputIndex !== "number") {
+  if (!d.seed || !isHex(d.seed.txHash, 64) || !Number.isInteger(d.seed.outputIndex) || d.seed.outputIndex < 0) {
     return "invalid seed";
   }
+  if (!isHex(d.rewardPolicy, 56) || !isEvenHex(d.rewardNameHex)) return "invalid reward asset";
+  if (d.lockPolicy && !isHex(d.lockPolicy, 56)) return "invalid lockPolicy";
+  if (d.lockPolicy && !isEvenHex(d.lockNameHex)) return "invalid lockNameHex";
+  if (!isNum(d.rewardPerUser) || !isNum(d.budget) || !isNum(d.lockAmount)) return "invalid amounts";
   for (const key of ["lockUntil", "vestStart", "vestEnd", "vestRecovery", "end"]) {
-    if (typeof d[key] !== "number" || !Number.isFinite(d[key])) return `invalid ${key}`;
+    if (!isTime(d[key])) return `invalid ${key}`;
   }
+  if (!(d.end <= d.vestStart && d.vestStart < d.vestEnd && d.vestEnd < d.vestRecovery)) {
+    return "invalid schedule";
+  }
+  if (!d.owner || (d.owner.kind !== "key" && d.owner.kind !== "script") || !isHex(d.owner.hash, 56)) {
+    return "invalid owner";
+  }
+  if (typeof d.ownerAddress !== "string" || !d.ownerAddress.startsWith("addr_test1")) {
+    return "invalid ownerAddress";
+  }
+  if (!isTime(d.createdAt)) return "invalid createdAt";
   if (d.network !== env.env.network) return "wrong network";
   return null;
 }
@@ -452,11 +477,15 @@ function isTransient(error) {
 
 /** Write a JSON response that is never cached by the browser or a proxy. */
 function json(res, status, body) {
+  // Serialize before writing headers: if a payload cannot be serialized, the
+  // error handler can still answer with a clean 500 instead of crashing on a
+  // second writeHead.
+  const payload = JSON.stringify(body);
   res.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store",
   });
-  res.end(JSON.stringify(body));
+  res.end(payload);
 }
 
 /** Patch a job and stamp its update time (the UI polls this object). */
@@ -514,6 +543,49 @@ async function confirmedOnChain(provider, txHash, address) {
   }
 }
 
+/**
+ * Compare the campaign state before and after a transaction. A transaction can
+ * be included in a block and still fail phase-2 (the Plutus script rejects it):
+ * it consumes the fee and leaves the state untouched. The job must report that
+ * as a failure, not as "confirmed".
+ *
+ * Returns true when the action's observable effect is present, or when the
+ * verifier cannot read the chain (best effort: never turn a good tx into an
+ * error because an indexer hiccuped).
+ */
+async function effectHappened(job, signer) {
+  if (!job.before) return true;
+  try {
+    if (job.kind === "enroll") {
+      const after = await signer.contract.status(job.deployment);
+      return after.campaign.participants > job.before.campaign.participants;
+    }
+    if (job.kind === "claim") {
+      const after = await signer.contract.status(job.deployment);
+      return after.claimed > job.before.claimed;
+    }
+    if (job.kind === "unlock") {
+      const position = await signer.contract.findPositionUtxo(
+        job.deployment,
+        signer.address,
+      );
+      return !position;
+    }
+  } catch {
+    return true;
+  }
+  return true;
+}
+
+/** Poll for the action's effect; the indexer can lag a few blocks. */
+async function verifyEffect(job, signer, attempts = 18) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    if (await effectHappened(job, signer)) return true;
+    await sleep(5_000);
+  }
+  return false;
+}
+
 /** Keep watching a slow transaction after the job reported it as pending. */
 async function watchConfirmation(job, provider, txHash) {
   const deadline = Date.now() + 1_800_000;
@@ -522,12 +594,20 @@ async function watchConfirmation(job, provider, txHash) {
     try {
       const tx = await provider.fetchTxInfo(txHash);
       if (tx?.block) {
-        update(job, {
-          status: "confirmed",
-          step: "confirmed",
-          note: null,
-          detail: "Confirmed on preprod.",
-        });
+        if (await verifyEffect(job, job.actor)) {
+          update(job, {
+            status: "confirmed",
+            step: "confirmed",
+            note: null,
+            detail: "Confirmed on preprod.",
+          });
+        } else {
+          update(job, {
+            status: "error",
+            error: `tx ${txHash} was included but the campaign state did not change (the script rejected it)`,
+            detail: "The transaction was included, but the script rejected it.",
+          });
+        }
         return;
       }
     } catch {
@@ -550,6 +630,16 @@ async function runAction(job, signer) {
     note: null,
     detail: "Reading the campaign and building the transaction.",
   });
+  // Snapshot the state so a phase-2 failure can be told apart from a success.
+  job.before = null;
+  try {
+    job.before = await withRetry(job, "snapshot", () =>
+      contract.status(job.deployment),
+    );
+  } catch {
+    // Best effort: the action can still run, it just cannot be verified.
+  }
+
   const built = await withRetry(job, "build", () =>
     contract[job.kind](job.deployment, { userAddress: signer.address }),
   );
@@ -596,6 +686,12 @@ async function runAction(job, signer) {
     });
     void watchConfirmation(job, signer.provider, built.txHash);
     return built.txHash;
+  }
+
+  if (!(await verifyEffect(job, signer))) {
+    throw new Error(
+      `tx ${built.txHash} is on chain but the campaign state did not change; the script rejected the transaction`,
+    );
   }
 
   update(job, {
@@ -648,6 +744,8 @@ async function startJob(kind, deployment, session, actor) {
     note: null,
     attempts: 0,
     provider: actor.label,
+    actor,
+    before: null,
     detail: "Queued.",
     createdAt: now,
     updatedAt: now,
@@ -849,6 +947,18 @@ const server = createServer(async (req, res) => {
           ownerAddress: primary.address,
           createdAt: Date.now(),
         };
+        // A phase-2 failure would leave no campaign UTxO even though the tx
+        // was included; do not register a campaign that does not exist.
+        let campaignUtxo = null;
+        for (let attempt = 0; attempt < 10 && !campaignUtxo; attempt += 1) {
+          campaignUtxo = await primary.contract.findCampaignUtxo(deployment);
+          if (!campaignUtxo) await sleep(2_000);
+        }
+        if (!campaignUtxo) {
+          return json(res, 400, {
+            error: "campaign UTxO not found after confirmation; the script rejected the transaction",
+          });
+        }
         campaignList.unshift(deployment);
         campaignPosts += 1;
         campaignWriteQueue = campaignWriteQueue.then(persistCampaigns);
@@ -940,7 +1050,7 @@ const server = createServer(async (req, res) => {
       if (job.status === "confirming" && job.txHash) {
         try {
           const tx = await primary.provider.fetchTxInfo(job.txHash);
-          if (tx?.block) {
+          if (tx?.block && (await effectHappened(job, job.actor))) {
             update(job, {
               status: "confirmed",
               step: "confirmed",
@@ -952,7 +1062,10 @@ const server = createServer(async (req, res) => {
           // still not indexed
         }
       }
-      return json(res, 200, job);
+      // `actor` holds wallets/contracts (circular) and `before` a CampaignView
+      // (BigInt); neither can be serialized and neither belongs to the client.
+      const { actor: _actor, before: _before, ...jobView } = job;
+      return json(res, 200, jobView);
     }
 
     if (url.pathname.startsWith("/api/")) {
@@ -1018,8 +1131,13 @@ const server = createServer(async (req, res) => {
     });
     res.end(data);
   } catch (error) {
-    res.writeHead(500);
-    res.end(String(error));
+    console.error("[demo] request failed:", error);
+    if (!res.headersSent) {
+      res.writeHead(500);
+      res.end(String(error));
+    } else {
+      res.end();
+    }
   }
 });
 

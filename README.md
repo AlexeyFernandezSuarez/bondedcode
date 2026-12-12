@@ -492,7 +492,7 @@ Cardano/Aiken/Mesh/ContractsLibrary tooling.
 
 ## Links
 
-- Repository: <https://github.com/AlexeyFernandezSuarez/bondedcode>
+- Repository: <https://github.com/AlexeyFernandezSuarez/traccion>
 - Hosted demo: <https://traccion-demo.onrender.com/>
 - Hackathon: <https://alwaystrue.io/hackathon>
 
@@ -511,4 +511,4 @@ con el tiempo; el participante reclama lo vestido y desbloquea el principal. El
 owner cierra la campaña y recupera el budget no asignado. El dashboard muestra
 TVL atribuido, recompensas asignadas, vestidas y reclamadas.
 
-Demo hosteada: <https://traccion-demo.onrender.com/> · Repo: <https://github.com/AlexeyFernandezSuarez/bondedcode>.
+Demo hosteada: <https://traccion-demo.onrender.com/> · Repo: <https://github.com/AlexeyFernandezSuarez/traccion>.

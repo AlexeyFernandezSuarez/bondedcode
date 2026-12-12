@@ -62,7 +62,7 @@ just -f off-chain/Justfile test
 # full stack, including the Yaci devnet end-to-end test
 just test
 # clean clone
-git clone https://github.com/AlexeyFernandezSuarez/bondedcode.git /tmp/traccion
+git clone https://github.com/AlexeyFernandezSuarez/traccion.git /tmp/traccion
 cd /tmp/traccion && just build && just test
 ```
 

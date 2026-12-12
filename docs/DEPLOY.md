@@ -20,7 +20,7 @@ and the `DEMO_SESSION_*` limits are not secret; `render.yaml` already sets them.
 
 1. Push the repo (already public) and open https://render.com → **New** →
    **Blueprint**.
-2. Select the `bondedcode` repository (the project is Tracción). Render reads
+2. Select the `traccion` repository (the project is Tracción). Render reads
    `render.yaml`.
 3. It asks for the two secrets marked `sync: false`:
    - `DEMETER_API_KEY`

@@ -86,8 +86,8 @@ HTTPS (Caddy/Nginx) if it is public.
 ## 5. After deploying
 
 1. Put the URL in the final submission form ("optional hosted frontend URL").
-2. Replace the `Hosted demo: _pending deployment_` placeholder in `README.md`
-   (marked with `<!-- HOSTED_DEMO_URL -->`).
+2. The current URL is <https://traccion-demo.onrender.com/>; update it in
+   `README.md` if the service is renamed.
 3. Reload the page twice: once in a fresh profile (no `localStorage`) to see the
    English default, once with `?v=2` to bypass cache.
 4. Click **Try it — no wallet needed**, then **Enroll** on the open campaign and

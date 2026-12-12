@@ -24,9 +24,9 @@ enrollment and requires burning it on unlock.
 
 ## Live demo
 
-<!-- HOSTED_DEMO_URL: replace the placeholder with the Render URL before submitting. -->
-**Hosted demo:** _pending deployment_ (`docs/DEPLOY.md`). With no CIP-30 wallet
-installed it **starts in demo mode**: no wallet, no extension, no setup.
+**Hosted demo:** <https://traccion-demo.onrender.com/> — with no CIP-30 wallet it
+**starts in demo mode**: no wallet, no extension, no setup. The create form also
+works there through the demo signer.
 
 **Local, one command:** `node server/demo.mjs` → <http://localhost:4173> (run it
 inside WSL on Windows; see the notes below).

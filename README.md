@@ -260,8 +260,8 @@ the repo.
   `just demo` syncs the same list to the frontend. The committed set is built
   so every action can be exercised: `DEMO22` is **open for enrollment until
   2026-12-15 19:45 UTC**, `DEMO20` is closed with **six positions** (five
-  distinct credentials plus the demo wallet) and `DEMO21` is closed for the
-  judges.
+  distinct credentials plus the demo wallet) and is the claim/unlock demo for
+  the judges. `CAMP-1797055718` is the campaign created from the hosted form.
 - Each card shows its real state (`Enrollment open` / `Enrollment closed`) and
   the exact dates; an action that is not available yet is disabled with the
   date it opens, and a failing transaction stops at the real step with the

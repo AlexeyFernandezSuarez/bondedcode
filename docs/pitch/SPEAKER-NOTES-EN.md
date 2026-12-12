@@ -65,8 +65,9 @@ close.
    building → signing → submitting → confirming → confirmed.
 4. Point at the tx hash and open Cardanoscan. Then back: the numbers on the card
    changed because the dashboard re-read the chain.
-5. On **DEMO20** (or **DEMO20**) press **Claim**, then **Unlock**. Say:
-   “This is the lifecycle working, not a mock.”
+5. On **DEMO26** (the seeded claim/unlock pool) press **Claim**, then
+   **Unlock**. Say: “This is the lifecycle working, not a mock.” Each browser
+   gets its own demo credential, so Enroll is repeatable for every judge.
 6. Point at **Claim** on DEMO24: it is disabled, with a tooltip that says when
    vesting starts. “The UI does not let you start a transaction that cannot
    succeed; the date is on the card.” If a transaction does fail (for example the
@@ -74,9 +75,10 @@ close.
    validator's reason.
 
 **If the demo fails** (cold start, provider down): stay on slide 5, use the
-screenshot, and read the hashes: DEMO20 create `9ab39c2a…`, enroll `97c69078…`; DEMO20 create `302e5203…`, enroll `3b71cff4…`;
-DEMO24 enroll `fc422b63…`; DEMO2 claim `ced557b0…`, unlock `0a9f6ecc…`; CAMP3
-full lifecycle in the README. Say: “the transactions are public; we can verify
+screenshot, and read the hashes: DEMO26 create `c45e844a…`, enroll
+`50e56365…`, claim `dac5a89e…`, unlock `6cdfc7c7…`; DEMO24 create
+`a355a91b…`, hosted enroll `4e941449…`; DEMO20 create `0ed9b39e…`, enroll
+`cccfd753…`. The README lists the full table. Say: “the transactions are public; we can verify
 them together after the call.”
 
 ## 12:30 — Slide 6 · Defensibility

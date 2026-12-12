@@ -2,13 +2,14 @@
 
 Screen-recording script. Every line under **Say** is what you speak; everything
 under **Do** is what you click or point at. The demo is real preprod: rehearse
-once on `DEMO25` (enroll) and `DEMO20` (claim/unlock), then record.
+once on `DEMO25` (enroll) and `DEMO26` (claim/unlock), then record.
 
 ## Before you hit record (5 minutes)
 
 - [ ] Demo server running: `node server/demo.mjs` **inside WSL** (on Windows,
       `just demo` fails: the `node_modules` are Linux). Wait for
-      `Campaigns served: DEMO25, DEMO20, DEMO20` (≈2 min), then open
+      `Campaigns served: DEMO26, DEMO25, DEMO24, CAMP-1797055718, DEMO20`
+      (≈2 min), then open
       `http://localhost:4173/?lang=en`. With no CIP-30 wallet the page starts
       **already in demo mode**; `?demo=1` forces it if you have one installed.
 - [ ] Or use the hosted Render URL (same behaviour, no local setup).
@@ -27,9 +28,10 @@ once on `DEMO25` (enroll) and `DEMO20` (claim/unlock), then record.
 
 | Campaign | State | Use in the video |
 |---|---|---|
-| `DEMO25` | enrollment open until 2026-12-15 19:45 UTC | enroll (creates a real position + receipt) |
-| `DEMO20` | closed, vested | claim + unlock (the video copy) |
-| `DEMO20` | closed, vested | leave it untouched for the judges |
+| `DEMO25` | enrollment open until 2026-12-15 20:01 UTC | enroll (creates a real position + receipt) |
+| `DEMO26` | closed, seeded pool (9 positions, 7 left) | claim + unlock (the video copy) |
+| `DEMO24` | enrollment open until 2026-12-15 19:47 UTC | leave it untouched for the judges |
+| `DEMO20` | closed, six positions | TVL/accounting view, untouched |
 
 ---
 
@@ -97,7 +99,7 @@ Click **Dismiss** to close the timeline.
 
 ## 1:50 – 2:20 · Claim and unlock
 
-**Do:** scroll to `DEMO20` (closed, vested). Click **Claim**. Wait for
+**Do:** scroll to `DEMO26` (closed, seeded pool). Click **Claim**. Wait for
 **Confirmed on preprod**; point at the hash. Then click **Unlock** and wait for
 confirmation.
 
@@ -120,7 +122,7 @@ then point at the hint line with the vesting dates.
 
 ## 2:38 – 2:52 · The evidence
 
-**Do:** open the repo README and show the preprod table (DEMO25/DEMO20/DEMO20
+**Do:** open the repo README and show the preprod table (DEMO26/DEMO25/DEMO24/DEMO20
 hashes) and the test counts. Keep it to one screen; do not scroll fast.
 
 **Say:**

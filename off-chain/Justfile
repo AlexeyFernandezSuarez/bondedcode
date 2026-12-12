@@ -1,6 +1,6 @@
 # Off-chain component (MeshJS + contracts-library, beta)
 # Campaign engine + the scaffold gift-card Settings/e2e path
-# Part of Tracción (repo: bondedcode)
+# Part of Tracción
 #
 # @meshsdk/core is pinned exactly in package.json, within the Mesh 2 peer
 # range of @contracts-library/meshjs, whose Settings parts src/settings.ts

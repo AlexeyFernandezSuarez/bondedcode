@@ -7,7 +7,7 @@ description = "On-chain validators for the vested campaign engine"
 
 [repository]
 user = "AlexeyFernandezSuarez"
-project = "on-chain"
+project = "bondedcode"
 platform = "github"
 
 [[dependencies]]

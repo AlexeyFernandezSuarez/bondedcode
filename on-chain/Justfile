@@ -1,5 +1,5 @@
 # On-chain component (Aiken + contracts-library, beta)
-# Part of Tracción (repo: bondedcode)
+# Part of Tracción
 #
 # The Settings validator the campaign reads is not built here: it ships
 # precompiled in @contracts-library/meshjs. Deploy and update it from the

@@ -318,13 +318,16 @@ and Q&A. The source is `docs/pitch/pitch-en.html`; regenerate with
 | Network | preprod |
 | Settings launch tx | `958ac6d312145f003f6cbb0048f93c2e833f92b84b00c05bd1fbc9e08f336609` |
 | Settings state | `pause_protocol = false` |
-| Campaign script address (one per campaign) | DEMO20 `addr_test1wz7u4yn8l6xrj4f77qm7lkxjg6gpxtj3ksa9muk4yuctdcg4yjw7x` · DEMO24 `addr_test1wq9pjv3cqzthlzc5cafqv0ntafujwgmzetw8vqxejtz5g3g6n00rg` · CAMP-1797055718 `addr_test1wq8n40nnn3kx0xnnc5r3sdefh7yag22aqljq0c67ch6qlycup98cq` |
+| Campaign script address (one per campaign) | DEMO20 `addr_test1wz7u4yn8l6xrj4f77qm7lkxjg6gpxtj3ksa9muk4yuctdcg4yjw7x` · DEMO24 `addr_test1wq9pjv3cqzthlzc5cafqv0ntafujwgmzetw8vqxejtz5g3g6n00rg` · DEMO25 `addr_test1wq7dvx2nyw7ahmpdv6nypxucqet87fvjhs86ttzjax723pqvte0rg` · CAMP-1797055718 `addr_test1wq8n40nnn3kx0xnnc5r3sdefh7yag22aqljq0c67ch6qlycup98cq` |
 | Populated campaign (DEMO20, 6 positions) | `7c22fc67957fd66c58b5097a7dc234b876c920aed9e56ef3e6c67c8a44454d4f3230` |
 | DEMO20 create tx | `0ed9b39e9530a465516972f7f145ff37c30d56a4cd2311ba120e1c3356240c1c` |
 | DEMO20 enroll txs | demo `cccfd75368ed663c2d82ba395f96c7a2dcd9757cb05a6e972a385d931429654e` · fleet `e24df3427fda0583ddcbf51459f581766ae32773609df1fdeb30ce73dff5f5c0`, `c03046a06624132955fd92c7adbd57cf37ad6b05e31a1d747da7e7209c0de725`, `674da361f54dc2805e4248077b6d55ff80d66c779f2e39caed10b581214c718a`, `513dddb49eb668bd6a614bb0d3018d570081aa9af0ec1ae77f23e887e8f7685b`, `f6fbe76b22fa3e03861b43e3b17c56c51b3720cd23e9eb10cb32d82d788a1a69` |
 | Open campaign for enrollment (DEMO24) | `b4c4d43a329debbe4e6ebaf3fd846fae7b82d882608625879e2f79b544454d4f3234` |
 | DEMO24 create tx | `a355a91b381ff64a7fb8847818c2a2df5a662b26713943001248beb5ab7a8c31` |
 | DEMO24 enroll tx | _none yet: the first judge can enroll_ |
+| Open campaign for the video (DEMO25) | `fc015050ae62dc5ea48f3dab1b99013ebfee416d84f2ec55bf9e430344454d4f3235` |
+| DEMO25 create tx | `f449d38a2283c0ac336c0bdc08c29c7786c34e3e34451f8c5545330cf4464fc9` |
+| DEMO25 enroll tx | _reserved for the video_ |
 | Form-created campaign (CAMP-1797055718) | `c4755b27892e47517d19e20f49f638ae0f3bb6c74f9210bcb3d88863` |
 | CAMP create tx (hosted form) | `a9c03f1987578653f1956313346a2a385fecefac0dd4c5af4c071bfceca205b4` |
 | Hosted claim/unlock test (DEMO21, consumed) | `be0b2da6ebe012ebcc3497746429fac6186160ff2365322ad4f97dc044454d4f3231` |

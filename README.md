@@ -1,5 +1,14 @@
 # Tracción — vested incentive campaigns on Cardano
 
+> **Repository note.** This project was registered in the kickoff form under
+> `bondedcode`. While waiting for the final submission form — expecting to
+> provide the definitive repository URL there — we renamed the repository to
+> `traccion` to match the product name adopted on day one. Minutes later the
+> organizers clarified that repository names should not change. We therefore
+> restored this `bondedcode` repository with the same code and history; the
+> hosted demo continues to be served from `traccion`. Both repositories contain
+> the same code at the submitted commit `33ff6a7`.
+
 **Tracción** is a vested incentive campaign engine for Cardano. A protocol or
 DAO configures a campaign once — reward asset and budget, reward per
 participant, qualifying asset and lock amount, enrollment deadline, lock period
